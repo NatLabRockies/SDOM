@@ -43,7 +43,7 @@ An illustrative figure below shows the flow from inputs to optimization results,
   - 💧 Model hydro as a fixed profile (Run of River) or dispatch it within daily or monthly energy budgets, usually from SDDP runs.
   - 🔥 Include minimum thermal dispatch requirements by plant.
   - 🛡️ Include resource adequacy requirements by incorporating hourly capacity margin constraints
-  - 🎯 Configure a annual carbon-free generation target.
+  - 🎯 Configure an annual carbon-free generation target.
 
 
 ## Documentation Contents
