@@ -2,7 +2,7 @@
 
 API reference for the `sdom.parametric` sub-package.
 
-See the [user guide](../user_guide/parametric_analysis.md) for a full
+See the [user guide](../tutorials/parametric_analysis.md) for a full
 usage walkthrough and worked examples.
 
 ## Zonal Notes

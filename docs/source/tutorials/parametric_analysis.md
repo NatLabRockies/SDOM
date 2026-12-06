@@ -7,7 +7,7 @@ over what values, and SDOM automatically generates every combination
 writes per-case CSV outputs plus a consolidated summary.
 
 ```{important}
-For new work, use the [Infrasys System interface](infrasys_integration.md). In SDOM v0.3.0 it becomes the only supported workflow; the dict-based `load_data` and `initialize_model` interface is deprecated. The current v0.2.7 release continues to support existing dict-based scripts, including the legacy `ParametricStudy` example below.
+For new work, use the [Infrasys System interface](../how_to/infrasys_integration.md). In SDOM v0.3.0 it becomes the only supported workflow; the dict-based `load_data` and `initialize_model` interface is deprecated. The current v0.2.xx release continues to support existing dict-based scripts, including the legacy `ParametricStudy` example below.
 ```
 
 ---
@@ -30,8 +30,10 @@ implements them. Each sweep type is documented in detail in the
 
 ## Quick-start example
 
-This is the legacy dict-based study API. For the System-first parametric
-workflow, see [System parametric studies](infrasys_integration.md#system-parametric-studies).
+Compare `GenMix_Target` values of 0.8 and 1.0 on the same 24-hour Copperplate
+fixture. Only the target changes between cases. The script uses the optional
+Infrasys extra and HiGHS; see the
+[parametric API](../api/parametric.md) for the dictionary-based interface.
 
 ```mermaid
 flowchart TD
@@ -54,95 +56,36 @@ requirement — see
 [Safe importing of main module](https://docs.python.org/3/library/multiprocessing.html#the-spawn-and-forkserver-start-methods).
 ```
 
-This repository example uses the two-area `Data/zonal_test/` fixture over
-**168 hours (seven days)**, matching the strict `DailyBudgetFormulation`
-case in `tests/test_zonal_daily_hydro_budget.py`. Its temporary input copy
-adds profile-based hourly hydro maximum bounds and zero minimum bounds;
-the canonical run-of-river fixture remains unchanged. This is an integration
-fixture, not a calibrated real-world study.
+From the repository root, run the
+{download}`sensitivity script <../../examples/sensitivity.py>`.
+It uses `Data/no_exchange_run_of_river` and writes to the directory you supply.
 
-Run from a repository checkout with development dependencies installed:
-
-```bash
-uv run python scripts/generate_zonal_documentation_examples.py
+```powershell
+uv run --extra infrasys python docs/examples/sensitivity.py results/sensitivity-example
 ```
 
-The [generation script](https://github.com/NatLabRockies/SDOM/blob/main/scripts/generate_zonal_documentation_examples.py)
-runs the complete example below, checks that all 12 cases are optimal, and
-refreshes the published plots and their
-[numeric provenance](../_static/parametric_example/provenance.json).
-All CSVs and complete per-case plot packs are written locally under
-`results/zonal_documentation_168h/`.
-
-```python
-import logging
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
-from scripts.generate_zonal_documentation_examples import prepare_zonal_inputs
-from sdom import configure_logging, get_default_solver_config_dict, load_data
-from sdom.analytic_tools import plot_parametric_results
-from sdom.parametric import ParametricStudy
-
-
-def main():
-    configure_logging(level=logging.INFO)
-
-    with TemporaryDirectory(prefix="sdom_zonal_example_") as temporary:
-        data_dir = prepare_zonal_inputs(
-            Path("Data") / "zonal_test", Path(temporary) / "inputs"
-        )
-        data = load_data(str(data_dir))
-        solver_cfg = get_default_solver_config_dict(
-            solver_name="highs", executable_path=""
-        )
-        solver_cfg["solve_keywords"].update(
-            tee=False, report_timing=False, keepfiles=False
-        )
-        study = ParametricStudy(
-            base_data=data,
-            solver_config=solver_cfg,
-            n_hours=168,
-            output_dir=str(Path("results") / "zonal_documentation_168h"),
-            n_cores=3,
-        )
-        study.add_scalar_sweep("scalars", "GenMix_Target", [0.0, 0.8, 1.0])
-        study.add_storage_factor_sweep("P_Capex", [1.0, 0.7])
-        study.add_ts_sweep("load_data", [1.0, 1.4])
-        results = study.run()
-
-    failed = [r for r in results if not r.is_optimal]
-    if len(results) != 12 or failed:
-        raise RuntimeError(
-            f"Expected 12 optimal cases; got {len(results)} results "
-            f"and {len(failed)} unsuccessful cases."
-        )
-    plot_parametric_results(
-        study,
-        results,
-        group_by=["GenMix_Target", "P_Capex"],
-        hue_by="load_data",
-        max_cases_per_figure=36,
-        plot_per_case=True,
-    )
-
-    print(f"Total: {len(results)} | Optimal: {len(results)} | Failed: 0")
-    for r in results:
-        print(f"  cost={r.total_cost:>15,.0f}  status={r.solver_status}")
-
-
-if __name__ == "__main__":
-    main()
-
+```{literalinclude} ../../examples/sensitivity.py
+:language: python
+:start-after: example-start
+:end-before: example-end
 ```
+
+Check for `2 optimal cases`, one CSV summary per target, and
+`sensitivity_plots/cost_comparison.png`. Compare the two bars' cost components
+and the installed capacity rows in the case summaries. This short result is
+not an annual plan.
 
 ---
 
 ## Sample results of this example
 
-The figures below are the actual outputs obtained by running the example above
-(12 cases: `GenMix_Target` × 3, `P_Capex` × 2, `load` × 2) over 168 hours
-with two zones. Generation and curtailment energy totals cover the modeled
+The figures below are sample output from a **separate seven-day Zonal study**
+(12 cases: `GenMix_Target` × 3, `P_Capex` × 2, `load` × 2), not from the
+short Copperplate script above. The study copies `Data/zonal_test`, adds
+hourly hydro bounds and uses strict daily hydro budgets. See the
+[numeric provenance](../_static/parametric_example/provenance.json) and the
+[developer regeneration instructions](../developer_guide/sdom_Developers_guide.md#regenerate-published-figures).
+Generation and curtailment energy totals cover the modeled
 seven days; capacity decisions remain in MW. The objective includes the
 model's investment and operating costs and is not a weekly operating-cost bill.
 
@@ -233,7 +176,7 @@ comparison: selected zonal curves overlaid, or one copperplate curve.
 Hourly curtailment percentages use combined solar + wind availability; zero
 availability stays at 0%, and system percentages use ratios of hourly sums
 rather than averages of zonal percentages. See
-[generated figures](running_and_outputs.md#generated-figures) for the full
+[generated figures](../how_to/running_and_outputs.md#generated-figures) for the full
 filename inventory and numerical definitions. Cross-case sensitivity plots
 are unchanged.
 
@@ -244,7 +187,7 @@ plots and the LMP overlay, not system totals or line plots. These options do not
 change cross-case sensitivity charts and have no per-case effect when
 `plot_per_case=False`. `max_cases_per_figure` remains the separate cap on
 comparison bars. See
-[grouped pages and area selection](running_and_outputs.md#readable-grouped-pages-and-area-selection)
+[grouped pages and area selection](../how_to/running_and_outputs.md#readable-grouped-pages-and-area-selection)
 for presets, validation and the `_partN` / `.pages.json` filename convention.
 
 ---
@@ -255,20 +198,14 @@ for presets, validation and the `_partN` / `.pages.json` filename convention.
 
 Replaces a single entry in a row-indexed DataFrame with discrete absolute values.
 
-```python
-# data["scalars"].loc["GenMix_Target", "Value"] → 0.7, 0.8, …
-study.add_scalar_sweep("scalars", "GenMix_Target", [0.7, 0.8, 0.9, 1.0])
-```
+For example, vary the `GenMix_Target` row of `scalars`.
 
 ### Storage factor sweep — `add_storage_factor_sweep(param_name, factors)`
 
 Multiplies the entire `data["storage_data"].loc[param_name]` row (all
 storage technologies) by each factor uniformly.
 
-```python
-# data["storage_data"].loc["P_Capex"] *= 0.7  /  *= 0.8  /  *= 1.0
-study.add_storage_factor_sweep("P_Capex", [0.7, 0.8, 1.0])
-```
+For example, apply factors to the `P_Capex` row.
 
 ### Time-series sweep — `add_ts_sweep(ts_key, factors)`
 
@@ -285,11 +222,6 @@ The column name is resolved automatically:
 | `"price_imports"` | `"Imports_price"` |
 | `"cap_exports"` | `"Exports"` |
 | `"price_exports"` | `"Exports_price"` |
-
-```python
-study.add_ts_sweep("load_data", [0.9, 1.0, 1.1])
-study.add_ts_sweep("large_hydro_max", [0.8, 1.0])
-```
 
 ---
 
@@ -320,7 +252,8 @@ automatically appends the case's Cartesian-product index as a suffix
 
 ## Output structure
 
-Running the example above produces the following layout under `output_dir`:
+Illustrative output layout for a larger multidimensional study (not the
+exact file listing of the quick start):
 
 ```
 Data/no_exchange_run_of_river/results/
@@ -413,23 +346,13 @@ After calling `study.run()`, use `plot_parametric_results()` from the
   | File | Description |
   |---|---|
   | `capacity_comparison.png` | Installed capacity by technology (GW) |
-  | `generation_comparison.png` | Annual generation by technology (TWh) |
+  | `generation_comparison.png` | Generation over the modeled hours by technology (TWh) |
   | `curtailment_absolute.png` | VRE curtailment in absolute terms (GWh) |
   | `curtailment_percentage.png` | VRE curtailment as percentage of total generation |
   | `cost_comparison.png` | CAPEX (solid) and OPEX (hatched) by technology ($M USD) |
 
-The call used in the example script is:
-
-```python
-plot_parametric_results(
-    study,
-    results,
-    group_by=["GenMix_Target", "P_Capex"],   # x-axis clusters
-    hue_by="load_data",                       # bars colour-coded by load factor
-    max_cases_per_figure=36,
-    plot_per_case=True,
-)
-```
+The tutorial groups by `GenMix_Target`. In the larger Zonal study, the groups
+combine `GenMix_Target` and `P_Capex`, with bars distinguished by `load_data`.
 
 ### Grouping strategy
 
@@ -452,37 +375,8 @@ after a run.
 
 ### Additional options
 
-**Skip per-case plots** (faster for large sweeps):
-
-```python
-plot_parametric_results(study, results, group_by="GenMix_Target", plot_per_case=False)
-```
-
-Setting `plot_per_case=False` also suppresses duration curves because they are
-generated only by the single-case plotting route.
-
-**Override the output directory**:
-
-```python
-plot_parametric_results(study, results, group_by="GenMix_Target",
-                        output_dir="./my_output/")
-```
-
-**Limit cases per figure** (auto-splits into `part1.png`, `part2.png`, …):
-
-```python
-plot_parametric_results(study, results, group_by="GenMix_Target",
-                        max_cases_per_figure=12)
-```
-
-**Faceted figures** (one complete figure per load factor):
-
-```python
-plot_parametric_results(
-    study, results,
-    group_by="GenMix_Target",
-    hue_by="P_Capex",
-    facet_by="load_data",
-)
-```
+With the dictionary results plotter, set `plot_per_case=False` to skip individual
+plots (including duration curves). Set `output_dir` to redirect the plots,
+`max_cases_per_figure` to split comparisons into parts, and `facet_by` to create
+a separate comparison for each value of a sweep dimension.
 

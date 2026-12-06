@@ -22,14 +22,22 @@ jobs:
         with:
           version: "latest"
 
-      - name: Install the project
-        run: uv sync --group docs
+      - name: Run examples available without optional extras
+        run: uv run --group docs pytest tests/test_docs_examples.py -v
 
-      - name: Run docs build tests
-        run: uv run pytest tests/test_docs_build.py -v
+      - name: Install the documentation and Infrasys dependencies
+        run: uv sync --group dev --group docs --extra infrasys
+
+      - name: Require all published examples with Infrasys installed
+        run: |
+          uv run --group docs --extra infrasys python -c "import infrasys"
+          uv run --group docs --extra infrasys pytest tests/test_docs_examples.py -v
+
+      - name: Check documentation HTML and committed example figures
+        run: uv run --group docs --extra infrasys pytest tests/test_docs_build.py tests/test_zonal_documentation_examples.py -v
 
       - name: Build Sphinx documentation
-        run: uv run sphinx-build docs/source/ docs/build/html/
+        run: uv run --group docs --extra infrasys sphinx-build docs/source/ docs/build/html/
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

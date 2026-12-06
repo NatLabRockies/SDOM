@@ -47,7 +47,7 @@ def test_results_is_package_with_approved_modules():
 
 def test_results_documentation_lists_approved_module_responsibilities():
     repo_root = Path(__file__).resolve().parents[1]
-    guide = (repo_root / "docs" / "source" / "sdom_Developers_guide.md").read_text(encoding="utf-8")
+    guide = (repo_root / "docs" / "source" / "developer_guide" / "sdom_Developers_guide.md").read_text(encoding="utf-8")
     api_layout = (repo_root / "docs" / "source" / "api" / "index.md").read_text(encoding="utf-8")
     for module_name in RESULT_MODULES:
         assert f"`{module_name}.py`" in guide

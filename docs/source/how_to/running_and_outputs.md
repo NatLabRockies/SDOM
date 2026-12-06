@@ -1,119 +1,25 @@
 # Running SDOM and Understanding Outputs
 
-This guide covers how to run SDOM optimizations and the outputs/results it provides.
-
-```{important}
-For new work, use the [Infrasys System interface](infrasys_integration.md). In SDOM v0.3.0 it becomes the only supported workflow; the dict-based `load_data` and `initialize_model` interface is deprecated. The current v0.2.XX release continues to support existing dict-based scripts, including the legacy example below.
-```
+Use this guide to [diagnose a solve](#troubleshooting), [export CSVs](#sdom-outputs),
+or [plot results](#visualising-results). For your first solve, follow
+[Getting Started](../getting_started/index.md).
 
 ## Running an Optimization
 
 ### System-first interface
 
-Install the optional integration dependencies before using this interface:
-
-```bash
-uv pip install "sdom[infrasys]"
-```
-
-The following copperplate example loads a scenario into an Infrasys `System`,
-builds its Pyomo model, solves it, and attaches the results to the System for
-querying and plotting. See [Infrasys System workflows](infrasys_integration.md)
-for the zonal and parametric variants.
-
-```python
-from sdom import get_default_solver_config_dict, run_solver
-from sdom.infrasys_integration import add_results_to_system, plot_system_results
-from sdom.infrasys_integration.make_system import load_system
-from sdom.infrasys_integration.pyomo_builder import (
-    initialize_copperplate_model_from_system,
-)
-
-system = load_system("Data/no_exchange_run_of_river", name="copperplate")
-model = initialize_copperplate_model_from_system(system, n_hours=24).create_instance()
-solver_config = get_default_solver_config_dict(solver_name="highs", executable_path="")
-results = run_solver(model, solver_config, case_name="copperplate")
-
-if results.is_optimal:
-    add_results_to_system(system, results, run_id="copperplate-24h")
-    plot_system_results(
-        system,
-        run_id="copperplate-24h",
-        output_dir="results/copperplate",
-    )
-else:
-    print(f"Optimization failed: {results.termination_condition}")
-```
-
-```mermaid
-flowchart TD
-    Csv[Scenario CSV files] --> System[Load Infrasys System]
-    System --> Model[Build Pyomo model]
-    Model --> Config[Configure solver]
-    Config --> Solve[Run solver]
-    Solve --> Optimal{Optimal solution}
-    Optimal -->|yes| Attach[Attach results to System]
-    Attach --> Plot[Query and plot results]
-    Optimal -->|no| Diagnose[Inspect termination condition]
-```
+Use the [Copperplate](../tutorials/copperplate.md) or
+[Zonal tutorial](../tutorials/two_area_zonal.md) to solve and export.
+To attach the results to the System, persist them, and plot them after
+reloading, follow the [Infrasys how-to](infrasys_integration.md).
 
 ### Legacy interface
 
-This dict-based `load_data` and `initialize_model` workflow remains available
-in SDOM v0.2.XX for existing scripts. It is deprecated beginning with v0.3.0;
-use the System-first interface above for new work.
-
-```python
-from sdom import (
-    configure_logging,
-    load_data, 
-    initialize_model, 
-    run_solver,
-    get_default_solver_config_dict,
-    export_results
-)
-import logging
-
-# 1. Configure logging (optional but recommended)
-configure_logging(level=logging.INFO)
-
-# 2. Load input data
-data = load_data('./Data/my_scenario/')
-
-# 3. Initialize the optimization model
-model = initialize_model(
-    data=data,
-    n_hours=8760,  # Full year
-    with_resilience_constraints=False,
-    model_name="SDOM_MyScenario"
-)
-
-# 4. Configure solver
-solver_config = get_default_solver_config_dict(
-    solver_name="cbc",  # or "highs" or "xpress"
-    executable_path="./Solver/bin/cbc.exe"
-)
-
-# 5. Run optimization - returns an OptimizationResults object
-results = run_solver(model, solver_config)
-
-# 6. Check results and export
-if results.is_optimal:
-    export_results(results, case="scenario_1", output_dir="./results_pyomo/")
-    
-    # 7. Access results directly from the OptimizationResults object
-    print(f"Optimization Status: {results.termination_condition}")
-    print(f"Total System Cost: ${results.total_cost:,.2f}")
-    print(f"Total Wind Capacity: {results.total_cap_wind:.2f} MW")
-    print(f"Total Solar Capacity: {results.total_cap_pv:.2f} MW")
-    
-    # Access detailed DataFrames
-    generation_df = results.generation_df
-    storage_df = results.storage_df
-    summary_df = results.summary_df
-else:
-    print(f"Optimization failed: {results.termination_condition}")
-```
+The [tested export and plot example](#full-workflow-example) uses `load_data`
+and `initialize_model` directly, without Infrasys. See the
+[compatibility policy](infrasys_integration.md#compatibility-policy) and
+[migration steps](infrasys_integration.md#migrating-a-dict-workflow)
+before adapting an existing script.
 
 ```mermaid
 flowchart TD
@@ -134,85 +40,30 @@ See the [Results API Reference](../api/results.md) for full documentation.
 
 ### Shorter Time Horizons
 
-For testing or sensitivity analysis, you can run shorter simulations:
-
-```python
-# 24-hour test run
-model = initialize_model(data, n_hours=24)
-
-# One week (168 hours)
-model = initialize_model(data, n_hours=168)
-
-# One month (~730 hours)
-model = initialize_model(data, n_hours=730)
-```
-
-```{warning}
-Budget formulations (monthly/daily hydro) require specific hour multiples. SDOM will automatically adjust and log a warning.
-```
+Use `n_hours=24` for a short fixture check or `n_hours=168` for a week when
+compatible with your inputs. [Hydro budget formulations](../data_inputs/inputs.md#large-hydropower)
+require complete periods; check the build log and actual hours for adjustments.
 
 ## Solver Configuration
 Currently SDOM python package has been tested with the following solvers:
 
 ### CBC Solver (Open-Source)
-This solver does not have a python package to make the interface, so you need to download the executable and indicate the path of such file:
-
-```python
-solver_config = get_default_solver_config_dict(
-    solver_name="cbc",
-    executable_path="./Solver/bin/cbc.exe"  # Windows
-    # executable_path="./Solver/bin/cbc"     # Unix/MacOS
-)
-
-# Customize solver options
-solver_config["options"]["ratioGap"] = 0.01  # 1% MIP gap
-solver_config["solve_keywords"]["timelimit"] = 3600  # 1 hour limit
-```
+Install a CBC executable for your platform. Pass its actual path as
+`executable_path` and select `solver_name="cbc"`.
 
 ### HiGHS Solver (Open-Source)
 
-```python
-solver_config = get_default_solver_config_dict(
-    solver_name="highs",
-    executable_path=""  # Does not require the path if you import the python package highspy
-)
-```
+Select `solver_name="highs"` and leave `executable_path` empty. SDOM installs
+`highspy` as a base dependency.
 
 ### Xpress Solver (Commercial)
 
-FICO Xpress is a high-performance commercial solver. Requires a valid license.
+FICO Xpress requires a valid license. From a checkout, add the optional
+dependency with `uv sync --extra xpress`; the published installation extra is
+`sdom[xpress]`. This does not provision or verify a license.
 
-**Installation:**
-```bash
-# Install SDOM with the optional Xpress dependency (license required)
-uv pip install "sdom[xpress]"
-```
-
-**Configuration:**
-```python
-solver_config = get_default_solver_config_dict(
-    solver_name="xpress",
-    mip_gap=0.002,      # MIP relative gap (0.2%)
-    time_limit=3600,    # Time limit in seconds
-)
-```
-
-**Xpress-specific options:**
-```python
-# The configuration automatically uses Xpress control names:
-# - miprelstop: MIP relative gap tolerance
-# - maxtime: Maximum solve time (seconds)
-# - outputlog: Solver output (0=off, 1=on)
-
-# Additional Xpress controls can be added:
-solver_config["options"]["threads"] = 4  # Number of threads
-solver_config["options"]["presolve"] = 1  # Enable presolve
-```
-
-```{note}
-Xpress requires a valid license. The license file (xpauth.xpr) should be in your 
-Xpress installation directory or specified via environment variables.
-```
+Select `solver_name="xpress"` once your licensed installation is available.
+The documentation examples do not use Xpress.
 
 ### Solver Option Reference
 
@@ -222,18 +73,17 @@ Xpress installation directory or specified via environment variables.
 | HiGHS | `mip_rel_gap` | via `solve_keywords["timelimit"]` | Uses `appsi_highs` interface |
 | Xpress | `miprelstop` | `maxtime` | Uses `xpress_direct` interface |
 
+Set `mip_gap` and `time_limit` through the
+{func}`~sdom.get_default_solver_config_dict` API where possible.
 
+(sdom-outputs)=
 ## Outputs/Results
 
-In the path specified by "output_dir", sdom will writhe the following output csv files:
-
-`export_results` accepts only `OptimizationResults`, including results
-reconstructed from an Infrasys System:
-
-```python
-results = run_solver(model, solver_config)
-export_results(results, case, output_dir)
-```
+After checking `results.is_optimal`, call `export_results` with a case name
+and a dedicated output directory. It accepts `OptimizationResults`, including
+results reconstructed from an Infrasys System. See the
+[export API](../api/io_manager.md#results-export) and the
+[tested export workflow](#full-workflow-example).
 
 Legacy direct-model exports were deprecated and have been removed. Passing a raw
 model or another unsupported object raises an explicit `TypeError` before any
@@ -267,7 +117,7 @@ energy across areas before division, not area percentages. Equality budgets
 report zero within numerical tolerance, zero total budgets report `0%`, and
 run-of-river reports zero. The rows are system-wide, not additions to per-area
 summaries; existing VRE rows and units are unchanged. See
-[hydro curtailment reporting](sdom_math_formulation.md#hydro-curtailment-reporting)
+[hydro curtailment reporting](../formulation/sdom_math_formulation.md#hydro-curtailment-reporting)
 for the equations and residual-validation policy.
 
 ### Curtailment cost totals
@@ -297,7 +147,7 @@ checks remain unchanged. In particular, a reported TWh value is not directly
 multipliable by a USD/MWh rate without multiplying by $10^6$, and tiny reporting
 normalizations do not alter objective expressions. Hydro cost means unused
 unscaled upper-bound period budgets, not water spill or hourly clipping.
-See [curtailment equations](sdom_math_formulation.md#curtailment-costs) and
+See [curtailment equations](../formulation/sdom_math_formulation.md#curtailment-costs) and
 [structured cost access](../api/results.md#accessing-cost-breakdown).
 
 ### Individual thermal dispatch
@@ -305,6 +155,8 @@ See [curtailment equations](sdom_math_formulation.md#curtailment-costs) and
 `OutputThermalGeneration_CASENAME.csv` and
 `results.get_thermal_generation_dataframe()` use the same long format in
 copperplate and zonal runs:
+
+Illustrative CSV output for two plants and two hours:
 
 ```csv
 Hour,Area,Plant ID,Generation (MW)
@@ -324,20 +176,9 @@ there are no plants.
 This intentionally replaces the previous one-column-per-plant thermal schema.
 Other CSV schemas,
 including aggregate thermal generation, are unchanged. Read `Plant ID` as text
-when loading a CSV to preserve identifiers such as leading-zero numeric names:
-
-```python
-import pandas as pd
-
-thermal = pd.read_csv("OutputThermalGeneration_case.csv", dtype={"Plant ID": str})
-```
-
-For consumers requiring a wide view, pivot the desired area's rows:
-
-```python
-local = thermal.loc[thermal["Area"] == "A1"]
-wide = local.pivot(index="Hour", columns="Plant ID", values="Generation (MW)")
-```
+when loading a CSV to preserve identifiers such as leading-zero numeric names
+(set `dtype={"Plant ID": str}` in pandas). For a wide view, filter to one
+area and pivot on `Hour` with `Plant ID` as columns and `Generation (MW)` as values.
 
 `results.area_thermal_generation_df[area]` contains the same long dispatch for
 one area with the redundant `Area` column omitted.
@@ -400,15 +241,37 @@ system total = sum of area total costs + system hurdle cost. Area cost
 dictionaries and summaries do not receive hurdle charges.
 
 ## Troubleshooting
+
+First find which stage failed: CSV loading, model construction, or solving.
+Read the first exception or solver termination message, not a later missing
+CSV or plot. Run the [unmodified fixture](../getting_started/index.md#run-and-verify-your-first-solve)
+with HiGHS to separate environment problems from scenario problems.
+
 ### Solver Performance
 
-For large problems:
-- Increase MIP gap: `solver_config["options"]["mip_rel_gap"] = 0.01`
-- Set time limit: `solver_config["solve_keywords"]["timelimit"] = 7200`
+If the solver cannot start, check the selected backend and, for CBC or Xpress,
+the executable or license. If it starts but stops at a time limit, enable
+solver output (`tee`), record the termination condition, and try a small
+compatible horizon. Increase `time_limit` or relax `mip_gap` only if the
+run's accuracy and timing requirements allow it. A time limit is not proof
+of infeasibility or optimality.
 
 ### Infeasible Solutions
 
-... in progress...
+1. Check the actual hours modeled, the active selectors, and the reported
+   input validation warnings. Infeasible hydro budgets, missing profiles,
+   and mismatched IDs can fail during construction rather than solving.
+2. For an infeasible solve, compare demand and fixed supply with available
+   dispatch and capacity bounds. For Zonal, check each area's resources
+   and both directions of each relevant interface; a system-wide surplus
+   cannot serve an area across an unavailable transfer.
+3. In a scenario copy, change one assumption at a time. Inspect the affected
+   [constraint rows and bounds](exploring_model.md#inspecting-the-model)
+   and consult the [equations](../formulation/index.md) for what they enforce.
+4. Re-run and verify optimal termination and dispatch before publishing
+   outputs. Depending on the backend, no feasible solution may raise an
+   error instead of returning `OptimizationResults`; do not export in
+   either failure case.
 
 ---
 
@@ -502,18 +365,9 @@ used by v0.2.13. Reference values remain available in the hour-colored panels.
 
 ### Readable grouped pages and area selection
 
-These are plot-call options; no global Matplotlib configuration is required:
-
-```python
-# Replot collected zonal results without rerunning optimization.
-plot_results(
-    results,
-    plots_dir="./figures/selected_areas/",
-    areas=["ar", "bm", "it"],
-    page_size="slide_16_9",
-    max_panels_per_page=6,
-)
-```
+Pass layout options when replotting existing results; no model rebuild or
+global Matplotlib configuration is needed. The
+[tested example](#full-workflow-example) passes an explicit area subset.
 
 Omit `areas` (or use `None`) to include **all zones**. An explicit nonempty
 sequence selects and orders area generation/capacity plots, zonal duration
@@ -564,26 +418,8 @@ intentional changes from v0.2.14's fixed two-column layout.
 
 ### Basic usage
 
-```python
-from sdom import load_data, initialize_model, run_solver, get_default_solver_config_dict
-from sdom.analytic_tools import plot_results
-
-data = load_data("./Data/no_exchange_run_of_river/")
-model = initialize_model(data, n_hours=8760)
-solver_config = get_default_solver_config_dict(solver_name="highs", executable_path="")
-results = run_solver(model, solver_config)
-
-if results.is_optimal:
-    # Save all plots to ./results_pyomo/my_scenario/plots/
-    plot_results(results, output_dir="./results_pyomo/my_scenario/")
-```
-
-Plots are saved to `<output_dir>/plots/`.  To override the plots directory
-explicitly, use the `plots_dir` parameter instead:
-
-```python
-plot_results(results, plots_dir="./my_output_dir/figures/")
-```
+Pass the solved `OptimizationResults` object to `plot_results`. To redirect
+only the plots, pass `plots_dir` instead of `output_dir`.
 
 ```{note}
 `plot_results()` silently skips the run and logs a warning if the result is
@@ -602,51 +438,30 @@ Both parameters are optional but at least one must be provided, otherwise a
 
 ### Full workflow example
 
-This repository-only example reproduces the **168-hour, two-zone strict daily
-hydro-budget case** from `tests/test_zonal_daily_hydro_budget.py`. Run from a
-repository checkout with development dependencies installed. The preparation
-helper copies `Data/zonal_test/` into a temporary directory, adds the tested
-hydro bounds, and leaves the canonical inputs unchanged.
+From the repository root, run the
+{download}`export and plot script <../../examples/export_and_plot.py>`.
+It solves 24 hours of `Data/zonal_test` with HiGHS and needs no optional
+extras. Use a clean output directory. The area filter applies only to plots:
 
-```python
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
-from scripts.generate_zonal_documentation_examples import prepare_zonal_inputs
-from sdom import (
-    load_data, initialize_model, run_solver,
-    export_results, get_default_solver_config_dict,
-)
-from sdom.analytic_tools import plot_results
-
-OUTPUT_DIR = str(Path("results") / "zonal_168h")
-
-with TemporaryDirectory(prefix="sdom_zonal_example_") as temporary:
-    input_dir = prepare_zonal_inputs(
-        Path("Data") / "zonal_test", Path(temporary) / "inputs"
-    )
-    data = load_data(str(input_dir))
-    model = initialize_model(data, n_hours=168)
-    solver_cfg = get_default_solver_config_dict(solver_name="highs", executable_path="")
-    solver_cfg["solve_keywords"].update(tee=False, report_timing=False, keepfiles=False)
-    results = run_solver(model, solver_cfg, case_name="zonal_168h")
-
-if not results.is_optimal:
-    raise RuntimeError(f"Optimization failed: {results.termination_condition}")
-
-export_results(results, case="zonal_168h", output_dir=OUTPUT_DIR)
-plot_results(results, output_dir=OUTPUT_DIR)
-
-print(f"Model objective : ${results.total_cost:,.0f}")
-print(f"Solar PV        : {results.total_cap_pv:.1f} MW")
-print(f"Wind            : {results.total_cap_wind:.1f} MW")
+```powershell
+uv run python docs/examples/export_and_plot.py results/zonal-plots --areas A1
 ```
+
+```{literalinclude} ../../examples/export_and_plot.py
+:language: python
+:start-after: example-start
+:end-before: example-end
+```
+
+After `optimal`, check that `OutputGenerationPerArea_zonal.csv` still
+contains 24 hours for both `A1` and `A2`. Check that `plots/line_flow_heatmap.png`
+was written even though the area-specific charts show only `A1`.
 
 ### Seven-day zonal plot examples
 
 These images are from the base case (`GenMix_Target=1.0`, storage power-CAPEX
 factor `1.0`, load factor `1.0`) of the
-[168-hour zonal sensitivity example](parametric_analysis.md#sample-results-of-this-example).
+[168-hour zonal sensitivity example](../tutorials/parametric_analysis.md#sample-results-of-this-example).
 They use integration-test inputs, not a calibrated real-world power system.
 Generation totals cover seven days, not a full year.
 
@@ -680,10 +495,10 @@ Generation totals cover seven days, not a full year.
 
 To run multi-dimensional parameter sweeps in parallel (e.g., sweeping `GenMix_Target`, storage CAPEX, or load growth factors), use the built-in `ParametricStudy` API.
 
-See the dedicated guide: [Parametric & Sensitivity Analysis](parametric_analysis.md)
+See the dedicated guide: [Parametric & Sensitivity Analysis](../tutorials/parametric_analysis.md)
 
 ## Next Steps
 
 - [Explore the Pyomo model structure](exploring_model.md)
-- [Parametric & Sensitivity Analysis](parametric_analysis.md)
+- [Parametric & Sensitivity Analysis](../tutorials/parametric_analysis.md)
 - [View API reference](../api/index.md)

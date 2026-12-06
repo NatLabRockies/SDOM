@@ -3,7 +3,7 @@
 This page describes the internal design of the `sdom.parametric` sub-package
 for contributors who need to maintain, extend, or debug it.
 
-For end-user usage see [Parametric & Sensitivity Analysis](user_guide/parametric_analysis.md).
+For end-user usage see [Parametric & Sensitivity Analysis](tutorials/parametric_analysis.md).
 
 ---
 
@@ -73,6 +73,8 @@ submission. The deep copy then runs inside the worker's own memory space,
 so the **parent process** always holds only one copy of the base data,
 regardless of sweep size.
 
+Illustrative implementation fragment (not standalone):
+
 ```python
 # study.py — case_dict carries a reference, not a copy
 case_dicts.append({
@@ -93,6 +95,8 @@ can cause two distinct parameter combinations to produce the same string
 **Solution:** After building all case dicts, `_build_case_dicts` counts
 how many times each safe name appears. Any name that appears more than once
 gets an index suffix appended: `<name>_<case_index>`.
+
+Illustrative case-naming fragment (not standalone):
 
 ```python
 name_counts: Dict[str, int] = {}
@@ -205,7 +209,7 @@ with `_`. Leading/trailing underscores are stripped.
 4. Add a new `elif mut[0] == "<type>"` branch in `_build_case_dicts`.
 5. Apply the mutation in `_run_single_case` before `initialize_model`.
 6. Add unit tests in `tests/test_parametric.py`.
-7. Update `docs/source/user_guide/parametric_analysis.md` — add new sweep
+7. Update `docs/source/tutorials/parametric_analysis.md` — add new sweep
    type to the sweep-types section and the ts_key table if applicable.
 
 ### Adding a new time-series key

@@ -5,6 +5,20 @@ This page documents the zonal SDOM formulation used when:
 - `Network = AreaTransportationModelNetwork`
 
 It extends the base formulation in [SDOM Formulation](sdom_math_formulation.md).
+It uses the same {ref}`hourly horizon <planning-horizon>` and scalar rows.
+
+| Family | Zonal treatment |
+| --- | --- |
+| VRE, thermal, storage | Retains the shared {ref}`VRE <planning-vre>`, {ref}`thermal <planning-thermal>`, and {ref}`storage <planning-storage>` equations on each area's owned assets, adding index $a$. Empty fleets contribute zero. Storage wraps within its own area and across the same effective horizon. |
+| Hydro, nuclear, other renewables | Retains shared {ref}`fixed injections <planning-fixed-generation>` and {ref}`hydro budgets <planning-hydro-budget>` locally. Each budget uses that area's unscaled profile; budgets are not pooled and activation multipliers are shared. |
+| Supply balance and network | Replaces the system balance with one balance per area and hour; adds lossless, bounded signed transfers. |
+| Clean-energy target | Retains one constraint over system-wide totals, with no external import term. No per-area target or line-flow term is added. |
+| Capacity margin | When enabled, applies the shared capability calculation locally, plus scheduled net inter-area imports. No separate reserve transfer. |
+| Cost | Sums shared area investment, operating and curtailment costs, then adds system directional hurdle costs. |
+| External trade and legacy planning resiliency | Unsupported: set both trade selectors to `NotModel` and leave `with_resilience_constraints=False`. |
+
+See the {ref}`zonal CSV requirements <zonal-input-inventory>` for area ownership
+and the network-specific inputs.
 
 ## Sets
 
@@ -35,25 +49,37 @@ In reports, SDOM clips directional values to non-negative values.
 
 ## Network Constraints
 
-Directional capacity limits are modeled as two explicit constraint blocks:
+(zonal-flow-bounds)=
+For each $l\in\mathcal L$ and $h\in\mathcal H$ (one-based hourly keys),
+$f_{l,h}$ is signed power in MW. The
+{ref}`interface orientation <zonal-interface-orientation>` defines positive
+flow as `from_area` to `to_area`; negative flow goes the other way.
+The {ref}`FT capacity field <zonal-forward-capacity>` supplies the upper
+bound, and the {ref}`TF capacity field <zonal-reverse-capacity>` supplies
+the magnitude of the lower bound. Both are looked up at row $h$ and column
+`line_id` $l$ in their respective CSVs.
 
-$$
-f_{l,h} \leq \overline{F}^{FT}_{l,h}
-$$
+```{math}
+:label: zonal-directional-flow-limits
+-\overline{F}^{TF}_{l,h} \leq f_{l,h} \leq \overline{F}^{FT}_{l,h}
+```
 
-$$
--f_{l,h} \leq \overline{F}^{TF}_{l,h}
-$$
-
-These correspond to `model.f_upper[l,h]` and `model.f_lower[l,h]`.
+The two inequalities are separate constraints (`model.f_lower[l,h]` and
+`model.f_upper[l,h]`); the limits need not be symmetric.
 
 ## Per-Area Supply Balance
 
-For each area and hour, SDOM enforces:
+(zonal-balance)=
+For each $a\in\mathcal A$ and $h\in\mathcal H$, SDOM enforces the
+lossless balance below. All terms are MW: demand is the
+{ref}`area demand column <input-demand>`; charge and discharge sum the
+owned storage technologies; generation sums dispatched PV, wind, thermal
+and hydro plus the scaled nuclear and other-renewable injections.
 
-$$
+```{math}
+:label: zonal-supply-balance
 \text{Demand}_{a,h} + \text{Charge}_{a,h} - \text{Discharge}_{a,h} - \text{Gen}_{a,h}^{all} - \sum_{l \in \mathcal{L}_{in}(a)} f_{l,h} + \sum_{l \in \mathcal{L}_{out}(a)} f_{l,h} = 0
-$$
+```
 
 Implemented as `model.area[a].SupplyBalance[h]`.
 
@@ -64,24 +90,11 @@ Sign convention:
 
 ## Optional Thermal Minimum Dispatch
 
-Let $\mathcal K_a$ be the balancing units owned by area $a$, with installed
-capacity $P^{bal}_{a,k}$ (MW), dispatch $G^{bal}_{a,kh}$ (MW), and dimensionless
-hourly minimum fraction $q^{bal}_{a,kh}$. Under
-`Thermal = NoRampsMinDispatchFormulation`, each local host imposes:
-
-$$
-\forall a\in\mathcal A,\ k\in\mathcal K_a,\ h\in\mathcal H:\qquad
-\underline p^{bal}_{a,k}\leq P^{bal}_{a,k}\leq\bar p^{bal}_{a,k},
-\qquad 0\leq G^{bal}_{a,kh}\leq P^{bal}_{a,k},
-\qquad G^{bal}_{a,kh}\geq q^{bal}_{a,kh}P^{bal}_{a,k}.
-$$
-
-The bounds $\underline p^{bal}_{a,k},\bar p^{bal}_{a,k}$ are existing input MW.
-For feasible positive installed capacity,
-$CF^{bal}_{a,k}:=\sum_hG^{bal}_{a,kh}/(|\mathcal H|P^{bal}_{a,k})
-\geq\sum_hq^{bal}_{a,kh}/|\mathcal H|$.
-The [same capacity-factor qualifications](sdom_math_formulation.md#hourly-minimum-dispatch)
-apply per area, including any explanatory target $CF^{bal,req}_{a,k}$.
+Under `Thermal = NoRampsMinDispatchFormulation`, apply the
+{ref}`shared dispatch floor and capacity-factor qualifications <planning-thermal-floor>`
+for each area's owned units $k\in\mathcal K_a$ and every $h\in\mathcal H$.
+Add $a$ to the capacity, dispatch and minimum-fraction indices; hourly
+fractions come from the {ref}`global plant-keyed profile <input-thermal-floor>`.
 No new transfer variables or sinks are introduced: scheduled bounded transfers
 can relieve a surplus, while congestion can make the obligations infeasible.
 An area without thermal assets has an empty $\mathcal K_a$ and no floor rows.
@@ -119,16 +132,8 @@ $$
 | $f_{l,h}$ | Existing signed scheduled flow on line $l$ | MW |
 | $\mathcal{L}_{in}(a),\mathcal{L}_{out}(a)$ | Lines whose stored destination/origin is area $a$ | Set |
 
-The area storage contribution and bounds are
-
-$$
-0\le C^{stor}_{a,jh}\le P^{dis}_{a,j},
-$$
-
-$$
-T^{adequacy}C^{stor}_{a,jh}\le\sqrt{\eta_{a,j}}S_{a,j,h^{-}},
-\qquad T^{adequacy}=1\ \mathrm{hour}.
-$$
+Use the {ref}`same storage capability bounds <planning-capacity-margin>`
+with an area index, for each local storage technology and modeled hour.
 
 Each area's `reserves.storage_capacity_contribution[h,j]` is one nonnegative
 variable used in the capability inequality and both storage bounds.
@@ -156,7 +161,13 @@ nonmatching reserve selections default locally to `notModel` and add no equation
 
 ## System-Wide Clean Share Constraint
 
-The carbon-free target remains system-wide (not per area). It is built as top-level `model.GenMix_Share`.
+(zonal-clean-share)=
+Apply the {ref}`shared clean-share inequality <planning-clean-share>`
+once, summing thermal output and adjusted demand over $a\in\mathcal A$
+as well as $h\in\mathcal H$, with thermal and storage sums restricted
+to owned assets. Drop the external import term. Internal transfers cancel
+system-wide and do not appear on either side. The target is the shared
+{ref}`GenMix_Target scalar <input-scalars>`.
 
 ## Objective
 
@@ -166,6 +177,10 @@ $$
 \min Z = \sum_{a \in \mathcal{A}} \left(Z^{fixed}_a + Z^{variable}_a
 + Z^{curt,pv}_a + Z^{curt,wind}_a + Z^{curt,hyd}_a\right) + Z^{trans}
 $$
+
+The area fixed terms use the same annualized CAPEX and annual FOM as the
+Copperplate objective {eq}`planning-system-cost`; variable, curtailment
+and hurdle costs cover only the modeled hours, with no short-run scaling.
 
 Each area's [curtailment contributions](sdom_math_formulation.md#curtailment-costs)
 use the same global optional solar, wind, and hydro rates in USD/MWh.
@@ -191,6 +206,10 @@ or investment charges are implemented yet. Future expansion costs belong in
 `network_transmission_cost_rule` alongside, not in place of, operating hurdle costs.
 
 ### Directional Hurdle Costs
+
+(zonal-hurdle-costs)=
+The optional `hurdle_rateFT` and `hurdle_rateTF` fields are read from the
+{ref}`interface row <zonal-interface-orientation>`.
 
 Let $r_l^{FT},r_l^{TF}\geq0$ be directional rates in USD/MWh and
 $\mathcal L^+=\{l:r_l^{FT}+r_l^{TF}>0\}$ (`model.L_hurdle`).

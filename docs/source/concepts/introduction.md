@@ -11,17 +11,15 @@ SDOM (Storage Deployment Optimization Model) is an open-source, high-resolution 
 At its core, SDOM models the gap between electricity demand and fixed generation by optimizing:
 
 - **Variable Renewable Energy (VRE)**: Solar PV and wind capacity deployment
-- **Energy Storage**: Multiple storage technologies (Li-Ion, CAES, PHS, H2, etc)
-- **Thermal Generation**: Balancing thermal units capacity deployment
-- **Fixed Generation**: Nuclear, hydropower, biomass, geothermal, and other fixed-profile resources. Hydropower can be configured as a fixed profile or operated flexibly with hydro-budget formulations.
+- **Energy Storage**: Installed capacity and operation ofmultiple storage technologies (Li-Ion Battery, Pumped Hydro storage-PHS, Compressed-air Energy Storage-CAES, Hydrogen - H2, etc)
+- **Transmission Network Granularity**: User can choose either
+   - **Copperplate model** (Neglect transmission contraints) with one system balance, or
+   - **Zonal transportation model** with per-area balances and signed interregional flows constrained by hourly directional line capacities.
+- **Thermal Generation**: Balancing thermal units capacity deployment and minimum dispatch constraints.
+- **Hydropower**: can be configured as a fixed profile (Run-of-River) or operated flexibly with hydro-budget formulations.
 - **Grid Exchange**: Optional import and export capacity and price inputs
 - **System Operation**: Hourly dispatch over 8760 hours (1 year)
-
-
-SDOM estimates technology portfolios required to meet a specified carbon-free generation mix target by:
-- 📆 Evaluating required optimal short, long-duration and seasonal storage portfolios
-- 🌦 Analyzing complementarity and synergies among diverse VRE resources and load profiles
-- 📉 Assessing curtailment and operational strategies under various grid scenarios
+- **Fixed Generation**: Nuclear, biomass, geothermal, and other fixed-profile resources.
 
 An illustrative figure below shows the flow from inputs to optimization results, enabling exploration of storage needs under varying renewable integration levels.
 
@@ -29,15 +27,15 @@ An illustrative figure below shows the flow from inputs to optimization results,
 
 
 ### Input Data
-
 - Load profiles (hourly demand)
 - Fixed generation profiles (nuclear, hydro, biomass, geothermal, and other fixed-profile resources). Hydropower can use flexible daily- or monthly-budget formulations.
 - VRE capacity factors and cost data
 - Storage technology characteristics
 - Thermal generator parameters
+- Areas and inter-regional transmission interfaces topology and limits
 - Optional import/export capacity and price data
 - System scalars (discount rate, carbon targets, etc.)
-- [Click here for detailed input files description](inputs.md)
+- [Click here for detailed input files description](../data_inputs/inputs.md)
 
 ### Outputs
 
@@ -50,9 +48,15 @@ An illustrative figure below shows the flow from inputs to optimization results,
 
 SDOM is formulated as a **Mixed-Integer Linear Programming (MILP)** problem that minimizes total system cost:
 
-$$
-\min \text{Total Cost} = \text{CAPEX} + \text{Fixed O&M} + \text{Variable O&M} + \text{Fuel Costs} + \text{Optional Grid-Exchange and Demand-Charge Costs}
-$$
+```{math}
+\begin{aligned}
+\min\ \text{Total Cost}
+    &= \text{CAPEX} + \text{Fixed O\&M} + \text{Variable O\&M} \\
+    &\quad + \text{Fuel Costs} \\
+    &\quad + \text{Optional Grid-Exchange Costs} \\
+    &\quad + \text{Optional Demand-Charge Costs}.
+\end{aligned}
+```
 
 Grid-exchange costs apply when import/export formulations are enabled. Demand
 charges apply only when the applicable demand-charge formulation is selected.
@@ -66,20 +70,9 @@ Subject to:
 
 ## Model Components
 SDOM uses at its core [Pyomo](https://pyomo.readthedocs.io/en/stable/index.html).
-The SDOM Pyomo model is organized into **Blocks** for each technology:
-
-```python
-model.pv                # Solar PV generation
-model.wind              # Wind generation
-model.storage           # Energy storage systems
-model.thermal           # Thermal balancing units
-model.hydro             # Hydropower
-model.nuclear           # Nuclear (fixed)
-model.other_renewables  # Other renewables such as Geothermal or Biomass
-model.demand                # Load profile
-model.imports           # Cross-border imports (optional)
-model.exports           # Cross-border exports (optional)
-```
+The SDOM Pyomo model groups technology components in blocks. See
+[Pyomo Model Blocks and Input Provenance](../developer_guide/pyomo_model_structure.md) for the
+inventory, or [Exploring the Pyomo Model](../how_to/exploring_model.md) to inspect one.
 
 ## Key Features
 
@@ -90,7 +83,7 @@ model.exports           # Cross-border exports (optional)
 - `n_hours` can select a shorter simulation horizon for testing or sensitivity analysis; the time step remains hourly.
 
 ### Storage Representation
-- Multiple storage technologies simultaneously
+- Optimize multiple storage technologies simultaneously
 - Separate power (MW) and energy (MWh) capacity optimization
 - Round-trip efficiency modeling
 - Coupled vs. decoupled charge/discharge power
@@ -101,9 +94,24 @@ model.exports           # Cross-border exports (optional)
 - Geographic diversity captured in capacity factors
 
 ### Flexibility
-- Multiple hydropower formulations (run-of-river, monthly budget, daily budget)
+- Multiple hydropower formulations (run-of-river, monthly budget, daily budget). Daily and monthly hydro budgets can require full use of available energy (equality) or allow unused energy (upper bound) to represent spillage.
+- Multiple thermal generation formulations to represent or neglect minimum dispatch requirements expressed as an hourly fraction of installed capacity.
+- An optional hourly capacity margin imposes a minimum available capacity
+  requirement, applied separately in each area in zonal mode.
 - Optional import/export modeling
 - Configurable carbon-free generation targets
+
+### Transmission Network Representation
+User can choose either:
+   -  **Copperplate:** Use a single hourly system balance when internal transmission
+  limits are outside the study scope. This mode supports optional external
+  imports and exports.
+   - **Zonal transportation:** Use separate hourly area balances when transfer
+  limits matter. Signed interregional flows are bounded by hourly capacities
+  in each direction, and optional hurdle rates charge for transfers.
+  This is not an AC power-flow or transmission-expansion model, and external
+  imports and exports are not supported in this mode. See the
+  [zonal model guide](../tutorials/zonal_model.md) for current limits.
 
 ## Computational Considerations
 
@@ -115,6 +123,6 @@ model.exports           # Cross-border exports (optional)
 
 ## Next Steps
 
-- [Learn about input data requirements](inputs.md)
-- [Run your first SDOM optimization](running_and_outputs.md)
-- [Explore the Pyomo model structure](exploring_model.md)
+- [Learn about input data requirements](../data_inputs/inputs.md)
+- [Run your first SDOM optimization](../how_to/running_and_outputs.md)
+- [Explore the Pyomo model structure](../how_to/exploring_model.md)

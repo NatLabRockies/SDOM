@@ -4,6 +4,22 @@ This file stores learnings, patterns, and decisions from code implementation tas
 
 ---
 
+## Documentation Release Audit (2026-12-06)
+
+- Guide sources now live under the section that owns them. Sphinx additional HTML pages preserve the legacy `user_guide/` URLs and forward fragments without keeping duplicate Markdown pages.
+- Generated Sphinx source pages can link to re-exported API names while autodoc emits implementation-module IDs. Keep both anchors and check relative targets across the built HTML, including `_modules`, rather than relying on `linkcheck` for internal fragments.
+- The ordinary Sphinx warning count understates the warnings from `-n -W`; report the strict build separately and do not treat an inherited count as a publication pass.
+
+## Executable Documentation Pilot (2026-12-06)
+
+- Publish runnable scripts from `docs/examples/` with an exact `literalinclude` and a `download` reference. The build test compares highlighted code to the script and downloads byte-for-byte; the runtime test runs the same CLI with a temporary output directory.
+- The 24-hour HiGHS System-first fixtures solve optimally; `zonal_test` shows reverse (A2 to A1) flow. In dispatch exports, positive `Storage Charge/Discharge (MW)` means charging, so subtract it from supply. The docs workflow preflights Infrasys before the mandatory example checks.
+
+## Documentation Navigation Scaffold (2026-12-06)
+
+- Assign each existing Sphinx page one toctree parent; use cross-links for secondary entry points. Compare rendered page paths and IDs against published HTML before changing headings or filenames.
+- Use named MyST targets with `{ref}` for new cross-page fragment links; keep existing section IDs for public URLs. The Slice 0 ownership and warning baseline is in `docs/navigation-baseline.md`.
+
 ## Hydropower Duration Curves (2026-11-17)
 
 - Register `Hydro Generation (MW)` once in `_GENERATION_METRICS`, reusing the existing MW renderer for copperplate, system and zonal scopes. Filenames end in `hydro_generation.png`; zonal outputs use `system_` and `zonal_` prefixes.
@@ -1031,3 +1047,12 @@ Replaced `src/sdom/infrasys_integration/results.py` with a responsibility-based 
 ### Validation
 - `uv run pytest tests/test_zonal_model_build.py -k without_optional_assets -v`: passed (1 passed).
 - `uv run pytest tests/test_zonal_model_build.py -v`: passed (13 tests, 0 failures).
+
+## Documentation workflow examples
+
+- Use `docs/examples/` for short downloadable workflows. The publication
+  tests share one registry for subprocess runs and Sphinx include/download
+  checks. Keep output paths isolated and use `MPLBACKEND=Agg` for plots.
+- The seven-day Zonal figure generator remains a maintainer workflow;
+  normal CI checks its fixture preparation, publication safeguards, and
+  committed artifacts without regenerating the full sweep.

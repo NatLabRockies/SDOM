@@ -42,6 +42,8 @@ defaults, duplicate checks, and domain-specific bounds remain with the caller.
 
 Key constants defined in `sdom.constants`:
 
+Illustrative import fragment (not standalone):
+
 ```python
 from sdom.constants import (
     MW_TO_KW,                                      # 1000.0
@@ -58,6 +60,8 @@ from sdom.constants import (
 ### Input File Names
 
 The `INPUT_CSV_NAMES` dictionary maps logical names to expected filenames:
+
+Illustrative mapping excerpt (not standalone):
 
 ```python
 {
@@ -78,6 +82,8 @@ The `INPUT_CSV_NAMES` dictionary maps logical names to expected filenames:
 
 ### Hydro Formulations
 
+Illustrative mapping excerpt (not standalone):
+
 ```python
 VALID_HYDRO_FORMULATIONS_TO_BUDGET_MAP = {
     "MonthlyBudgetFormulation": 730,
@@ -92,9 +98,11 @@ The period map is derived from `HYDRO_FORMULATION_METADATA`, which also records
 budget sense and the Infrasys period label. Existing daily/monthly names enforce
 equality; explicit `UpperBound` names permit unused energy. Monthly periods are
 fixed 730-hour blocks, not calendar months. See
-[hydro formulation selection](../user_guide/inputs.md#large-hydropower).
+[hydro formulation selection](../data_inputs/inputs.md#large-hydropower).
 
 ### Import/Export Formulations
+
+Illustrative mapping excerpt (not standalone):
 
 ```python
 VALID_IMPORTS_EXPORTS_FORMULATIONS_TO_DESCRIPTION_MAP = {
@@ -104,6 +112,8 @@ VALID_IMPORTS_EXPORTS_FORMULATIONS_TO_DESCRIPTION_MAP = {
 ```
 
 ## Example Usage
+
+Illustrative utility calls on an existing model (not standalone):
 
 ```python
 from sdom.common.utilities import safe_pyomo_value, compare_lists

@@ -94,7 +94,7 @@ Three things change relative to (B):
 Initial SOC is seeded from problem (B) via the boundary parameter
 $SOC^{init}_{s} = SOC^{base}_{s,h}$, which feeds the storage dynamics
 equation at the anchor hour as the prior state (see
-{doc}`resiliency_math` §5.3, §5.5). A recovery target
+{doc}`../formulation/resiliency_math` §5.3, §5.5). A recovery target
 $SOC_{s,\, h + \Delta^{out} + \Delta^{rec}_s} + \sigma^{rec}_s \ge SOC^{rec}_s \cdot Cap^E_s$
 is enforced at the end of each storage device's recovery window as a **soft
 constraint** with non-negative slack $\sigma^{rec}_s$ priced at $\pi^{soc}$
@@ -109,7 +109,7 @@ fixed in (O), so this term does not affect the optimal dispatch).
 Demand-charge variables are excluded from (O) because the outage horizon is
 sub-monthly.
 
-See {doc}`resiliency_math` for the complete formulation.
+See {doc}`../formulation/resiliency_math` for the complete formulation.
 
 ---
 
@@ -158,24 +158,9 @@ Sample fixtures used in the tests are available under
 `OutageSpec` is the user-facing dataclass that captures the outage scenario
 and is broadcast to every anchor hour.
 
-```python
-from sdom.resiliency import OutageSpec
-
-spec = OutageSpec(
-    duration_hours=4,                   # outage length
-    recovery_hours=8,                   # SOC-recovery window
-    outaged_assets={
-        "imports": "all",               # full grid-import outage
-        "balancing_units": ["GasCC_1"], # specific thermal plant
-        "wind": "all",                  # all wind plants
-    },
-    derating_factors={
-        ("imports", "grid"): 0.0,       # full outage (default)
-        ("balancing_units", "GasCC_1"): 0.5,  # 50 % de-rate
-    },
-    min_soc_recovery={"Li-ion": 0.5},   # 50 % SOC at end of recovery
-)
-```
+Select the affected assets, outage duration, and recovery duration. An outage
+can remove imports entirely or derate selected assets. Use the asset and
+technology identifiers from your design.
 
 Components recognized via `VALID_COMPONENTS`:
 `imports`, `wind`, `solar`, `balancing_units`, `hydro`, `nuclear`,
@@ -190,74 +175,35 @@ The full constructor is documented in the {doc}`API reference <../api/resiliency
 
 ### 1. End-to-end with `evaluate_resiliency`
 
-The simplest entry point chains loader -> baseline build -> baseline solve ->
-per-hour evaluation:
+The {download}`resiliency script <../../examples/resiliency.py>` loads the
+checked-in MEA design and its original inputs under `Data/resiliency_eval`.
+It solves 24 hours of baseline dispatch with HiGHS, then removes all imports
+for two hours at each of three outage starts (hours 1, 5, and 10). The
+critical load is 50 MW during the outage, followed by two recovery hours.
+Run from the repository root; no optional extra is needed.
 
-```python
-from sdom.resiliency import OutageSpec, evaluate_resiliency
-
-spec = OutageSpec(
-    duration_hours=4,
-    recovery_hours=4,
-    outaged_assets={"imports": "all"},
-)
-
-results = evaluate_resiliency(
-    snapshot_dir="Data/resiliency_eval/3MW_critical_load_24hrs_outage_24hrs_recovery",
-    inputs_dir="Data/resiliency_eval/inputs_previous_stage/Paper_PGnE/Paper",
-    outage_spec=spec,
-    year=2030,
-    scenario_id=1,
-    n_hours=8760,
-    hours=[1, 100, 500, 4500],   # subset of anchor hours; None evaluates every hour
-    n_workers=4,                 # ProcessPoolExecutor; None -> max(1, cpu_count - 1)
-    solver="highs",
-)
-
-print(results.metrics(level="aggregate"))
+```powershell
+uv run python docs/examples/resiliency.py results/resiliency-example
 ```
+
+```{literalinclude} ../../examples/resiliency.py
+:language: python
+:start-after: example-start
+:end-before: example-end
+```
+
+Check that `outages.csv` contains one `optimal` row per outage start.
+`outage_eue.png` plots the distribution of energy unserved across those
+starts. The terminal shows aggregate metrics; do not interpret three
+selected starts as a full-year reliability estimate.
 
 ### 2. Step-by-step (more control, advanced)
 
-```python
-from sdom.resiliency import (
-    OutageSpec,
-    build_baseline_dispatch,
-    build_outage_dispatch,
-    load_designed_system,
-    run_baseline_dispatch,
-    run_resiliency_evaluation,
-)
-
-ds = load_designed_system(
-    "Data/resiliency_eval/3MW_critical_load_24hrs_outage_24hrs_recovery",
-    inputs_dir="Data/resiliency_eval/inputs_previous_stage/Paper_PGnE/Paper",
-    year=2030,
-    scenario_id=1,
-)
-
-# (B) Baseline annual dispatch
-base_model = build_baseline_dispatch(ds, n_hours=8760)
-baseline = run_baseline_dispatch(base_model, solver="highs")
-
-# (O) Per-hour outage evaluation
-spec = OutageSpec(duration_hours=4, recovery_hours=4,
-                  outaged_assets={"imports": "all"})
-results = run_resiliency_evaluation(
-    baseline,
-    outage_spec=spec,
-    hours=[1, 100, 500, 4500],
-    n_workers=4,
-)
-
-# Optional: build a single per-hour model directly (debugging / inspection)
-outage_model = build_outage_dispatch(
-    baseline,
-    start_hour=100,
-    outage_spec=spec,
-    designed_system=ds,
-)
-```
+To reuse the same baseline across outage specifications, follow the
+[lower-level resiliency API](../api/resiliency.md): load the fixed design,
+build and solve baseline dispatch, then pass the solved baseline to
+`run_resiliency_evaluation`. To inspect just one outage model, use
+`build_outage_dispatch` at the chosen start hour.
 
 ### 3. Constant critical load during the outage window
 
@@ -270,29 +216,8 @@ $[h, h + \Delta^{out} - 1]$. Recovery-window hours continue to use the
 original $D_t$ so storage replenishment toward the end-of-recovery target
 reflects realistic post-outage operations.
 
-```python
-# End-to-end: serve a flat 50 MW critical load during each outage.
-results = evaluate_resiliency(
-    snapshot_dir=snapshot_dir,
-    inputs_dir=inputs_dir,
-    outage_spec=spec,
-    critical_load_MW=50.0,
-)
-
-# Also available on the lower-level entry points.
-results = run_resiliency_evaluation(
-    baseline,
-    outage_spec=spec,
-    critical_load_MW=50.0,
-)
-outage_model = build_outage_dispatch(
-    baseline,
-    start_hour=100,
-    outage_spec=spec,
-    designed_system=ds,
-    critical_load_MW=50.0,
-)
-```
+The quick start demonstrates `critical_load_MW=50.0`. The same option is
+available on `run_resiliency_evaluation` and `build_outage_dispatch`.
 
 `critical_load_MW=None` (default) preserves the original behaviour: the
 hourly load series is used everywhere. Negative or non-finite values
@@ -311,30 +236,16 @@ the build (and solve, in the case of the baseline) with the
 the capacity-expansion model. A formatted summary table is logged through
 the module logger when profiling is enabled.
 
-```python
-results = evaluate_resiliency(
-    snapshot_dir, inputs_dir=inputs_dir,
-    outage_spec=spec, hours=[1, 100, 500],
-    n_workers=1,             # required so each worker doesn't print its own table
-    profile_baseline=True,
-    profile_outages=True,
-)
-
-# Programmatic access to the profile data:
-results.metadata["profiler"]    # only set when profile_baseline=True
-```
+Set `profile_baseline=True` to include a profiler in `results.metadata`.
+Set `profile_outages=True` with `n_workers=1` to profile outage models.
 
 ---
 
 ## Results
 
 `run_resiliency_evaluation` (and therefore `evaluate_resiliency`) returns a
-`ResiliencyResults` dataclass:
-
-```python
-results.per_hour          # pandas.DataFrame, one row per anchor hour
-results.metadata          # {"n_workers_used", "outage_spec", "n_hours", "solver", "n_hours_evaluated"}
-```
+`ResiliencyResults` dataclass with one row per start in `per_hour` and run
+settings in `metadata`.
 
 ### Per-hour DataFrame
 
@@ -351,27 +262,14 @@ results.metadata          # {"n_workers_used", "outage_spec", "n_hours", "solver
 | `truncated` | `True` when end-of-year clipping shortened $\mathcal{T}^{out}_h$. |
 | `error_message` | Formatted traceback when a worker raised. |
 
-```python
-results.per_hour.head()
-results.to_dataframe()        # same data with `hour` promoted to a column
-```
+Use `to_dataframe()` to promote the hour index to a column, as in the tutorial.
 
 ### Aggregate metrics
 
-```python
-agg = results.metrics(level="aggregate")
-# {
-#   "LOLP":              # P(EUE(h) > 0)
-#   "LOLE":              # mean USE_hours per scenario
-#   "mean_EUE":
-#   "max_EUE":
-#   "EUE_p50", "EUE_p95", "EUE_p99":
-#   "EUE_expected":       # sum_h P(h) * EUE(h)        (issue #69)
-#   "USE_hours_expected": # sum_h P(h) * USE_hours(h)  (issue #69)
-#   "n_hours_evaluated":  # excludes errored worker rows
-#   "n_errors":
-# }
-```
+Call `results.metrics(level="aggregate")` for loss-of-load probability,
+expected hours of unserved energy per scenario, EUE statistics, and
+counts of successful and errored evaluations. See the
+[results container](../api/resiliency.md#results-container) for the API.
 
 #### Probability-weighted expected metrics (renormalize)
 
@@ -390,30 +288,15 @@ are carried separately so future severity-weighted schemes can replace
 the uniform weight without changing the persisted ``summary.json``
 schema or the existing unweighted metric names.
 
-Convenience accessors mirror common reliability-engineering quantities:
-
-```python
-results.lolp()        # loss-of-load probability
-results.lole()        # loss-of-load expectation (hours per scenario)
-results.eue(p=0.95)   # EUE quantile
-results.eue_total()   # sum of per-hour EUE (MWh)
-```
+The results container also provides `lolp()`, `lole()`, `eue(p=0.95)`, and
+`eue_total()` accessors.
 
 ### Persistence
 
-Save to a directory (Parquet + JSON) and reload:
-
-```python
-out_dir = results.save("./results_resiliency/run1")
-# ./results_resiliency/run1/per_hour.parquet
-# ./results_resiliency/run1/summary.json
-
-from sdom.resiliency import ResiliencyResults
-loaded = ResiliencyResults.load(out_dir)
-```
-
-`save()` requires a Parquet engine; install `pyarrow` (recommended) or
-`fastparquet` if it is not already available.
+The tutorial's CSV export does not need a Parquet engine. To persist the full
+result container, use `results.save(directory)` and `ResiliencyResults.load(directory)`.
+`save()` writes `per_hour.parquet` and `summary.json` and requires `pyarrow`
+or `fastparquet`. In a uv checkout, add one for the invocation with `uv run --with pyarrow`.
 
 ---
 
@@ -426,18 +309,6 @@ column of `results.per_hour`. Three styles are supported:
 - `kind="ecdf"` - empirical CDF, monotonically non-decreasing in $[0, 1]$.
 - `kind="exceedance"` - exceedance curve $1 - \mathrm{ECDF}$.
 
-```python
-import matplotlib.pyplot as plt
-from sdom.resiliency import plot_metric_distribution
-
-fig, axes = plt.subplots(1, 3, figsize=(15, 4))
-plot_metric_distribution(results, metric="EUE", kind="hist", ax=axes[0], bins=30)
-plot_metric_distribution(results, metric="EUE", kind="ecdf", ax=axes[1])
-plot_metric_distribution(results, metric="EUE", kind="exceedance", ax=axes[2])
-plt.tight_layout()
-plt.show()
-```
-
 Errored rows (`solver_status == "error"`) are dropped automatically before
 plotting.
 
@@ -445,16 +316,8 @@ plotting.
 
 ## Logging
 
-Every resiliency module declares its own logger via `getLogger(__name__)`,
-so the standard SDOM logging configuration applies:
-
-```python
-import logging
-from sdom import configure_logging
-
-configure_logging(level=logging.INFO)   # INFO -> high-level steps
-# configure_logging(level=logging.DEBUG)  # DEBUG -> every block addition
-```
+Use `configure_logging` with `INFO` for high-level steps or `DEBUG` for
+model-construction details.
 
 INFO-level events: pipeline entry/exit, baseline LP build/solve termination,
 runner start/finish, save target. DEBUG-level events: per-block

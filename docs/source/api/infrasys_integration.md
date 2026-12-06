@@ -1,7 +1,7 @@
 # `sdom.infrasys_integration` - System Adapters
 
 API reference for the optional infrasys System adapters. See the
-[user guide](../user_guide/infrasys_integration.md) for copperplate, zonal,
+[user guide](../how_to/infrasys_integration.md) for copperplate, zonal,
 persistence, result, and parametric workflows.
 
 ## Public adapter namespace
@@ -13,6 +13,10 @@ persistence, result, and parametric workflows.
 ```
 
 ## System loading and source data
+
+<span id="sdom.infrasys_integration.load_system"></span>
+<span id="sdom.infrasys_integration.load_system_from_data"></span>
+<span id="sdom.infrasys_integration.system_to_data_dict"></span>
 
 ```{eval-rst}
 .. currentmodule:: sdom.infrasys_integration.make_system

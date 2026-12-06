@@ -2,10 +2,22 @@
 
 > **Storage Deployment Optimization Model (SDOM)**: a mixed-integer linear program that co-optimizes
 > investment in renewable generation, balancing units, and storage technologies while dispatching
-> all resources to meet electrical demand at minimum annualized system cost subject to a clean-energy
+> resources to meet electrical demand at minimum system cost subject to a clean-energy
 > target.
 
 For the zonal multi-area formulation (`Network = AreaTransportationModelNetwork`), see [Zonal Math Formulation](zonal_math_formulation.md).
+
+(planning-horizon)=
+The default `CopperPlateNetwork` uses one system balance and no
+inter-area flows. The {ref}`input selectors <input-selectors>` choose hydro,
+thermal, reserves, and external trade variants. The model uses
+$\mathcal H=\{1,\dots,N\}$, with $\Delta t=1\ \mathrm{hour}$ and no
+representative-period weights or variable step duration. The default
+requested horizon is 8,760 hours; a hydro budget rounds the request up
+to a full period. Power is expressed in MW, and every hourly power sum
+or power-to-energy conversion below includes an implicit factor of
+$\Delta t$ when the result is energy. Storage starts each hour from the
+previous hour's end state, wrapping from hour 1 to hour $N$.
 
 ---
 
@@ -28,11 +40,17 @@ For the zonal multi-area formulation (`Network = AreaTransportationModelNetwork`
 
 ### Derived quantities
 
+(planning-crf)=
 The **capital recovery factor** annualizes a lump-sum investment over lifetime $l$ at discount rate $r$:
 
 $$
 \text{CRF}(l) = \frac{r\,(1+r)^{l}}{(1+r)^{l} - 1}
 $$
+
+The result is in inverse years. SDOM evaluates the expression directly:
+zero rate or zero lifetime is not supported by this formula. See the
+{ref}`scalar rows <input-scalars>`, {ref}`thermal lifetimes <input-thermal>`,
+and {ref}`storage lifetimes <input-storage>`.
 
 ### System
 
@@ -56,7 +74,7 @@ Exogenous time series scaled by activation parameters $\alpha$.
 | $\alpha^{oth}$ | Other renewables profile multiplier | —     | $\mathbb{R}_+$ |
 
 These are dimensionless numeric multipliers, commonly set to zero or one,
-not binary decision variables. See the [input scalar table](inputs.md#7-system-scalars).
+not binary decision variables. See the {ref}`input scalar table <input-scalars>`.
 
 ### Renewable investment
 
@@ -72,7 +90,7 @@ not binary decision variables. See the [input scalar table](inputs.md#7-system-s
 | $\kappa^{tc,wind}_w$ | Wind transmission capital cost                  | \$/MW    | $\mathbb{R}_+$ |
 | $\phi^{pv}_p$        | PV fixed O\&M                                   | \$/MW-yr | $\mathbb{R}_+$ |
 | $\phi^{wind}_w$      | Wind fixed O\&M                                 | \$/MW-yr | $\mathbb{R}_+$ |
-| $l^{vre}$            | VRE lifetime (shared across all PV and wind)    | yr       | $\mathbb{Z}_+$ |
+| $l^{vre}$            | VRE lifetime (shared across all PV and wind)    | yr       | $\mathbb{R}_{>0}$ |
 
 ### Balancing units
 
@@ -84,7 +102,7 @@ not binary decision variables. See the [input scalar table](inputs.md#7-system-s
 | $\gamma_k$              | Marginal fuel cost (fuel price $\times$ heat rate) | \$/MWh   | $\mathbb{R}_+$ |
 | $\phi^{bal}_k$          | Balancing fixed O\&M                               | \$/MW-yr | $\mathbb{R}_+$ |
 | $\psi^{bal}_k$          | Balancing variable O\&M                            | \$/MWh   | $\mathbb{R}_+$ |
-| $l^{bal}_k$             | Balancing unit lifetime                            | yr       | $\mathbb{Z}_+$ |
+| $l^{bal}_k$             | Balancing unit lifetime                            | yr       | $\mathbb{R}_{>0}$ |
 
 ### Hydro
 
@@ -100,8 +118,8 @@ not binary decision variables. See the [input scalar table](inputs.md#7-system-s
 | --------------- | ------------------------------- | ------ | -------------- |
 | $\bar{\iota}_h$ | Max import capacity at hour $h$ | MW     | $\mathbb{R}_+$ |
 | $\bar{\xi}_h$   | Max export capacity at hour $h$ | MW     | $\mathbb{R}_+$ |
-| $c^{imp}_h$     | Import price at hour $h$        | \$/MWh | $\mathbb{R}_+$ |
-| $c^{exp}_h$     | Export price at hour $h$        | \$/MWh | $\mathbb{R}_+$ |
+| $c^{imp}_h$     | Import price at hour $h$        | \$/MWh | $\mathbb{R}$ |
+| $c^{exp}_h$     | Export price at hour $h$        | \$/MWh | $\mathbb{R}$ |
 
 ### Storage
 
@@ -116,7 +134,7 @@ not binary decision variables. See the [input scalar table](inputs.md#7-system-s
 | $\alpha_j$             | Cost ratio: fraction of power cost on charge side | —        | $[0, 1]$       |
 | $\phi^{stor}_j$        | Fixed O\&M                                        | \$/MW-yr | $\mathbb{R}_+$ |
 | $\psi^{stor}_j$        | Variable O\&M (applied to discharge only)         | \$/MWh   | $\mathbb{R}_+$ |
-| $l^{stor}_j$           | Lifetime                                          | yr       | $\mathbb{Z}_+$ |
+| $l^{stor}_j$           | Lifetime                                          | yr       | $\mathbb{R}_{>0}$ |
 | $\kappa^{cyc}_j$       | Max lifetime cycles                               | —        | $\mathbb{R}_+$ |
 
 > **Coupled vs decoupled storage.**
@@ -186,32 +204,41 @@ Both charge and discharge power capacity variables exist for **all** storage tec
 The cost coefficients below use USD/MW, USD/MWh, and USD/MW/year.
 CSV CAPEX and fixed O&M in USD/kW, USD/kWh, and USD/kW/year are multiplied
 by 1000 before use; VRE `trans_cap_cost` is already USD/MW and is not
-multiplied by 1000. The [input tables](inputs.md) specify the CSV units.
+multiplied by 1000. The [input tables](../data_inputs/inputs.md) specify the CSV units.
 
-$$
+Fixed terms are annualized CAPEX plus one year of FOM. Variable,
+trade, and curtailment terms are USD over the actual modeled hours;
+the model does not scale these terms up, or fixed costs down, on shorter
+runs. Interpret the sum as annual cost only for a full-year horizon.
+
+```{math}
+:label: planning-system-cost
 \min \; Z \;=\; Z^{pv} + Z^{wind} + Z^{bal} + Z^{stor} + Z^{trade}
 + Z^{curt,pv} + Z^{curt,wind} + Z^{curt,hyd}
-$$
+```
 
 ### Curtailment costs
 
-The optional scalar rates $c^{solar}$ (`SolarCurtailmentCost`), $c^{wind}$
+The {ref}`optional scalar rates <input-curtailment-rates>`
+$c^{solar}$ (`SolarCurtailmentCost`), $c^{wind}$
 (`WindCurtailmentCost`), and $c^{hydro}$ (`HydroCurtailmentCost`) are global,
 finite, signed USD/MWh inputs, independently defaulting to zero.
 
-$$
+```{math}
+:label: planning-vre-curtailment-cost
 Z^{curt,pv}=c^{solar}\sum_{h\in\mathcal H}C^{pv}_h,\qquad
 Z^{curt,wind}=c^{wind}\sum_{h\in\mathcal H}C^{wind}_h.
-$$
+```
 
 Only for `DailyBudgetUpperBoundFormulation` and
 `MonthlyBudgetUpperBoundFormulation`,
 
-$$
+```{math}
+:label: planning-hydro-curtailment-cost
 Z^{curt,hyd}=c^{hydro}\sum_{b\in\mathcal B}
 \left(B_b-\sum_{h\in\mathcal H_b}G^{hyd}_h\right),\qquad
 B_b=\sum_{h\in\mathcal H_b}\rho_h.
-$$
+```
 
 Run-of-river and daily/monthly equality-budget hydro contribute zero hydro
 curtailment cost regardless of the rate. Missing/zero rates omit the corresponding
@@ -246,6 +273,9 @@ feasibility checks remain distinct: reporting tolerances never modify the
 mathematical objective or clip its signed contributions.
 
 ### PV cost
+
+(planning-vre-cost)=
+Both VRE cost equations take coefficients from the {ref}`site tables <input-vre>`.
 
 Annualized CAPEX (including transmission) and FOM. VRE shares a single lifetime $l^{vre}$:
 
@@ -289,6 +319,11 @@ $$
 
 ### Balancing unit cost
 
+(planning-thermal-cost)=
+The {ref}`thermal plant rows <input-thermal>` supply lifetime, CAPEX,
+FOM, VOM, heat rate, and fuel price. Hourly dispatch in MW is multiplied
+by the one-hour interval for the USD/MWh terms.
+
 Per-unit CRF based on individual lifetimes. Marginal cost includes fuel and VOM:
 
 $$
@@ -314,6 +349,11 @@ $$
 | $G^{bal}_{kh}$   | Variable  | Balancing unit generation (MW)    |
 
 ### Storage cost
+
+(planning-storage-cost)=
+See the {ref}`storage property rows <input-storage>` for the cost
+coefficients and lifetime. The annualization factor applies to both
+power and energy CAPEX, not to FOM or discharge VOM.
 
 The cost ratio $\alpha_j$ distributes power CAPEX and FOM between the charge side (fraction
 $\alpha_j$) and the discharge side (fraction $1 - \alpha_j$). This applies uniformly to all
@@ -351,7 +391,9 @@ $$
 
 ### Trade cost
 
-Import cost minus export revenue:
+(planning-trade-cost)=
+Import cost minus export revenue, using the {ref}`hourly price tables <input-trade>`.
+A disabled direction contributes zero. Prices are not annualized.
 
 $$
 Z^{trade} = \sum_{h \in \mathcal{H}} \bigl(
@@ -374,6 +416,10 @@ $$
 
 ### Fixed generation injections
 
+(planning-fixed-generation)=
+See the {ref}`fixed generation profiles <input-fixed-generation>`,
+{ref}`hydro profile <input-hydro>`, and {ref}`multipliers <input-scalars>`.
+
 `RunOfRiverFormulation` fixes hydro dispatch, rather than imposing an energy budget:
 
 $$
@@ -391,7 +437,12 @@ For dispatchable budget hydro, use the [hourly bounds](#hourly-bounds) and
 
 #### Energy supply balance
 
-$$
+(planning-balance)=
+Use the {ref}`gross demand profile <input-demand>`. A disabled trade
+direction is omitted from the balance.
+
+```{math}
+:label: copperplate-supply-balance
 \forall\, h \in \mathcal{H}: \quad
 \underbrace{
   G^{pv}_h
@@ -408,12 +459,17 @@ $$
   + \sum_{j \in \mathcal{J}} D^{ch}_{jh}
   + X_h
 }_{\text{demand + charging + exports}}
-$$
+```
 
 > Curtailment does not appear in the energy balance. It is handled per-technology by the
 > VRE balance constraints below.
 
 #### Carbon-free generation target
+
+(planning-clean-share)=
+The {ref}`GenMix_Target scalar <input-scalars>` supplies $\tau$. This is a
+single energy inequality over the entire effective horizon, not an hourly
+or annualized percentage. Exports are not added to its denominator.
 
 Total balancing-unit generation plus imports must not exceed $(1 - \tau)$ of adjusted demand (demand plus
 net storage loading). This ensures that both thermal generation and imported electricity count against the clean-energy target:
@@ -457,11 +513,12 @@ $$
 
 ### Optional hourly capacity margin
 
+(planning-capacity-margin)=
 Select `Reserves,CapacityMarginFormulation` in `formulations.csv` to enable
 this deterministic one-hour capability proxy. Otherwise reserves default to
 `notModel` and add no variables or constraints. The optional global scalar
 `capacity_marging_fraction` is $m$, a dimensionless nonnegative fraction
-(default zero); see [Inputs](inputs.md#7-system-scalars).
+(default zero); see the {ref}`capacity-margin input <input-capacity-margin>`.
 
 | Symbol | Meaning | Units |
 |---|---|---|
@@ -479,7 +536,8 @@ energy availability. It is not scheduled discharge or an upward reserve award.
 
 At **every** modeled hour, including non-peak low-VRE hours, require
 
-$$
+```{math}
+:label: planning-capability-requirement
 \begin{aligned}
 &\sum_{k\in\mathcal{K}}P^{bal}_k+\sum_{j\in\mathcal{J}}C^{stor}_{jh}\\
 &\quad+\sum_{p\in\mathcal{P}}\sigma_{ph}\bar p^{pv}_pF^{pv}_p
@@ -487,7 +545,7 @@ $$
 &\quad+G^{hyd}_h+\alpha^{nuc}\nu_h+\alpha^{oth}\omega_h
 \ge(1+m)d_h.
 \end{aligned}
-$$
+```
 
 Bound each credited storage contribution by installed discharge power and
 beginning-of-hour energy:
@@ -544,6 +602,11 @@ Duration remains fixed at one hour, not a user option.
 
 ### VRE balance constraints
 
+(planning-vre)=
+The {ref}`capacity-factor and site tables <input-vre>` join on `sc_gid`;
+the modeled fleet contains only retained sites. Availability is computed
+before curtailment, in MW, at each modeled hour.
+
 Generation plus curtailment equals total available resource. Per-technology equality:
 
 #### VRE installed-capacity bounds
@@ -565,17 +628,19 @@ not minimum hourly generation obligations.
 
 #### PV balance
 
-$$
+```{math}
+:label: planning-pv-availability
 \forall\, h \in \mathcal{H}: \qquad
 G^{pv}_h + C^{pv}_h \;=\; \sum_{p \in \mathcal{P}} \sigma_{ph} \;\bar{p}^{pv}_p \; F^{pv}_p
-$$
+```
 
 #### Wind balance
 
-$$
+```{math}
+:label: planning-wind-availability
 \forall\, h \in \mathcal{H}: \qquad
 G^{wind}_h + C^{wind}_h \;=\; \sum_{w \in \mathcal{W}} \zeta_{wh} \;\bar{p}^{wind}_w \; F^{wind}_w
-$$
+```
 
 **Symbols used in VRE balance constraints:**
 
@@ -600,12 +665,20 @@ $$
 
 ### Balancing unit constraints
 
+(planning-thermal)=
+The {ref}`plant capacity rows <input-thermal>` apply in both Thermal
+modes. The default `NoRampsDispatchFormulation` has no hourly lower
+dispatch bound beyond nonnegativity; neither mode has ramp constraints
+or unit commitment. `NoRampsMinDispatchFormulation` adds the
+{ref}`profile-driven floor <planning-thermal-floor>`.
+
 #### Dispatch limit
 
-$$
+```{math}
+:label: planning-thermal-dispatch-limit
 \forall\, k \in \mathcal{K} \;\; \forall\, h \in \mathcal{H}: \qquad
 G^{bal}_{kh} \;\leq\; P^{bal}_k
-$$
+```
 
 #### Capacity bounds
 
@@ -615,6 +688,10 @@ $$
 $$
 
 #### Hourly minimum dispatch
+
+(planning-thermal-floor)=
+See the {ref}`plant-hour fractions <input-thermal-floor>` for keys,
+coverage, and validation.
 
 Only `Thermal = NoRampsMinDispatchFormulation` adds:
 
@@ -668,6 +745,10 @@ constraint parameters, model variables, or inputs.
 
 ### Storage constraints
 
+(planning-storage)=
+See the {ref}`storage property matrix <input-storage>` for the storage
+set, coupled flag, and all coefficients below.
+
 #### Coupled power equality
 
 For coupled technologies, charge and discharge power capacity must be equal:
@@ -710,12 +791,17 @@ $$
 
 #### State-of-charge balance
 
-$$
+The state is end-of-hour MWh. The beginning state at hour 1 is the
+optimized end state of the final **effective** hour, not a fixed or
+user-supplied initial value.
+
+```{math}
+:label: planning-storage-soc
 \forall\, j \in \mathcal{J} \;\; \forall\, h \in \mathcal{H} \setminus \{1\}: \qquad
 S_{jh} \;=\; S_{j(h-1)}
   \;+\; \sqrt{\eta_j}\; D^{ch}_{jh}
   \;-\; \frac{1}{\sqrt{\eta_j}}\; D^{dis}_{jh}
-$$
+```
 
 Cyclic boundary condition (SOC wraps around):
 
@@ -747,8 +833,10 @@ $$
 
 #### Cycle limits
 
-Total discharge throughput is bounded by the annualized maximum number of full cycles
-(lifetime cycles divided by lifetime):
+Total discharged energy (MWh) is bounded by one year's equivalent full
+cycles (lifetime cycles divided by lifetime) times installed energy.
+The allowance is not prorated for short horizons and does not include
+an efficiency correction:
 
 $$
 \forall\, j \in \mathcal{J}: \qquad
@@ -780,23 +868,30 @@ $$
 
 ### Hydro budget constraints
 
+(planning-hydro-budget)=
+See the {ref}`reference and bound profiles <input-hydro>` and the
+{ref}`activation multiplier <input-scalars>`. The fixed run-of-river
+selection does not add period budgets or dispatch bounds.
+
 #### Hourly bounds
 
-$$
+```{math}
+:label: planning-hydro-power-bounds
 \forall\, h \in \mathcal{H}: \qquad
 \alpha^{hyd} \; \underline{g}^{hyd}_h \;\leq\; G^{hyd}_h \;\leq\; \alpha^{hyd} \; \overline{g}^{hyd}_h
-$$
+```
 
 #### Energy budget (equality)
 
 `DailyBudgetFormulation` and `MonthlyBudgetFormulation` require the full period
 energy budget to be dispatched:
 
-$$
+```{math}
+:label: planning-hydro-equality-budget
 \forall\, b \in \mathcal{B}: \qquad
 \sum_{h \in \mathcal{H}_b} G^{hyd}_h = \epsilon_b,
 \qquad \epsilon_b=\sum_{h \in \mathcal{H}_b}\rho_h.
-$$
+```
 
 Select these names for mandatory period-energy delivery. They retain historical
 equality semantics and do not introduce slack or automatic relaxation.
@@ -806,10 +901,11 @@ equality semantics and do not introduce slack or automatic relaxation.
 `DailyBudgetUpperBoundFormulation` and `MonthlyBudgetUpperBoundFormulation`
 instead cap period dispatch:
 
-$$
+```{math}
+:label: planning-hydro-upper-bound-budget
 \forall\, b \in \mathcal{B}: \qquad
 \sum_{h \in \mathcal{H}_b} G^{hyd}_h \;\leq\; \epsilon_b
-$$
+```
 
 Select these names when unused availability is allowed. In particular, users
 relying on the recently relaxed inequality behavior of the existing daily/monthly
@@ -819,7 +915,10 @@ The optional [curtailment rates](#curtailment-costs) can add technology-specific
 costs and change those preferences.
 
 Both budget senses use consecutive 24-hour daily or fixed 730-hour monthly
-periods, not calendar months. Requested horizons round up to complete periods.
+periods, not calendar months. For period length $q$ hours,
+$\mathcal H_b=\{(b-1)q+1,\dots,bq\}$ for $b=1,\dots,N/q$.
+Requested horizons round up to complete periods (for example, 25 requested
+hours with a daily budget model hours 1 through 48).
 The budget is the unscaled sum of the reference profile; $\alpha^{hyd}$ applies
 only to the unchanged hourly bounds. Unused energy does not carry into later
 periods, and no reservoir balance is introduced.
@@ -905,12 +1004,16 @@ or constraints.
 With `with_resilience_constraints=True`, the legacy planning builder adds
 nonnegative `LoadShed[h]` variables and an aggregate unserved-energy limit:
 
-$$
-L_h\ge0,\qquad \sum_{h\in\mathcal H}L_h\le EUE^{max}.
-$$
+```{math}
+:label: planning-resiliency-limits
+L_h\ge0\quad(h\in\mathcal H),\qquad
+\sum_{h\in\mathcal H}L_h\,\Delta t\le EUE^{max},\qquad
+\sum_{h\in\mathcal H}(d_h-L_h)\,\Delta t
+\ge 0.9\cdot 1\cdot\sum_{h\in\mathcal H}d_h\,\Delta t.
+```
 
 Here $L_h$ is `LoadShed[h]` in MW and $EUE^{max}$ is the input scalar
-`EUE_max` in MWh. The sum uses fixed one-hour steps, with no scenario
+{ref}`EUE_max <input-scalars>` in MWh. The sum uses fixed one-hour steps, with no scenario
 probabilities or annual scaling. This block also applies an aggregate
 served-load requirement using the fixed `PCLS_TARGET` and
 `CRITICAL_LOAD_PERCENTAGE` constants; these are not CSV scalar inputs.
@@ -918,10 +1021,17 @@ served-load requirement using the fixed `PCLS_TARGET` and
 These legacy aggregate limits do not, by themselves, connect `LoadShed`
 to the supply balance or implement the separate post-design outage evaluator.
 They are not an hourly reliability guarantee. See the
-[resiliency model equations](../api/models.md#sdom.models.formulations_resiliency.max_eue_constraint_rule)
+[resiliency model reference](../api/models.md)
 for the builder contract.
 
 ### Import and export constraints
+
+(planning-trade)=
+The {ref}`trade tables <input-trade>` supply hourly capacity and price
+independently by direction. `NotModel` omits that direction.
+`CapacityPriceNetLoadFormulation` adds the applicable sign gate and shares
+one sign indicator if both directions use it. `WithoutNetLoadConstraints`
+uses capacity and price only, with no sign gate on that direction.
 
 #### Capacity limits
 
@@ -945,9 +1055,11 @@ $$
   - G^{hyd}_h
 $$
 
-A binary indicator $V_h$ encodes whether the system is a net importer ($\Lambda_h > 0$) or net
-exporter ($\Lambda_h \leq 0$). An $\varepsilon$ offset prevents numerical degeneracy at
-$\Lambda_h = 0$:
+A binary indicator $V_h$ gates eligibility, not actual trade.
+With $\mathcal M=10^6\ \mathrm{MW}$ and $\varepsilon=10^{-6}\ \mathrm{MW}$,
+mode 0 permits $\varepsilon-\mathcal M\le\Lambda_h\le 0$ and mode 1 permits
+$\varepsilon\le\Lambda_h\le\mathcal M$. The small positive interval below
+$\varepsilon$ is excluded algebraically:
 
 $$
 \forall\, h \in \mathcal{H}: \qquad
@@ -961,12 +1073,18 @@ $$
 
 #### Import allowed only when net load is positive
 
+The gate caps imports using gross demand, not the size of the positive net load.
+
 $$
 \forall\, h \in \mathcal{H}: \qquad
 M_h \;\leq\; d_h \;\cdot\; V_h
 $$
 
 #### Export allowed only when net load is negative
+
+The published heading is retained; the gate also permits **zero** net load.
+It uses the maximum hourly export capacity over the modeled horizon, not
+the size of the surplus. The separate hourly capacity bound still applies.
 
 $$
 \forall\, h \in \mathcal{H}: \qquad
