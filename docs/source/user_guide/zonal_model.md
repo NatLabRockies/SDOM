@@ -12,66 +12,27 @@ Use zonal mode when you need:
 
 ## Minimal Setup
 
-1. Set `Network` in `formulations.csv` to `AreaTransportationModelNetwork`.
-2. Provide `areas.csv`, `interconnections.csv`, `LineCap_FT.csv`, and `LineCap_TF.csv`.
-3. Ensure zonal input encoding is valid (see [Zonal Inputs](zonal_inputs.md)).
-
-Optionally add independently enabled `hurdle_rateFT` and `hurdle_rateTF` columns
-to `interconnections.csv` in USD/MWh. Missing or zero rates leave that direction
-free; no toggle is needed. The [linear operating-charge formulation](zonal_math_formulation.md#directional-hurdle-costs)
-preserves signed physical flows and existing capacities, adds no binaries, and
-adds no variables or constraints to uncharged interfaces. Charges are system-only,
-with directional interface/hour costs in the exchange table.
+Follow [Prepare a scenario](../how_to/prepare_scenario.md) with the Zonal
+fixture. Use the [Zonal input specification](zonal_inputs.md) for network
+selection, area ownership, and the {ref}`interconnections columns <zonal-interface-orientation>`,
+including optional directional hurdle rates.
 
 ## Run Example
 
-```python
-from sdom import load_data, initialize_model, run_solver, get_default_solver_config_dict
-
-data = load_data("./Data/zonal_test/")
-model = initialize_model(data, n_hours=24)
-solver_cfg = get_default_solver_config_dict(solver_name="highs")
-results = run_solver(model, solver_cfg)
-
-print(results.is_zonal)
-print(results.areas)
-print(results.lines)
-print(results.interregional_exchanges_df.head())
-```
+Follow the [tested two-area Zonal tutorial](../tutorials/two_area_zonal.md).
+It solves the first 24 hours of `Data/zonal_test` and explains how to check
+signed flow against both directional capacity inputs.
 
 ## Pyomo Object Access
 
-Top-level zonal objects:
-
-- `model.A`, `model.area`
-- `model.L`, `model.line_from`, `model.line_to`
-- `model.LineCap_FT`, `model.LineCap_TF`
-- `model.f`, `model.f_upper`, `model.f_lower`, `model.f_FT`, `model.f_TF`
-
-Per-area objects (for each `a`):
-
-- `model.area[a].demand`
-- `model.area[a].pv`, `model.area[a].wind`, `model.area[a].thermal`
-- `model.area[a].storage`, `model.area[a].hydro`
-- `model.area[a].nuclear`, `model.area[a].other_renewables`
-- `model.area[a].SupplyBalance`
-
-System-wide constraint:
-
-- `model.GenMix_Share`
+Use [Exploring the Pyomo Model](exploring_model.md#inspecting-the-model) to
+locate area balances and root-level flow constraints. See the
+[Zonal block reference](pyomo_model_structure.md#zonal-root) for ownership.
 
 ## Results and Outputs
 
-Zonal-specific result fields:
-
-- `results.is_zonal`
-- `results.areas`, `results.lines`
-- `results.area_generation_df`, `results.area_storage_df`, `results.area_thermal_generation_df`, `results.area_installed_plants_df`, `results.area_summary_df`
-- `results.interregional_exchanges_df`
-
-CSV export adds:
-
-- `OutputInterregionalExchanges_<case>.csv`
+Read the [Zonal result guide](running_and_outputs.md#zonal-results-access)
+for area tables, interregional exchanges, and plotting.
 
 ## Known Limits (Current Scope)
 

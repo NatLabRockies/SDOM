@@ -73,6 +73,8 @@ submission. The deep copy then runs inside the worker's own memory space,
 so the **parent process** always holds only one copy of the base data,
 regardless of sweep size.
 
+Illustrative implementation fragment (not standalone):
+
 ```python
 # study.py — case_dict carries a reference, not a copy
 case_dicts.append({
@@ -93,6 +95,8 @@ can cause two distinct parameter combinations to produce the same string
 **Solution:** After building all case dicts, `_build_case_dicts` counts
 how many times each safe name appears. Any name that appears more than once
 gets an index suffix appended: `<name>_<case_index>`.
+
+Illustrative case-naming fragment (not standalone):
 
 ```python
 name_counts: Dict[str, int] = {}

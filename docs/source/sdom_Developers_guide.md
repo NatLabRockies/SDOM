@@ -14,128 +14,61 @@
 - Be respectful and collaborative in all communications.
 
 # clone/fork SDOM repo
-- Open VS code and use file -> open folder and select the folder where you want to copy the repo.
-- Clone in your local the python version of SDOM repo:
+Clone the repository or your fork, then run the remaining commands from its root:
 ```powershell
 git clone https://github.com/NatLabRockies/SDOM.git
+cd SDOM
 ```
 
 # Setting up your enviroment
 ## Install uv
-- Install uv [(A python manager for virtual enviroments, installing packages etc)](https://pypi.org/project/uv/). 
-```powershell
-pip install uv
-```
-For further instructions click in the link above.
-
-- Create a virtual enviroment ".venv"
-```powershell
-uv venv .venv
-```
-This command creates a new Python virtual environment in the `.venv` directory.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/). SDOM
+supports Python 3.11 through 3.13; uv can select or download a compatible
+interpreter.
 
 ## Install your local SDOM python module and pytest
-- To be able to run the tests locally and develop SDOM source code, install your local SDOM module by runing in your powershell terminal (Modify the folder address approprietly):
+Install the editable checkout and development dependencies. `uv run` uses
+this environment without manual activation.
 ```powershell
-uv pip install -e "C:\YOUR_PATH\SDOM"
+uv sync --group dev
 ```
 
-- It will install also the SDOM dependencies. You should see something like this:
-
-```powershell
-Resolved 17 packages in 342ms
-      Built sdom @ file:///C:/YOUR_PATH/SDOM
-Prepared 7 packages in 7.40s
-░░░░░░░░░░░░░░░░░░░░ [0/17] Installing wheels...                                                                                                         warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
-         If the cache and target directories are on different filesystems, hardlinking may not be supported.
-         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
-Installed 17 packages in 10.95s
- + contourpy==1.3.3
- + cycler==0.12.1
- + fonttools==4.62.1
- + highspy==1.13.1
- + kiwisolver==1.5.0
- + matplotlib==3.10.8
- + numpy==2.4.4
- + packaging==26.1
- + pandas==2.3.3
- + pillow==12.2.0
- + pyomo==6.10.0
- + pyparsing==3.3.2
- + python-dateutil==2.9.0.post0
- + pytz==2026.1.post1
- + sdom==0.1.2 (from file:///C:/YOUR_PATH/SDOM)
- + six==1.17.0
- + tzdata==2026.1
-```
-
-
-- Also, install:
-  - [pytests.py](https://docs.pytest.org/en/stable/) to be able to run the tests locally:
-```powershell
-uv pip install pytest
-```
-
-  - run the following codes to install all the requirements to build SDOM documentation:
-```powershell
-uv pip install -r docs\requirements.txt
-```
+HiGHS is included. CBC uses a separate platform executable; Xpress uses
+`uv sync --extra xpress` and requires a license. See
+[solver configuration](user_guide/running_and_outputs.md#solver-configuration).
+For adapter development, use `uv sync --group dev --extra infrasys` and keep
+`--extra infrasys` on the corresponding `uv run` commands.
 
 # Running tests locally
-The SDOM python version source code have a folder called "tests". This folder contains all the scripts with the unit tests. 
+Add function-based tests under `tests/`. Use unit tests for parsing and
+validation and short integration tests for model structure or solved behavior.
+Reuse checked-in `Data/` fixtures, choose a compatible horizon, and isolate
+outputs with pytest's `tmp_path`. For a solve, assert optimal termination
+and an invariant such as hourly balance or an expected bound.
 
- **⚠️ Attention:**  
->  - Before to push and/or do a pull request please run locally all the tests scripts and make sure all the tests are passing sucessfully.
->  - Please add unit test for all new features and source code implementations.
+Run a focused test first, then the broader suite:
 
-
-- To run all the test files:
 ```powershell
+uv run pytest tests/test_no_resiliency_optimization_cases.py -k highs
 uv run pytest
 ```
 
-- To run a test python script you can use:
-```powershell
-uv run pytest tests/TEST_SCRIPT_NAME.py
-```
-- For instance, to run the tests of the script called "test_no_resiliency_optimization_cases.py" you should run
-```powershell
-uv run pytest tests/test_no_resiliency_optimization_cases.py
-```
-- This is an example of what you should see:
-```powershell
-uv run pytest tests/test_no_resiliency_optimization_cases.py
-================================================================== test session starts ==================================================================
-platform win32 -- Python 3.12.4, pytest-8.4.1, pluggy-1.6.0
-rootdir: C:\Users\smachado\repositories\pySDOM\SDOM
-configfile: pyproject.toml
-plugins: anyio-4.8.0, hydra-core-1.3.2
-collected 2 items                                                                                                                                                                                                       
-
-tests\test_no_resiliency_optimization_cases.py ..                                                                                                                                                                 [100%]
-
-================================================================== 2 passed in 2.71s ===================================================================
-```
+The focused command should report one passing test without a separate solver
+executable. The full suite may skip tests for missing optional backends.
 
 # Build the documentation locally
 
-Please update the documentationd in the folder ``docs`` for each new feature implementation you are making in a pull request. The SDOM documentation is based on [sphinx](https://www.sphinx-doc.org/en/master/usage/quickstart.html).
-
-
- **⚠️ Attention:**  
->  - Before to push and/or do a pull request please build locally the documentation and make sure it does not have any issues.
->  - Please add Docstrings to all code implementations you include in your contributions.
->  - Add proper documentation for the new features before submit a pull request.
-
-- In order to build locally the documentation and check if your changes are correct you can run:
+From the repository root, use the same dependencies as the publication job:
 
 ```powershell
-uv run .\docs\make.bat html
+uv sync --group dev --group docs --extra infrasys
+uv run --group docs --extra infrasys pytest tests/test_docs_examples.py tests/test_docs_build.py -q
+uv run --group docs --extra infrasys sphinx-build -E -a -b html docs/source docs/build/html
 ```
-- to visualize locally the documentation website run
-```
-start docs\build\html\index.html
-```
+
+For HTML checks alone, select `tests/test_docs_build.py`. Open
+`docs/build/html/index.html` in a browser (in PowerShell, use
+`Invoke-Item docs\build\html\index.html`).
 
 # Repository Structure and Responsibilities
 
@@ -679,18 +612,9 @@ operation, costs, and other summary metrics in system-level DataFrames.
 top-level network with a signed flow for each line and hour, and uses one child
 Pyomo block per area for the reusable technology formulations.
 
-For each line $l$ and hour $h$, flow is constrained by the two directional
-capacity limits:
-
-$$
--\mathrm{LineCap}_{TF,l,h} \leq f_{l,h} \leq \mathrm{LineCap}_{FT,l,h}.
-$$
-
-Each area has a supply balance that includes net inter-area flow. A single
-system-wide generation-mix constraint aggregates eligible generation and demand
-across all areas. The objective sums area costs; transmission cost is currently
-zero. The zonal collector adds `Area` data, topology metadata, and
-interregional-flow results to the standard result surface.
+See the [Zonal formulation](user_guide/zonal_math_formulation.md#network-constraints)
+for the balances, directional limits, and operating hurdle costs. See the
+[Zonal root block](user_guide/pyomo_model_structure.md#zonal-root) for ownership.
 
 Zonal initialization currently rejects enabled imports/exports and resiliency
 formulations. These limitations are intentional guardrails, not input-loader
@@ -723,13 +647,30 @@ zonal loader and schema contract are covered by `test_zonal_io_per_area.py` and
 `test_zonal_io_export.py`. Infrasys model parity and typed results are covered
 under `tests/infrasys_integration/`.
 
-Sphinx configuration lives in `docs/source/conf.py`. Build documentation with:
+Keep one runnable source under `docs/examples/`. Include its tested range with
+`literalinclude`, expose it as a download, and register it in
+`tests/test_docs_examples.py` and the HTML checks. Use a short HiGHS case with
+isolated outputs and check the result or generated artifact, not just the exit
+code. Label sample output and non-standalone fragments.
+
+Before opening a pull request, run the relevant tests and
+[build the site](#build-the-documentation-locally). Check changed navigation,
+downloads, and compatibility anchors. Inspect diagrams in a rendered preview.
+The documentation workflow runs examples and HTML checks before publishing to
+GitHub Pages from `main`; packaging SDOM is a separate release workflow.
+
+## Regenerate published figures
+
+The [asset generator](https://github.com/NatLabRockies/SDOM/blob/main/scripts/generate_zonal_documentation_examples.py)
+is a maintainer command, not a routine CI tutorial. It copies `Data/zonal_test`
+into temporary storage, solves all 12 seven-day cases, and checks termination
+and required figures before refreshing the assets. Run from the root:
 
 ```powershell
-uv run .\docs\make.bat html
+uv run python scripts/generate_zonal_documentation_examples.py
 ```
 
-The documentation build test also checks that Mermaid support and the Infrasys
-documentation are present. Inspect Mermaid diagrams in a Markdown or Sphinx
-preview after editing them; keep diagrams small, use ASCII node identifiers, and
-put detailed contracts in nearby prose or tables.
+Review `results/zonal_documentation_168h/` and the figures and `provenance.json`
+under `docs/source/_static/parametric_example/`. The asset tests check fixture
+preparation, publication safeguards, and the committed outputs without
+rerunning the full sweep.

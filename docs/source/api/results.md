@@ -3,6 +3,8 @@
 The results package provides structured data classes for storing and accessing
 optimization results. Its public imports remain unchanged:
 
+Illustrative import fragment (not standalone):
+
 ```python
 from sdom.results import (
     OptimizationResults,
@@ -64,26 +66,13 @@ are not modeled still report zero.
 
 ### Basic Result Access
 
-```python
-from sdom import load_data, initialize_model, run_solver, get_default_solver_config_dict
-
-# Load and solve model
-data = load_data('./Data/scenario/')
-model = initialize_model(data, n_hours=168)
-solver_config = get_default_solver_config_dict(solver_name="highs")
-
-# Run optimization - returns OptimizationResults
-results = run_solver(model, solver_config)
-
-# Check solution status
-if results.is_optimal:
-    print(f"Optimization successful!")
-    print(f"Total Cost: ${results.total_cost:,.2f}")
-else:
-    print(f"Solver terminated with: {results.termination_condition}")
-```
+Get `results` from a successful solve as in the
+[tested export workflow](../user_guide/running_and_outputs.md#full-workflow-example).
+The fragments below assume `results.is_optimal` is true.
 
 ### Accessing Capacities
+
+Illustrative capacity access (not standalone):
 
 ```python
 # Generation capacities
@@ -100,6 +89,8 @@ for tech, energy in results.total_cap_storage_energy.items():
 ```
 
 ### Accessing DataFrames
+
+Illustrative table access (not standalone):
 
 ```python
 # Get hourly generation dispatch
@@ -129,6 +120,8 @@ system values sum the areas. These authoritative model-expression values are
 already included once in `total_cost`. Inactive contributions are explicit
 zeros; enabled missing or nonfinite values fail collection.
 
+Illustrative curtailment cost access (not standalone):
+
 ```python
 costs = results.cost_breakdown["curtailment_cost"]
 solar_curtailment_usd = costs["Solar PV"]
@@ -144,6 +137,8 @@ Existing result-container signatures are unchanged; older results lacking this
 category remain supported and retain their stored costs and summaries.
 Generic Infrasys cost/summary attachment, JSON serialization, reconstruction,
 and CSV re-export preserve the new mapping and rows, including area scope.
+
+Illustrative cost access (not standalone):
 
 ```python
 # CAPEX by technology
@@ -165,6 +160,8 @@ print(f"Export Revenue: ${results.cost_breakdown['exports_revenue']:,.2f}")
 ```
 
 ### Accessing Problem Information
+
+Illustrative solver statistics access (not standalone):
 
 ```python
 # Solver problem statistics

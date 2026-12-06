@@ -16,6 +16,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 from pyomo.environ import Block, Expression, Param, Var
+from test_docs_examples import PUBLISHED_EXAMPLES
 
 from sdom import initialize_model, load_data
 
@@ -341,7 +342,7 @@ def test_docs_build_html(tmp_path):
             "../user_guide/resiliency.html",
         ],
         "how_to/index.html": [
-            "../user_guide/running_and_outputs.html", "../user_guide/infrasys_integration.html",
+            "prepare_scenario.html", "../user_guide/running_and_outputs.html", "../user_guide/infrasys_integration.html",
             "../user_guide/exploring_model.html",
         ],
         "concepts/index.html": ["../user_guide/introduction.html"],
@@ -374,9 +375,17 @@ def test_docs_build_html(tmp_path):
         "user_guide/inputs.html": ["required-files", "optional-curtailment-cost-scalars"],
         "user_guide/zonal_inputs.html": ["interconnections-csv", "network-selector"],
         "user_guide/zonal_math_formulation.html": ["network-constraints", "directional-hurdle-costs"],
-        "user_guide/running_and_outputs.html": ["outputs-results", "marginal-prices", "visualising-results"],
-        "user_guide/parametric_analysis.html": ["sample-results-of-this-example"],
-        "user_guide/infrasys_integration.html": ["data-model", "copperplate-workflow", "zonal-workflow"],
+        "user_guide/running_and_outputs.html": [
+            "running-an-optimization", "solver-configuration", "outputs-results",
+            "marginal-prices", "visualising-results", "infeasible-solutions",
+        ],
+        "user_guide/parametric_analysis.html": ["quick-start-example", "sample-results-of-this-example"],
+        "user_guide/resiliency.html": ["inputs", "quickstart", "results"],
+        "user_guide/exploring_model.html": ["inspecting-the-model", "model-architecture"],
+        "user_guide/infrasys_integration.html": [
+            "data-model", "copperplate-workflow", "zonal-workflow", "migrating-a-dict-workflow",
+        ],
+        "sdom_Developers_guide.html": ["repository-structure-and-responsibilities", "testing-and-documentation"],
         "api/infrasys_integration.html": ["system-loading-and-source-data"],
     }
     for page, anchors in legacy_fragments.items():
@@ -386,11 +395,14 @@ def test_docs_build_html(tmp_path):
 
     section_links = {
         "getting_started/index.html": [
-            "../index.html#sdom-installation",
-            "../index.html#sdom-quick-start",
+            "../user_guide/running_and_outputs.html#troubleshooting",
         ],
+        "user_guide/exploring_model.html": ["pyomo_model_structure.html#zonal-root"],
+        "user_guide/pyomo_model_structure.html": ["exploring_model.html#inspecting-the-model"],
         "data_inputs/index.html": ["../user_guide/running_and_outputs.html#sdom-outputs"],
     }
+    getting_started = (build_dir / "getting_started" / "index.html").read_text(encoding="utf-8")
+    assert 'href="../tutorials/copperplate.html"' in getting_started.split('role="main"', 1)[1]
     for page, links in section_links.items():
         html = (build_dir / page).read_text(encoding="utf-8")
         for link in links:
@@ -436,17 +448,45 @@ def test_docs_build_html(tmp_path):
             assert f'href="{equation_target}"' in inputs_body, f"{inputs} does not link to {equation_target}"
             assert f'href="{input_target}"' in math_body, f"{math} does not link to {input_target}"
 
-    for tutorial, case in [("copperplate", "copperplate"), ("two_area_zonal", "zonal")]:
-        doc = source_dir / "tutorials" / f"{tutorial}.md"
-        script = docs_dir / "examples" / f"{case}.py"
-        includes = re.findall(r"^```\{literalinclude\}\s+(\S+)$", doc.read_text(encoding="utf-8"), re.MULTILINE)
-        assert [(doc.parent / path).resolve() for path in includes] == [script.resolve()]
-        assert_published_example(build_dir / "tutorials" / f"{tutorial}.html", script)
+    for page, (name, _, _, _) in PUBLISHED_EXAMPLES.items():
+        assert_published_example(build_dir / f"{page}.html", docs_dir / "examples" / f"{name}.py")
+
+
+def test_guide_python_uses_registered_includes_or_labelled_fragments():
+    markdown_it = pytest.importorskip("markdown_it", reason="Install the docs dependency group")
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    source = docs / "source"
+    includes = {}
+    for doc in sorted(source.rglob("*.md")):
+        page = doc.relative_to(source).with_suffix("").as_posix()
+        text = doc.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        for token in markdown_it.MarkdownIt().parse(text):
+            if token.type not in {"fence", "code_block"}:
+                continue
+            info = token.info.strip()
+            if info.startswith("{literalinclude}"):
+                path = doc.parent / info.split(maxsplit=1)[1]
+                assert path.suffix != ".py" or page not in includes, page
+                if path.suffix == ".py":
+                    includes[page] = path.resolve()
+            elif re.match(r"^\{code-block\}\s+(?:python|py)\b|^(?:python|py|pycon)\b", info):
+                assert token.map is not None
+                preceding = next((line for line in reversed(lines[:token.map[0]]) if line.strip()), "")
+                assert preceding.startswith("Illustrative ") and "not standalone" in preceding, doc
+            elif token.type == "code_block":
+                assert not re.search(r"^\s*`{3,}(?:python|py)\b", token.content, re.MULTILINE), doc
+    assert includes == {page: docs / "examples" / f"{name}.py" for page, (name, _, _, _) in PUBLISHED_EXAMPLES.items()}
+    assert set(includes.values()) == set((docs / "examples").glob("*.py"))
 
 
 def assert_published_example(page: Path, script: Path) -> None:
     html = page.read_text(encoding="utf-8")
-    blocks = re.findall(r"<pre>(.*?)</pre>", html, flags=re.DOTALL)
+    blocks = re.findall(
+        r'<div class="highlight-python notranslate"><div class="highlight"><pre>(.*?)</pre>',
+        html,
+        flags=re.DOTALL,
+    )
     assert len(blocks) == 1, f"{page.name} must render one literalinclude and no inline code blocks"
     snippet = unescape(re.sub(r"<[^>]*>", "", blocks[0])).strip("\n")
     source = script.read_text(encoding="utf-8")
@@ -457,7 +497,7 @@ def assert_published_example(page: Path, script: Path) -> None:
     assert (page.parent / download[1]).read_bytes() == script.read_bytes()
 
 
-@pytest.mark.parametrize("failure", [None, "missing-include", "broken-marker"])
+@pytest.mark.parametrize("failure", [None, "missing-include", "broken-marker", "inline-copy"])
 def test_published_example_guard(tmp_path, failure):
     """Check the guard against real Sphinx HTML, including missing snippets."""
     source = tmp_path / "source"
@@ -466,9 +506,11 @@ def test_published_example_guard(tmp_path, failure):
     script.write_text('# example-start\nprint("test")\n# example-end\n', encoding="utf-8")
     filename = "missing.py" if failure == "missing-include" else script.name
     marker = "broken-marker" if failure == "broken-marker" else "example-start"
+    inline = '\n```python\nprint("untested copy")\n```\n' if failure == "inline-copy" else ""
     (source / "index.md").write_text(
         f"# Pilot\n\n{{download}}`Download <{script.name}>`\n\n"
-        f"```{{literalinclude}} {filename}\n:start-after: {marker}\n:end-before: example-end\n```\n",
+        f"```{{literalinclude}} {filename}\n:language: python\n:start-after: {marker}\n:end-before: example-end\n```\n"
+        f"{inline}",
         encoding="utf-8",
     )
     build_dir = tmp_path / "html"

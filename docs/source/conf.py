@@ -44,6 +44,7 @@ extensions = [
 ]
 
 # MyST parser configuration
+myst_heading_anchors = 4
 myst_enable_extensions = [
     "dollarmath",      # Enable $ and $$ for math
     "amsmath",         # Enable advanced math

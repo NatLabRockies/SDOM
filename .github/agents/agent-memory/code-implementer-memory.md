@@ -1041,3 +1041,12 @@ Replaced `src/sdom/infrasys_integration/results.py` with a responsibility-based 
 ### Validation
 - `uv run pytest tests/test_zonal_model_build.py -k without_optional_assets -v`: passed (1 passed).
 - `uv run pytest tests/test_zonal_model_build.py -v`: passed (13 tests, 0 failures).
+
+## Documentation workflow examples
+
+- Use `docs/examples/` for short downloadable workflows. The publication
+  tests share one registry for subprocess runs and Sphinx include/download
+  checks. Keep output paths isolated and use `MPLBACKEND=Agg` for plots.
+- The seven-day Zonal figure generator remains a maintainer workflow;
+  normal CI checks its fixture preparation, publication safeguards, and
+  committed artifacts without regenerating the full sweep.

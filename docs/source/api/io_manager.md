@@ -43,49 +43,15 @@ Validation can also be called on an in-memory dictionary without reading files.
 
 ## Example: Loading Data
 
-```python
-from sdom import load_data
-
-# Load data from directory
-data = load_data('./Data/my_scenario/')
-
-# Examine loaded data
-print(f"Solar plants: {len(data['solar_plants'])}")
-print(f"Wind plants: {len(data['wind_plants'])}")
-print(f"Storage technologies: {data['STORAGE_SET_J_TECHS']}")
-
-# Access formulation settings
-hydro_form = data['formulations']
-print(hydro_form)
-```
+The [tested export and plot workflow](../user_guide/running_and_outputs.md#full-workflow-example)
+loads a scenario directory with `load_data`. See
+[Data Dictionary Structure](#data-dictionary-structure) for the returned keys.
 
 ## Example: Exporting Results
 
-```python
-from sdom import run_solver, export_results
-
-# Run optimization
-results = run_solver(model, solver_config)
-
-# Export results using the OptimizationResults object
-if results.is_optimal:
-    export_results(
-        results=results,
-        case="scenario_95pct_clean",
-        output_dir="./results_pyomo/"
-    )
-
-# This creates the standard result CSV files, including:
-# - OutputGeneration_scenario_95pct_clean.csv
-# - OutputStorage_scenario_95pct_clean.csv
-# - OutputSummary_scenario_95pct_clean.csv
-# - OutputMarginalPrices_scenario_95pct_clean.csv (fixed-decision LP hourly marginal prices)
-
-# You can also access the DataFrames directly from results:
-generation_df = results.generation_df
-storage_df = results.storage_df
-summary_df = results.summary_df
-```
+The same workflow checks optimal termination before calling `export_results`.
+For CSV names and interpretation, see
+{ref}`Outputs/Results <sdom-outputs>`.
 
 ```{note}
 The `export_results` function now accepts an `OptimizationResults` object as the first argument.

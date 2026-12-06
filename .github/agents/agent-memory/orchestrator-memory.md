@@ -30,7 +30,7 @@ This file stores learnings, patterns, and context from orchestrator operations.
 ### 2026-09-18: Documentation audit and Infrasys migration guidance
 **Task**: Improve documentation accuracy and accessibility, add focused Mermaid diagrams, and establish System-first examples.
 **Routing**: documenter.
-**Outcome**: Canonical docs now state Python `>=3.11,<3.14`, link to NatLabRockies/SDOM, and correctly document zonal aggregate `summary_df`. README and docs landing pages include runnable System-first copperplate commands. Documentation announces that v0.3.0 will make the Infrasys System workflow the only supported workflow and deprecate the dict-based interface; it explicitly preserves current v0.2.7 compatibility.
+**Outcome**: Canonical docs now state Python `>=3.11,<3.14`, link to NatLabRockies/SDOM, and correctly document zonal aggregate `summary_df`. README and docs landing pages include runnable System-first copperplate commands. Documentation announces that v0.3.0 will make the Infrasys System workflow the only supported workflow and deprecate the dict-based interface; it explicitly preserves current v0.2.xx compatibility.
 **Validation**: `uv run pytest tests/test_docs_build.py -q` - 14 passed.
 
 ### 2026-04-21: Xpress Solver Integration

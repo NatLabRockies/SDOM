@@ -99,7 +99,6 @@ def test_published_zonal_example_images_and_results_match_documentation():
     )
     assert all(provenance["base_case"][key] == 1.0 for key in ("GenMix_Target", "P_Capex", "load_data"))
     documents = [
-        ROOT / "README.md",
         ROOT / "docs" / "source" / "user_guide" / "running_and_outputs.md",
         ROOT / "docs" / "source" / "user_guide" / "parametric_analysis.md",
     ]
@@ -112,3 +111,6 @@ def test_published_zonal_example_images_and_results_match_documentation():
             assert image.is_file(), f"Missing example image linked from {document.name}: {target}"
             with Image.open(image) as png:
                 png.verify()
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "/user_guide/parametric_analysis.html#sample-results-of-this-example" in readme

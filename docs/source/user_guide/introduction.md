@@ -66,20 +66,9 @@ Subject to:
 
 ## Model Components
 SDOM uses at its core [Pyomo](https://pyomo.readthedocs.io/en/stable/index.html).
-The SDOM Pyomo model is organized into **Blocks** for each technology:
-
-```python
-model.pv                # Solar PV generation
-model.wind              # Wind generation
-model.storage           # Energy storage systems
-model.thermal           # Thermal balancing units
-model.hydro             # Hydropower
-model.nuclear           # Nuclear (fixed)
-model.other_renewables  # Other renewables such as Geothermal or Biomass
-model.demand                # Load profile
-model.imports           # Cross-border imports (optional)
-model.exports           # Cross-border exports (optional)
-```
+The SDOM Pyomo model groups technology components in blocks. See
+[Pyomo Model Blocks and Input Provenance](pyomo_model_structure.md) for the
+inventory, or [Exploring the Pyomo Model](exploring_model.md) to inspect one.
 
 ## Key Features
 

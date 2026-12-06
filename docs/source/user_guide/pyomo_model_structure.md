@@ -653,25 +653,9 @@ system objective. See [network equations](zonal_math_formulation.md#network-cons
 
 ## Inspecting actual ownership
 
-This example lists only directly owned fields, avoiding accidental duplicate
-counts when traversing nested blocks. It needs no solver.
-
-```python
-from pathlib import Path
-
-import pyomo.environ as pyo
-
-from sdom import initialize_model, load_data
-
-data = load_data(str(Path("Data") / "zonal_test"))
-model = initialize_model(data, n_hours=24)
-
-for block in [model, *model.component_data_objects(pyo.Block, descend_into=True)]:
-    print(block.name)
-    for kind in (pyo.Set, pyo.RangeSet, pyo.Param, pyo.Var, pyo.Expression):
-        for component in block.component_objects(kind, descend_into=False):
-            print(f"  {kind.__name__}: {component.local_name}")
-```
+Use the [tested inspection workflow](exploring_model.md#inspecting-the-model)
+to list components on the root or an area without counting nested fields twice.
+It requires no solver and shows how to inspect individual indices and bounds.
 
 The construction entry point is `optimization_main.initialize_model`;
 `initializations` builds shared sets and host Params;

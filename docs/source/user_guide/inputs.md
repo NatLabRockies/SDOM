@@ -611,18 +611,9 @@ missing coefficients can surface later during model construction.
 
 ## Example Data Loading
 
-```python
-from sdom import load_data
-
-# Load data from directory
-data = load_data('./Data/my_scenario/')
-
-# Access loaded data
-print(f"Number of solar plants: {len(data['solar_plants'])}")
-print(f"Number of wind plants: {len(data['wind_plants'])}")
-print(f"Storage technologies: {data['STORAGE_SET_J_TECHS']}")
-print(f"Discount rate: {data['scalars'].loc['r', 'Value']}")
-```
+Follow [Prepare a scenario](../how_to/prepare_scenario.md) for a verified
+load and build. For the return dictionary and loading API, see
+[Data Loading](../api/io_manager.md#data-loading).
 
 ## Tips for Data Preparation
 

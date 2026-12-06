@@ -42,6 +42,8 @@ defaults, duplicate checks, and domain-specific bounds remain with the caller.
 
 Key constants defined in `sdom.constants`:
 
+Illustrative import fragment (not standalone):
+
 ```python
 from sdom.constants import (
     MW_TO_KW,                                      # 1000.0
@@ -58,6 +60,8 @@ from sdom.constants import (
 ### Input File Names
 
 The `INPUT_CSV_NAMES` dictionary maps logical names to expected filenames:
+
+Illustrative mapping excerpt (not standalone):
 
 ```python
 {
@@ -78,6 +82,8 @@ The `INPUT_CSV_NAMES` dictionary maps logical names to expected filenames:
 
 ### Hydro Formulations
 
+Illustrative mapping excerpt (not standalone):
+
 ```python
 VALID_HYDRO_FORMULATIONS_TO_BUDGET_MAP = {
     "MonthlyBudgetFormulation": 730,
@@ -96,6 +102,8 @@ fixed 730-hour blocks, not calendar months. See
 
 ### Import/Export Formulations
 
+Illustrative mapping excerpt (not standalone):
+
 ```python
 VALID_IMPORTS_EXPORTS_FORMULATIONS_TO_DESCRIPTION_MAP = {
     "NotModel": "No imports/exports considered",
@@ -104,6 +112,8 @@ VALID_IMPORTS_EXPORTS_FORMULATIONS_TO_DESCRIPTION_MAP = {
 ```
 
 ## Example Usage
+
+Illustrative utility calls on an existing model (not standalone):
 
 ```python
 from sdom.common.utilities import safe_pyomo_value, compare_lists
