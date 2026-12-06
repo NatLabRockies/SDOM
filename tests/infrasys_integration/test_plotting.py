@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import matplotlib
 import pandas as pd
 import pytest
+from matplotlib.figure import Figure
 
 matplotlib.use("Agg")
 
@@ -188,10 +191,22 @@ def test_plot_system_results_builds_copperplate_single_run_plots(tmp_path):
     assert (plots_dir / "heatmap_VRE_Generation_(MW).png").is_file()
 
 
-def test_plot_system_results_builds_zonal_single_run_plots(tmp_path):
-    """System plot wrapper should create legacy and zonal plot filenames."""
+def test_plot_system_results_builds_zonal_single_run_plots(tmp_path, monkeypatch):
+    """Keep the standard area order and write each shared zonal chart once."""
     system = load_system_from_data(load_data("Data/zonal_test"))
-    add_results_to_system(system, _zonal_results(), run_id="zonal-run")
+    results = _zonal_results()
+    results.areas.reverse()
+    add_results_to_system(system, results, run_id="zonal-run")
+    saved = []
+    savefig = Figure.savefig
+
+    def capture(fig, path, **kwargs):
+        name = Path(path).name
+        if name in {"area_generation_stacks.png", "area_capacity_stacks.png", "line_flow_heatmap.png"}:
+            saved.append((name, [label.get_text() for label in fig.axes[0].get_xticklabels()]))
+        return savefig(fig, path, **kwargs)
+
+    monkeypatch.setattr(Figure, "savefig", capture)
 
     plot_system_results(system, run_id="zonal-run", output_dir=tmp_path)
 
@@ -201,6 +216,9 @@ def test_plot_system_results_builds_zonal_single_run_plots(tmp_path):
     assert (plots_dir / "area_generation_stacks.png").is_file()
     assert (plots_dir / "area_capacity_stacks.png").is_file()
     assert (plots_dir / "line_flow_heatmap.png").is_file()
+    assert [labels for name, labels in saved if name == "area_generation_stacks.png"] == [["A1", "A2"]]
+    assert [labels for name, labels in saved if name == "area_capacity_stacks.png"] == [["A1", "A2"]]
+    assert sum(name == "line_flow_heatmap.png" for name, _ in saved) == 1
 
 
 def test_plot_system_results_warns_when_summary_inputs_are_missing(tmp_path, caplog):
@@ -223,6 +241,28 @@ def test_plot_system_results_requires_existing_run(tmp_path):
 
     with pytest.raises(ValueError, match="No SDOMOptimizationResult"):
         plot_system_results(system, run_id="missing", output_dir=tmp_path)
+
+
+def test_plot_system_results_forwards_area_and_page_controls(tmp_path, monkeypatch):
+    system = load_system_from_data(load_data("Data/zonal_test"))
+    add_results_to_system(system, _zonal_results(), run_id="selected")
+    calls = []
+
+    def capture(results, **kwargs):
+        calls.append(kwargs)
+
+    monkeypatch.setattr("sdom.infrasys_integration.plotting.plot_results", capture)
+    monkeypatch.setattr("sdom.infrasys_integration.plotting.plot_area_capacity_stacks", capture)
+    plot_system_results(
+        system, run_id="selected", output_dir=tmp_path,
+        areas=["A2"], page_size="slide_4_3", max_panels_per_page=2,
+    )
+
+    assert calls[0]["areas"] == ["A2"]
+    assert calls[0]["page_size"] == "slide_4_3"
+    assert calls[0]["max_panels_per_page"] == 2
+    assert calls[1]["areas"] == ["A2"]
+    assert calls[1]["save_path"] == str(tmp_path / "plots" / "area_capacity_stacks.png")
 
 
 def test_plot_system_parametric_results_builds_chunked_sensitivity_plots(tmp_path):
