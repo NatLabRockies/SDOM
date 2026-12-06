@@ -573,6 +573,8 @@ def assert_published_example(page: Path, script: Path) -> None:
 @pytest.mark.parametrize("failure", [None, "missing-include", "broken-marker", "inline-copy"])
 def test_published_example_guard(tmp_path, failure):
     """Check the guard against real Sphinx HTML, including missing snippets."""
+    pytest.importorskip("sphinx", reason="Install the docs dependency group")
+    pytest.importorskip("myst_parser", reason="Install the docs dependency group")
     source = tmp_path / "source"
     source.mkdir()
     script = source / "pilot.py"
