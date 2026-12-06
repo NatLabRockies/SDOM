@@ -11,9 +11,9 @@ SDOM is an open-source electricity capacity-expansion model developed by the Nat
 At its core, SDOM models the gap between electricity demand and fixed generation by optimizing:
 
 - **Variable Renewable Energy (VRE)**: Solar PV and wind capacity deployment
-- **Energy Storage**: Installed capacity and operation ofmultiple storage technologies (Li-Ion Battery, Pumped Hydro storage-PHS, Compressed-air Energy Storage-CAES, Hydrogen - H2, etc)
+- **Energy Storage**: Installed capacity and operation of multiple storage technologies (Li-Ion Battery, Pumped Hydro storage-PHS, Compressed-air Energy Storage-CAES, Hydrogen - H2, etc)
 - **Transmission Network Granularity**: User can choose either
-   - **Copperplate model** (Neglect transmission contraints) with one system balance, or
+   - **Copperplate model** (Neglect transmission constraints) with one system balance, or
    - **Zonal transportation model** with per-area balances and signed interregional flows constrained by hourly directional line capacities.
 - **Thermal Generation**: Balancing thermal units capacity deployment and minimum dispatch constraints.
 - **Hydropower**: can be configured as a fixed profile (Run-of-River) or operated flexibly with hydro-budget formulations.
