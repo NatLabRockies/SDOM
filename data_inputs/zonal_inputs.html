@@ -1,0 +1,812 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zonal Inputs &mdash; SDOM v0.2.15</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=d5b904a0"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="API Reference" href="../api/index.html" />
+    <link rel="prev" title="SDOM Input Data" href="inputs.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            SDOM
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/index.html">Getting Started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#install-the-package">Install the package</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#check-the-requirements">1. Check the requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#install-uv-for-your-user-account">2. Install uv for your user account</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#create-and-activate-a-virtual-environment">3. Create and activate a virtual environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#install-and-verify-sdom">4. Install and verify SDOM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#run-and-verify-your-first-solve">Run and verify your first solve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#next-steps">Next steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#documentation-migration-notes">Documentation migration notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/copperplate.html">Copperplate storage planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/two_area_zonal.html">Two-area Zonal planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/zonal_model.html">Zonal model guide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#when-to-use-zonal-mode">When to Use Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#minimal-setup">Minimal Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#run-example">Run Example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#pyomo-object-access">Pyomo Object Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#results-and-outputs">Results and Outputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#known-limits-current-scope">Known Limits (Current Scope)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/parametric_analysis.html">Sensitivity studies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#when-to-use-parametric-analysis">When to use parametric analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#quick-start-example">Quick-start example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#sample-results-of-this-example">Sample results of this example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#sweep-types">Sweep types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#cartesian-product-and-case-naming">Cartesian product and case naming</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#output-structure">Output structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#performance-guidance">Performance guidance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#visualising-parametric-results">Visualising parametric results</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/resiliency.html">Resiliency assessment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#two-optimization-problems">Two Optimization Problems</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#inputs">Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#outage-specification">Outage Specification</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#quickstart">Quickstart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#results">Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#plotting">Plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#logging">Logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/index.html">How-To Guides</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/prepare_scenario.html">Prepare a scenario</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/running_and_outputs.html">Diagnose solves, export results, and plot outputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#running-an-optimization">Running an Optimization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#solver-configuration">Solver Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#outputs-results">Outputs/Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#zonal-results-access">Zonal Results Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#visualising-results">Visualising Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#running-parametric-sensitivity-studies">Running Parametric &amp; Sensitivity Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/infrasys_integration.html">Integrate with Infrasys</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#hourly-thermal-minimum-dispatch-profiles">Hourly thermal minimum-dispatch profiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#data-model">Data Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#compatibility-policy">Compatibility policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#first-workflow">First workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#copperplate-workflow">Copperplate workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#zonal-workflow">Zonal workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#system-persistence-and-builder-lifecycle">System persistence and builder lifecycle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#system-parametric-studies">System parametric studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#migrating-a-dict-workflow">Migrating a dict workflow</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/exploring_model.html">Inspect a Pyomo model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-architecture">Model Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#zonal-model-structure-areatransportationmodelnetwork">Zonal Model Structure (<code class="docutils literal notranslate"><span class="pre">AreaTransportationModelNetwork</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#inspecting-the-model">Inspecting the Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-modifications">Model Modifications</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#debugging-model-issues">Debugging Model Issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#advanced-direct-pyomo-operations">Advanced: Direct Pyomo Operations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-formulation-files">Model Formulation Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">Concepts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/introduction.html">Introduction to SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#overview">Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#how-sdom-works">How SDOM Works</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#simplified-mathematical-formulation">Simplified Mathematical Formulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#key-features">Key Features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#computational-considerations">Computational Considerations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../formulation/index.html">Mathematical Formulation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/sdom_math_formulation.html">Copperplate formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#objective-function">Objective Function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#constraints">Constraints</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/zonal_math_formulation.html">Zonal formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#network-constraints">Network Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#per-area-supply-balance">Per-Area Supply Balance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-thermal-minimum-dispatch">Optional Thermal Minimum Dispatch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#system-wide-clean-share-constraint">System-Wide Clean Share Constraint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#objective">Objective</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/resiliency_math.html">Resiliency formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#sets">1. Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#parameters">2. Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#variables">3. Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#objective-functions">4. Objective Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#constraints">5. Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#outage-modeling-formalism">6. Outage Modeling Formalism</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#resiliency-metrics">7. Resiliency Metrics</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Data Inputs Specification</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Shared scenario inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html#input-data-structure">Input Data Structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html#zonal-mode-inputs">Zonal Mode Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html#required-files">Required Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html#data-validation">Data Validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html#example-data-loading">Example Data Loading</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html#tips-for-data-preparation">Tips for Data Preparation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Zonal inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#zonal-conventions">Zonal Conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#network-selector">Network Selector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#optional-curtailment-rates">Optional Curtailment Rates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#new-zonal-files">New Zonal Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#modified-existing-files-in-zonal-mode">Modified Existing Files in Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#zonal-support-boundaries">Zonal Support Boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#copperplate-aggregation-fallback">CopperPlate Aggregation Fallback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#validation-summary">Validation Summary</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#core-modules">Core Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/core.html">Core Optimization Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/results.html">Results Package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/models.html">Model Formulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/io_manager.html">Data I/O Manager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/utilities.html">Utility Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/parametric.html"><code class="docutils literal notranslate"><span class="pre">sdom.parametric</span></code> — Parametric Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/resiliency.html">Resiliency Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/infrasys_integration.html"><code class="docutils literal notranslate"><span class="pre">sdom.infrasys_integration</span></code> - System Adapters</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#quick-links">Quick Links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#main-functions">Main Functions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.load_data.html">sdom.load_data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.initialize_model.html">sdom.initialize_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.run_solver.html">sdom.run_solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.export_results.html">sdom.export_results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.get_default_solver_config_dict.html">sdom.get_default_solver_config_dict</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.configure_logging.html">sdom.configure_logging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#package-structure">Package Structure</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer_guide/index.html">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html">Guidelines For Developing SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#general-guidelines">General Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#clone-fork-sdom-repo">clone/fork SDOM repo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#setting-up-your-enviroment">Setting up your enviroment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#install-uv">Install uv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#install-your-local-sdom-python-module-and-pytest">Install your local SDOM python module and pytest</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#running-tests-locally">Running tests locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#build-the-documentation-locally">Build the documentation locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#repository-structure-and-responsibilities">Repository Structure and Responsibilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#execution-architecture">Execution Architecture</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#results-package-responsibilities">Results Package Responsibilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#csv-and-dictionary-workflow">CSV and Dictionary Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#i-o-architecture-and-extension-points">I/O Architecture and Extension Points</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#network-formulation-selection">Network Formulation Selection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#infrasys-integration-workflow">Infrasys Integration Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#infrasys-data-model">Infrasys Data Model</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#model-algorithms">Model Algorithms</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#copper-plate-network">Copper Plate Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#zonal-transportation-network">Zonal Transportation Network</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#supporting-workflows">Supporting Workflows</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#parametric-studies">Parametric Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#resiliency-evaluation">Resiliency Evaluation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#testing-and-documentation">Testing and Documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#regenerate-published-figures">Regenerate published figures</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html">Pyomo Model Blocks and Input Provenance</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#composition-and-conventions">Composition and conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#host">Host</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#pv-and-wind">PV and wind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#thermal">Thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#storage">Storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#hydro">Hydro</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#demand">Demand</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#nuclear">Nuclear</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#other-renewables">Other renewables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#imports">Imports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#exports">Exports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#reserves">Reserves</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#resiliency">Resiliency</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#zonal-root">Zonal root</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#inspecting-actual-ownership">Inspecting actual ownership</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../parametric_implementation.html">Parametric implementation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#sub-package-layout">Sub-package layout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#data-flow">Data flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#key-design-decisions">Key design decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#mutations-py-ts-key-to-column-mapping"><code class="docutils literal notranslate"><span class="pre">mutations.py</span></code> — TS_KEY_TO_COLUMN mapping</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#case-naming-format">Case naming format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#summary-csv-columns">Summary CSV columns</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#how-to-extend">How to extend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#testing-strategy">Testing strategy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#known-limitations-deferred-items">Known limitations &amp; deferred items</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../publications/sdom_publications.html">Publications</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../publications/sdom_publications.html#external-entities">External Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../publications/sdom_publications.html#nlr-studies">NLR Studies</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">SDOM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Data Inputs Specification</a></li>
+      <li class="breadcrumb-item active">Zonal Inputs</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/NatLabRockies/SDOM/blob/main/docs/source/data_inputs/zonal_inputs.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="zonal-inputs">
+<h1>Zonal Inputs<a class="headerlink" href="#zonal-inputs" title="Link to this heading"></a></h1>
+<p>This page documents all CSV inputs used when running SDOM with:</p>
+<div class="highlight-csv notranslate"><div class="highlight"><pre><span></span>Component,Formulation
+Network,AreaTransportationModelNetwork
+</pre></div>
+</div>
+<p>Use this together with <a class="reference internal" href="inputs.html"><span class="std std-doc">Inputs</span></a>.</p>
+<p>See the <a class="reference internal" href="inputs.html#input-inventory"><span class="std std-ref">common file inventory</span></a> for the root requirements.</p>
+<table class="docutils align-default" id="zonal-input-inventory">
+<thead>
+<tr class="row-odd"><th class="head"><p>Filename</p></th>
+<th class="head"><p>Requirement</p></th>
+<th class="head"><p>Applies when</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">areas.csv</span></code></p></td>
+<td><p>Optional</p></td>
+<td><p>Explicit area declaration; otherwise infer from profiles and asset ownership</p></td>
+<td><p><a class="reference internal" href="#zonal-area-schema"><span class="std std-ref">Area identifiers</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">interconnections.csv</span></code></p></td>
+<td><p>Conditional</p></td>
+<td><p>Zonal mode</p></td>
+<td><p><a class="reference internal" href="#zonal-interface-orientation"><span class="std std-ref">Interface orientation and hurdle rates</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LineCap_FT.csv</span></code></p></td>
+<td><p>Conditional</p></td>
+<td><p>Zonal mode</p></td>
+<td><p><a class="reference internal" href="#zonal-forward-capacity"><span class="std std-ref">Forward capacity</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LineCap_TF.csv</span></code></p></td>
+<td><p>Conditional</p></td>
+<td><p>Zonal mode</p></td>
+<td><p><a class="reference internal" href="#zonal-reverse-capacity"><span class="std std-ref">Reverse capacity</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Thermal_MinDispatchFraction.csv</span></code></p></td>
+<td><p>Conditional</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Thermal</span> <span class="pre">=</span> <span class="pre">NoRampsMinDispatchFormulation</span></code></p></td>
+<td><p><a class="reference internal" href="inputs.html#input-thermal-floor"><span class="std std-ref">Common plant-hour profile</span></a> (not area-tagged)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The base input guide provides field units and primary equation links for all
+technology, profile, cost, and scalar inputs. In zonal mode, those equations
+apply within each area’s block unless noted otherwise. The additional
+<strong>Main use (math)</strong> references below identify network and ownership uses.</p>
+<section id="zonal-conventions">
+<h2>Zonal Conventions<a class="headerlink" href="#zonal-conventions" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&#64;</span></code> is a reserved delimiter in wide CSV headers.</p></li>
+<li><p>Wide files use <code class="docutils literal notranslate"><span class="pre">&lt;entity&gt;&#64;&lt;area_id&gt;&#64;</span></code> columns.</p></li>
+<li><p>Within one file, non-key columns must be all tagged or all untagged.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">area_id</span></code> values must be consistent across files.</p></li>
+<li><p>In row-oriented files (<code class="docutils literal notranslate"><span class="pre">CapSolar.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">CapWind.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">Data_BalancingUnits.csv</span></code>), IDs must be globally unique across areas.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">StorageData.csv</span></code> allows repeated technology names across areas because headers are tagged (for example <code class="docutils literal notranslate"><span class="pre">Li-Ion&#64;A1&#64;</span></code>, <code class="docutils literal notranslate"><span class="pre">Li-Ion&#64;A2&#64;</span></code>).</p></li>
+<li><p>A demand-only area may omit its technology rows and profile columns, not
+the required root files. Missing local fleets produce empty sets; missing
+local nuclear and other-renewables profiles produce zero injections.
+To omit hydro, omit the area from all hydro profiles including both
+bounds under budget hydro. The area can be supplied through inter-area
+transfers. A missing demand column is not treated as zero demand.</p></li>
+</ul>
+</section>
+<section id="network-selector">
+<h2>Network Selector<a class="headerlink" href="#network-selector" title="Link to this heading"></a></h2>
+<section id="formulations-csv">
+<h3>formulations.csv<a class="headerlink" href="#formulations-csv" title="Link to this heading"></a></h3>
+<p>Add a <code class="docutils literal notranslate"><span class="pre">Network</span></code> row:</p>
+<div class="highlight-csv notranslate"><div class="highlight"><pre><span></span>Component,Formulation
+Network,AreaTransportationModelNetwork
+</pre></div>
+</div>
+<p>Valid values:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CopperPlateNetwork</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AreaTransportationModelNetwork</span></code></p></li>
+</ul>
+<p>If <code class="docutils literal notranslate"><span class="pre">Network</span></code> is missing, SDOM defaults to <code class="docutils literal notranslate"><span class="pre">CopperPlateNetwork</span></code>.</p>
+</section>
+</section>
+<section id="optional-curtailment-rates">
+<h2>Optional Curtailment Rates<a class="headerlink" href="#optional-curtailment-rates" title="Link to this heading"></a></h2>
+<p>Use the global <code class="docutils literal notranslate"><span class="pre">SolarCurtailmentCost</span></code>, <code class="docutils literal notranslate"><span class="pre">WindCurtailmentCost</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">HydroCurtailmentCost</span></code> rows in the existing <code class="docutils literal notranslate"><span class="pre">scalars.csv</span></code> (<code class="docutils literal notranslate"><span class="pre">Parameter,Value</span></code>).
+Each independently defaults to <code class="docutils literal notranslate"><span class="pre">0.0</span></code> USD/MWh and activates only when nonzero.
+The same rates apply to every area; no tagged scalar columns, area-specific
+rate files, or new formulation toggle are required. Empty resource fleets
+contribute zero. Hydro rates apply only to unused upper-bound period budgets.</p>
+<p>Supplied blank, nonnumeric, nonfinite, and duplicate rates fail with a
+parameter-naming error. Finite negative rates reward curtailment and may
+materially alter dispatch and investment. See
+<a class="reference internal" href="inputs.html#optional-curtailment-cost-scalars"><span class="std std-ref">validation and append-only example</span></a>,
+<a class="reference internal" href="../formulation/zonal_math_formulation.html#objective"><span class="std std-ref">area objective contributions</span></a>, and
+<a class="reference internal" href="../how_to/running_and_outputs.html#curtailment-cost-totals"><span class="std std-ref">area/system cost reporting</span></a>.</p>
+</section>
+<section id="optional-local-capacity-margin">
+<h2>Optional Local Capacity Margin<a class="headerlink" href="#optional-local-capacity-margin" title="Link to this heading"></a></h2>
+<p>Add <code class="docutils literal notranslate"><span class="pre">Reserves,CapacityMarginFormulation</span></code> to <code class="docutils literal notranslate"><span class="pre">formulations.csv</span></code> and optionally
+<code class="docutils literal notranslate"><span class="pre">capacity_marging_fraction,0.04</span></code> to the existing <code class="docutils literal notranslate"><span class="pre">scalars.csv</span></code> under its
+<code class="docutils literal notranslate"><span class="pre">Parameter,Value</span></code> header. The exact spelling is intentional. This is one
+global dimensionless fraction (4% in this example), applied independently
+to every area’s gross demand at every hour, not a per-area input.</p>
+<p>The default fraction is <code class="docutils literal notranslate"><span class="pre">0.0</span></code>; enabled blank, nonnumeric, nonfinite, and negative
+values fail model construction. Values are fractions, never implicitly divided
+by 100. Only the exact enabled selection adds equations. A missing row,
+<code class="docutils literal notranslate"><span class="pre">notModel</span></code>, or any other nonmatching selection leaves reserves disabled and
+does not require or consume this scalar; a scalar row alone cannot enable them.
+See <a class="reference internal" href="inputs.html#optional-capacity-margin-scalar"><span class="std std-ref">scalar validation and examples</span></a>.</p>
+<p>No new files are required. The adequacy duration is fixed at one hour and
+cannot be configured. Existing scheduled inter-area net imports count toward
+the capability requirement: imports are credited and exports deducted using
+the same signed flows as the supply balance. No new inputs or transfer
+variables are needed. A demand-only area can meet an enabled zero margin
+through scheduled imports, but a positive margin still requires local upward
+headroom. Unused remote capability and spare line capacity do not provide
+additional reserve transfers. External imports/exports remain unsupported in
+zonal mode. Existing network and energy-balance equations are unchanged.
+See <a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-local-capacity-margin"><span class="std std-ref">capability equations</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Units</p></th>
+<th class="head"><p>Expected type</p></th>
+<th class="head"><p>Main use (math)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">capacity_marging_fraction</span></code></p></td>
+<td><p>Shared optional margin, default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>; applies to each area’s gross hourly demand when enabled.</p></td>
+<td><p>Dimensionless fraction</p></td>
+<td><p>float</p></td>
+<td><p><span class="math notranslate nohighlight">\(m\)</span> in the <a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-local-capacity-margin"><span class="std std-ref">local capacity-margin requirement</span></a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Storage contributes credited supply MW bounded by installed discharge power
+and beginning-of-hour SOC. This is not an upward reserve award and does not
+depend on scheduled charging/discharging or add another charging obligation.
+No new storage input columns are required.</p>
+</section>
+<section id="new-zonal-files">
+<h2>New Zonal Files<a class="headerlink" href="#new-zonal-files" title="Link to this heading"></a></h2>
+<section id="conditional-thermal-minimum-dispatch-profile">
+<h3>Conditional thermal minimum-dispatch profile<a class="headerlink" href="#conditional-thermal-minimum-dispatch-profile" title="Link to this heading"></a></h3>
+<p>The <a class="reference internal" href="inputs.html#optional-hourly-thermal-minimum-dispatch"><span class="std std-ref">hourly thermal profile</span></a>
+uses the same root <code class="docutils literal notranslate"><span class="pre">Thermal_MinDispatchFraction.csv</span></code> in zonal mode.
+Headers are globally unique plant IDs, <strong>not</strong> <code class="docutils literal notranslate"><span class="pre">plant&#64;area&#64;</span></code> columns.
+Ownership comes only from <code class="docutils literal notranslate"><span class="pre">Data_BalancingUnits.csv</span></code>’s existing <code class="docutils literal notranslate"><span class="pre">area_id</span></code>.
+The global profile is validated before selecting each area’s plant columns;
+an area without thermal plants receives an hour-only slice. Static global
+and per-area ownership/capacity views must agree for directly supplied data.
+Copperplate aggregation preserves each plant’s fractions separately without
+averaging or capacity weighting. No additional per-area profile registry exists.</p>
+<p>See the <a class="reference internal" href="inputs.html#optional-hourly-thermal-minimum-dispatch"><span class="std std-ref">column and unit table</span></a>
+and <a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-thermal-minimum-dispatch"><span class="std std-ref">per-area thermal minimum-dispatch equations</span></a>.</p>
+</section>
+<section id="areas-csv">
+<h3>areas.csv<a class="headerlink" href="#areas-csv" title="Link to this heading"></a></h3>
+<p id="zonal-area-schema">Optional in zonal mode. When present, it declares the allowed <code class="docutils literal notranslate"><span class="pre">area_id</span></code> values.
+When omitted, SDOM infers areas from tagged wide-file headers and <code class="docutils literal notranslate"><span class="pre">area_id</span></code>
+columns in row-oriented files, or falls back to <code class="docutils literal notranslate"><span class="pre">default</span></code> without area
+encoding. Use one row per unique, nonblank <code class="docutils literal notranslate"><span class="pre">area_id</span></code>. The optional
+<code class="docutils literal notranslate"><span class="pre">description</span></code> is stored as empty text when omitted or blank. Topology
+endpoints reference the declared or inferred IDs; they do not create areas.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Units</p></th>
+<th class="head"><p>Expected type</p></th>
+<th class="head"><p>Main use (math)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">area_id</span></code></p></td>
+<td><p>Area identifier (primary key).</p></td>
+<td><p>Not applicable; identifier</p></td>
+<td><p>string</p></td>
+<td><p>Defines index <span class="math notranslate nohighlight">\(a\)</span> in the <a class="reference internal" href="../formulation/zonal_math_formulation.html#sets"><span class="std std-ref">area set</span></a> and <a class="reference internal" href="../formulation/zonal_math_formulation.html#per-area-supply-balance"><span class="std std-ref">per-area supply balance</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">description</span></code></p></td>
+<td><p>Free-text area description.</p></td>
+<td><p>Not applicable; metadata</p></td>
+<td><p>string</p></td>
+<td><p>No optimization equation; descriptive metadata for the <a class="reference internal" href="../formulation/zonal_math_formulation.html#sets"><span class="std std-ref">area set</span></a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="highlight-csv notranslate"><div class="highlight"><pre><span></span>area_id,description
+A1,North area
+A2,South area
+</pre></div>
+</div>
+</section>
+<section id="interconnections-csv">
+<h3>interconnections.csv<a class="headerlink" href="#interconnections-csv" title="Link to this heading"></a></h3>
+<p id="zonal-interface-orientation">Required in zonal mode. One row per interface; <code class="docutils literal notranslate"><span class="pre">line_id</span></code> is the primary
+key. Endpoints must be distinct known areas, and an ordered
+(<code class="docutils literal notranslate"><span class="pre">from_area</span></code>, <code class="docutils literal notranslate"><span class="pre">to_area</span></code>) pair cannot repeat. This is a reference orientation,
+not a one-way restriction. See the <a class="reference internal" href="../formulation/zonal_math_formulation.html#zonal-flow-bounds"><span class="std std-ref">signed-flow bounds</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Units</p></th>
+<th class="head"><p>Expected type</p></th>
+<th class="head"><p>Main use (math)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">line_id</span></code></p></td>
+<td><p>Unique line identifier matching line-capacity columns.</p></td>
+<td><p>Not applicable; identifier</p></td>
+<td><p>string</p></td>
+<td><p>Defines index <span class="math notranslate nohighlight">\(l\)</span> in the <a class="reference internal" href="../formulation/zonal_math_formulation.html#sets"><span class="std std-ref">line set</span></a> and <a class="reference internal" href="../formulation/zonal_math_formulation.html#network-constraints"><span class="std std-ref">network capacity constraints</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">from_area</span></code></p></td>
+<td><p>Stored origin area of the line’s positive-flow direction.</p></td>
+<td><p>Not applicable; identifier</p></td>
+<td><p>string</p></td>
+<td><p>Defines <span class="math notranslate nohighlight">\(\mathcal L_{out}(a)\)</span> and signed outflow in <a class="reference internal" href="../formulation/zonal_math_formulation.html#per-area-supply-balance"><span class="std std-ref">per-area supply balance</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">to_area</span></code></p></td>
+<td><p>Stored destination area of the line’s positive-flow direction.</p></td>
+<td><p>Not applicable; identifier</p></td>
+<td><p>string</p></td>
+<td><p>Defines <span class="math notranslate nohighlight">\(\mathcal L_{in}(a)\)</span> and signed inflow in <a class="reference internal" href="../formulation/zonal_math_formulation.html#per-area-supply-balance"><span class="std std-ref">per-area supply balance</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hurdle_rateFT</span></code></p></td>
+<td><p>Optional charge for positive (from-to) transfers; default zero.</p></td>
+<td><p>USD/MWh</p></td>
+<td><p>finite nonnegative float</p></td>
+<td><p><span class="math notranslate nohighlight">\(r_l^{FT}\)</span> in <a class="reference internal" href="../formulation/zonal_math_formulation.html#zonal-hurdle-costs"><span class="std std-ref">directional hurdle costs</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hurdle_rateTF</span></code></p></td>
+<td><p>Optional charge for negative (to-from) transfers; default zero.</p></td>
+<td><p>USD/MWh</p></td>
+<td><p>finite nonnegative float</p></td>
+<td><p><span class="math notranslate nohighlight">\(r_l^{TF}\)</span> in <a class="reference internal" href="../formulation/zonal_math_formulation.html#zonal-hurdle-costs"><span class="std std-ref">directional hurdle costs</span></a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="highlight-csv notranslate"><div class="highlight"><pre><span></span>line_id,from_area,to_area,hurdle_rateFT,hurdle_rateTF
+L_A1_A2,A1,A2,3.0,5.0
+</pre></div>
+</div>
+<p>The two rate columns are independently optional. Missing columns and explicit
+zeros disable their direction’s charge without warning. Blank cells become zero
+with a warning naming the interface and column. Supplied negative, nonnumeric,
+NaN, and infinity values fail validation, including when inputs are supplied as
+Python dictionaries. Errors identify the file, interface, column, and value.
+Rates are constant over the hourly horizon. Equal rates give symmetric charges;
+there is no symmetric <code class="docutils literal notranslate"><span class="pre">hurdle_rate</span></code> column, new file, or activation toggle.
+Costs are reported at system and interface/hour levels, never allocated to areas.</p>
+</section>
+<section id="linecap-ft-csv">
+<h3>LineCap_FT.csv<a class="headerlink" href="#linecap-ft-csv" title="Link to this heading"></a></h3>
+<p id="zonal-forward-capacity">Required in zonal mode. The numeric <code class="docutils literal notranslate"><span class="pre">&lt;line_id&gt;</span></code> field is the nonnegative
+forward power limit (MW) from <code class="docutils literal notranslate"><span class="pre">from_area</span></code> to <code class="docutils literal notranslate"><span class="pre">to_area</span></code>, used as the
+<a class="reference internal" href="../formulation/zonal_math_formulation.html#zonal-flow-bounds"><span class="std std-ref">upper bound</span></a> on signed flow.</p>
+</section>
+<section id="linecap-tf-csv">
+<h3>LineCap_TF.csv<a class="headerlink" href="#linecap-tf-csv" title="Link to this heading"></a></h3>
+<p id="zonal-reverse-capacity">Required in zonal mode. The numeric <code class="docutils literal notranslate"><span class="pre">&lt;line_id&gt;</span></code> field is the nonnegative
+reverse power limit (MW) from <code class="docutils literal notranslate"><span class="pre">to_area</span></code> to <code class="docutils literal notranslate"><span class="pre">from_area</span></code>; its <strong>negative</strong>
+is the <a class="reference internal" href="../formulation/zonal_math_formulation.html#zonal-flow-bounds"><span class="std std-ref">lower bound</span></a> on signed flow.</p>
+<p>Each file has one row per hour and one column per topology <code class="docutils literal notranslate"><span class="pre">line_id</span></code>.
+The first column (conventionally <code class="docutils literal notranslate"><span class="pre">*Hour</span></code>) supplies the integer hour key;
+column position after that does not determine line ownership. Use unique
+one-based hours and a numeric value in every cell: there is no default
+for a missing hour, blank capacity, or missing line. Zero closes that
+direction for that hour. With nonempty topology, the CSV loader checks for
+8,760 rows, even for a short solve; the model looks up its effective hours by <code class="docutils literal notranslate"><span class="pre">(hour,</span> <span class="pre">line_id)</span></code>
+in the tables and stores the limits as <code class="docutils literal notranslate"><span class="pre">(line_id,</span> <span class="pre">hour)</span></code> parameters.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Column</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Units</p></th>
+<th class="head"><p>Expected type</p></th>
+<th class="head"><p>Main use (math)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Both line-cap files</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">*Hour</span></code></p></td>
+<td><p>One-based hourly index.</p></td>
+<td><p>Hour index; one-hour steps</p></td>
+<td><p>int</p></td>
+<td><p>Index <span class="math notranslate nohighlight">\(h\)</span> in <a class="reference internal" href="../formulation/zonal_math_formulation.html#network-constraints"><span class="std std-ref">network capacity constraints</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LineCap_FT.csv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;line_id&gt;</span></code></p></td>
+<td><p>Maximum power in the stored <code class="docutils literal notranslate"><span class="pre">from_area</span></code> to <code class="docutils literal notranslate"><span class="pre">to_area</span></code> direction.</p></td>
+<td><p>MW</p></td>
+<td><p>float</p></td>
+<td><p><span class="math notranslate nohighlight">\(\overline F^{FT}_{l,h}\)</span> in <a class="reference internal" href="../formulation/zonal_math_formulation.html#network-constraints"><span class="std std-ref">network limits</span></a>: <span class="math notranslate nohighlight">\(f_{l,h} \le \overline F^{FT}_{l,h}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LineCap_TF.csv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;line_id&gt;</span></code></p></td>
+<td><p>Maximum power in the reverse direction.</p></td>
+<td><p>MW</p></td>
+<td><p>float</p></td>
+<td><p><span class="math notranslate nohighlight">\(\overline F^{TF}_{l,h}\)</span> in <a class="reference internal" href="../formulation/zonal_math_formulation.html#network-constraints"><span class="std std-ref">network limits</span></a>: <span class="math notranslate nohighlight">\(-f_{l,h} \le \overline F^{TF}_{l,h}\)</span>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Excerpt from both directional files in <code class="docutils literal notranslate"><span class="pre">Data/zonal_test</span></code> (the two limits
+happen to be equal). At hour 1, <code class="docutils literal notranslate"><span class="pre">L_A1_A2</span></code> can carry up to 500 MW in either
+direction: <code class="docutils literal notranslate"><span class="pre">+500</span></code> is A1 to A2 and <code class="docutils literal notranslate"><span class="pre">-500</span></code> is A2 to A1.</p>
+<div class="highlight-csv notranslate"><div class="highlight"><pre><span></span>*Hour,L_A1_A2
+1,500.0
+2,500.0
+</pre></div>
+</div>
+</section>
+</section>
+<section id="modified-existing-files-in-zonal-mode">
+<h2>Modified Existing Files in Zonal Mode<a class="headerlink" href="#modified-existing-files-in-zonal-mode" title="Link to this heading"></a></h2>
+<section id="row-oriented-files-with-area-column">
+<h3>Row-oriented files with area column<a class="headerlink" href="#row-oriented-files-with-area-column" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CapSolar.csv</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CapWind.csv</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Data_BalancingUnits.csv</span></code></p></li>
+</ul>
+<p>For multi-area ownership, add a nonblank <code class="docutils literal notranslate"><span class="pre">area_id</span></code> on every asset row.
+An untagged legacy table is assigned to <code class="docutils literal notranslate"><span class="pre">default</span></code>, not broadcast to all
+areas. Do not use blank owners: they are not assigned to an area.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Units</p></th>
+<th class="head"><p>Expected type</p></th>
+<th class="head"><p>Main use (math)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">area_id</span></code></p></td>
+<td><p>Owner of each VRE site or thermal plant; other fields retain the <a class="reference internal" href="inputs.html"><span class="std std-doc">base input schemas</span></a>.</p></td>
+<td><p>Not applicable; identifier</p></td>
+<td><p>string</p></td>
+<td><p>Assigns plants to each area in <a class="reference internal" href="../formulation/zonal_math_formulation.html#per-area-supply-balance"><span class="std std-ref">supply balance</span></a>, <a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-thermal-minimum-dispatch"><span class="std std-ref">thermal floors</span></a>, and <a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-local-capacity-margin"><span class="std std-ref">capacity margin</span></a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For <code class="docutils literal notranslate"><span class="pre">CapSolar.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">CapWind.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">capacity</span></code> (lowercase) remains the installed-capacity upper bound in MW. The optional canonical <code class="docutils literal notranslate"><span class="pre">MinCapacity</span></code> column is the installed-capacity lower bound in MW. If the column is omitted or its value is blank or <code class="docutils literal notranslate"><span class="pre">NaN</span></code>, SDOM uses <code class="docutils literal notranslate"><span class="pre">0</span></code> MW. Provided values must be finite and satisfy <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">MinCapacity</span> <span class="pre">&lt;=</span> <span class="pre">capacity</span></code>; <code class="docutils literal notranslate"><span class="pre">capacity</span> <span class="pre">=</span> <span class="pre">0</span></code> is valid only when <code class="docutils literal notranslate"><span class="pre">MinCapacity</span></code> is omitted, blank, <code class="docutils literal notranslate"><span class="pre">NaN</span></code>, or <code class="docutils literal notranslate"><span class="pre">0</span></code>. In the Infrasys System interface, this lower bound maps to <code class="docutils literal notranslate"><span class="pre">min_active_power</span></code>.</p>
+<p>Example:</p>
+<div class="highlight-csv notranslate"><div class="highlight"><pre><span></span>sc_gid,area_id,capacity,MinCapacity,CAPEX_M,trans_cap_cost,FOM_M
+132876,A1,430.68,100,708.55,5323.33,8.29
+Nordeste,A2,1.0,,6209.28,0,94.08
+</pre></div>
+</div>
+</section>
+<section id="wide-files-with-tagged-headers">
+<h3>Wide files with tagged headers<a class="headerlink" href="#wide-files-with-tagged-headers" title="Link to this heading"></a></h3>
+<p>Typical files:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Load_hourly.csv</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Nucl_hourly.csv</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">otre_hourly.csv</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lahy_hourly.csv</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lahy_max_hourly.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">lahy_min_hourly.csv</span></code> (if budget hydro)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">StorageData.csv</span></code></p></li>
+</ul>
+<p>Use the canonical value names (<code class="docutils literal notranslate"><span class="pre">Load</span></code>, <code class="docutils literal notranslate"><span class="pre">Nuclear</span></code>, <code class="docutils literal notranslate"><span class="pre">OtherRenewables</span></code>,
+<code class="docutils literal notranslate"><span class="pre">LargeHydro</span></code>) before <code class="docutils literal notranslate"><span class="pre">&#64;&lt;area_id&gt;&#64;</span></code>, one value column per area and profile.
+The Zonal builder also accepts <code class="docutils literal notranslate"><span class="pre">LargeHydro_Max&#64;&lt;area_id&gt;&#64;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">LargeHydro_Min&#64;&lt;area_id&gt;&#64;</span></code> in the corresponding bound files; use
+<code class="docutils literal notranslate"><span class="pre">LargeHydro&#64;&lt;area_id&gt;&#64;</span></code> if the same directory must work with Copperplate
+aggregation. A tagged bound joins its area’s reference profile on <code class="docutils literal notranslate"><span class="pre">*Hour</span></code>.
+Storage uses <code class="docutils literal notranslate"><span class="pre">&lt;technology&gt;&#64;&lt;area_id&gt;&#64;</span></code>, with property rows unchanged.
+Fully untagged legacy files belong to <code class="docutils literal notranslate"><span class="pre">default</span></code>; tags are not added
+to the first column (<code class="docutils literal notranslate"><span class="pre">*Hour</span></code> or the storage property key).</p>
+<p>Tagged profiles retain the <a class="reference internal" href="inputs.html"><span class="std std-doc">base file units and equation references</span></a>.
+The <a class="reference internal" href="inputs.html#large-hydropower"><span class="std std-ref">hydro formulation choices</span></a> apply independently
+to every area: existing daily/monthly names enforce energy equality, while
+explicit <code class="docutils literal notranslate"><span class="pre">UpperBound</span></code> names allow unused period energy. Area budgets remain
+unscaled; <code class="docutils literal notranslate"><span class="pre">AlphaLargHy</span></code> scales hourly bounds only.
+<code class="docutils literal notranslate"><span class="pre">&#64;area_id&#64;</span></code> assigns each profile or storage technology to an area in
+<a class="reference internal" href="../formulation/zonal_math_formulation.html#per-area-supply-balance"><span class="std std-ref">per-area supply balance</span></a>
+and <a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-local-capacity-margin"><span class="std std-ref">local capacity margin</span></a>.
+The clean-share target still uses the
+<a class="reference internal" href="../formulation/zonal_math_formulation.html#system-wide-clean-share-constraint"><span class="std std-ref">system-wide clean-share constraint</span></a>.</p>
+<p>Example:</p>
+<div class="highlight-csv notranslate"><div class="highlight"><pre><span></span>*Hour,Load@A1@,Load@A2@
+1,800,600
+2,820,590
+</pre></div>
+</div>
+</section>
+<section id="capacity-factor-files">
+<h3>Capacity-factor files<a class="headerlink" href="#capacity-factor-files" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CFSolar.csv</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CFWind.csv</span></code></p></li>
+</ul>
+<p>These remain plant-keyed and do not require <code class="docutils literal notranslate"><span class="pre">&#64;area_id&#64;</span></code> tags. Each capacity
+factor column is assigned to an area through the matching <code class="docutils literal notranslate"><span class="pre">sc_gid</span></code> record in
+<code class="docutils literal notranslate"><span class="pre">CapSolar.csv</span></code> or <code class="docutils literal notranslate"><span class="pre">CapWind.csv</span></code>; those capacity tables therefore require an
+<code class="docutils literal notranslate"><span class="pre">area_id</span></code> column in zonal mode.</p>
+<p>The capacity-factor units and <a class="reference internal" href="../formulation/sdom_math_formulation.html#vre-balance-constraints"><span class="std std-ref">PV/wind availability equations</span></a>
+are unchanged; each area’s factors also enter
+<a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-local-capacity-margin"><span class="std std-ref">local capacity margin</span></a>.</p>
+</section>
+</section>
+<section id="zonal-support-boundaries">
+<h2>Zonal Support Boundaries<a class="headerlink" href="#zonal-support-boundaries" title="Link to this heading"></a></h2>
+<p>External import/export files are not Zonal inputs: select <code class="docutils literal notranslate"><span class="pre">NotModel</span></code> for
+both components. Zonal initialization also rejects
+<code class="docutils literal notranslate"><span class="pre">with_resilience_constraints=True</span></code>; this is an API flag, not a CSV selector.</p>
+</section>
+<section id="copperplate-aggregation-fallback">
+<h2>CopperPlate Aggregation Fallback<a class="headerlink" href="#copperplate-aggregation-fallback" title="Link to this heading"></a></h2>
+<p>If zonal data is loaded while <code class="docutils literal notranslate"><span class="pre">Network=CopperPlateNetwork</span></code>, SDOM aggregates all areas into a single synthetic <code class="docutils literal notranslate"><span class="pre">default</span></code> area.</p>
+<p>High-level behavior:</p>
+<ul class="simple">
+<li><p>Hourly demand, fixed generation, hydro profiles and bounds, and external
+trade capacities (when loaded) are summed across areas.</p></li>
+<li><p>External trade prices are averaged at each hour using the corresponding
+directional capacities as weights.</p></li>
+<li><p>VRE and thermal assets retain their IDs and individual properties; area
+ownership is dropped. Storage columns remain distinct technologies after
+stripping tags; duplicate resulting technology names are an error.</p></li>
+<li><p>Interconnection and line-cap files are ignored, and aggregation is logged.</p></li>
+</ul>
+</section>
+<section id="validation-summary">
+<h2>Validation Summary<a class="headerlink" href="#validation-summary" title="Link to this heading"></a></h2>
+<p>Common validation errors in zonal mode:</p>
+<ul class="simple">
+<li><p>Missing required files (<code class="docutils literal notranslate"><span class="pre">interconnections.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">LineCap_FT.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">LineCap_TF.csv</span></code>).</p></li>
+<li><p>Unknown area IDs in tagged columns or topology.</p></li>
+<li><p>Mixed tagged and untagged columns in a single wide file.</p></li>
+<li><p>Duplicate <code class="docutils literal notranslate"><span class="pre">line_id</span></code> or duplicate <code class="docutils literal notranslate"><span class="pre">(from_area,</span> <span class="pre">to_area)</span></code> pairs.</p></li>
+<li><p>Negative line capacities.</p></li>
+<li><p>Duplicate plant IDs across areas for row-oriented VRE and balancing-unit files.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="inputs.html" class="btn btn-neutral float-left" title="SDOM Input Data" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../api/index.html" class="btn btn-neutral float-right" title="API Reference" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, NLR SDOM Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

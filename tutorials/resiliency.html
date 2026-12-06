@@ -1,0 +1,1117 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resiliency Evaluation &mdash; SDOM v0.2.15</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=d5b904a0"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "neutral" : "neutral", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "neutral" : "neutral" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "neutral" : "neutral", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "neutral" : "neutral" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="How-To Guides" href="../how_to/index.html" />
+    <link rel="prev" title="Parametric &amp; Sensitivity Analysis" href="parametric_analysis.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            SDOM
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/index.html">Getting Started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#install-the-package">Install the package</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#check-the-requirements">1. Check the requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#install-uv-for-your-user-account">2. Install uv for your user account</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#create-and-activate-a-virtual-environment">3. Create and activate a virtual environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#install-and-verify-sdom">4. Install and verify SDOM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#run-and-verify-your-first-solve">Run and verify your first solve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#next-steps">Next steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#documentation-migration-notes">Documentation migration notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="copperplate.html">Copperplate storage planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="two_area_zonal.html">Two-area Zonal planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="zonal_model.html">Zonal model guide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="zonal_model.html#when-to-use-zonal-mode">When to Use Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="zonal_model.html#minimal-setup">Minimal Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="zonal_model.html#run-example">Run Example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="zonal_model.html#pyomo-object-access">Pyomo Object Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="zonal_model.html#results-and-outputs">Results and Outputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="zonal_model.html#known-limits-current-scope">Known Limits (Current Scope)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="parametric_analysis.html">Sensitivity studies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="parametric_analysis.html#when-to-use-parametric-analysis">When to use parametric analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parametric_analysis.html#quick-start-example">Quick-start example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parametric_analysis.html#sample-results-of-this-example">Sample results of this example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parametric_analysis.html#sweep-types">Sweep types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parametric_analysis.html#cartesian-product-and-case-naming">Cartesian product and case naming</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parametric_analysis.html#output-structure">Output structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parametric_analysis.html#performance-guidance">Performance guidance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parametric_analysis.html#visualising-parametric-results">Visualising parametric results</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Resiliency assessment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#two-optimization-problems">Two Optimization Problems</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#inputs">Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#outage-specification">Outage Specification</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#quickstart">Quickstart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#results">Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#plotting">Plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#logging">Logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/index.html">How-To Guides</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/prepare_scenario.html">Prepare a scenario</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/running_and_outputs.html">Diagnose solves, export results, and plot outputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#running-an-optimization">Running an Optimization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#solver-configuration">Solver Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#outputs-results">Outputs/Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#zonal-results-access">Zonal Results Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#visualising-results">Visualising Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#running-parametric-sensitivity-studies">Running Parametric &amp; Sensitivity Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/infrasys_integration.html">Integrate with Infrasys</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#hourly-thermal-minimum-dispatch-profiles">Hourly thermal minimum-dispatch profiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#data-model">Data Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#compatibility-policy">Compatibility policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#first-workflow">First workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#copperplate-workflow">Copperplate workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#zonal-workflow">Zonal workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#system-persistence-and-builder-lifecycle">System persistence and builder lifecycle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#system-parametric-studies">System parametric studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#migrating-a-dict-workflow">Migrating a dict workflow</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/exploring_model.html">Inspect a Pyomo model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-architecture">Model Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#zonal-model-structure-areatransportationmodelnetwork">Zonal Model Structure (<code class="docutils literal notranslate"><span class="pre">AreaTransportationModelNetwork</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#inspecting-the-model">Inspecting the Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-modifications">Model Modifications</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#debugging-model-issues">Debugging Model Issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#advanced-direct-pyomo-operations">Advanced: Direct Pyomo Operations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-formulation-files">Model Formulation Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">Concepts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/introduction.html">Introduction to SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#overview">Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#how-sdom-works">How SDOM Works</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#simplified-mathematical-formulation">Simplified Mathematical Formulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#key-features">Key Features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#computational-considerations">Computational Considerations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../formulation/index.html">Mathematical Formulation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/sdom_math_formulation.html">Copperplate formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#objective-function">Objective Function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#constraints">Constraints</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/zonal_math_formulation.html">Zonal formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#network-constraints">Network Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#per-area-supply-balance">Per-Area Supply Balance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-thermal-minimum-dispatch">Optional Thermal Minimum Dispatch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#system-wide-clean-share-constraint">System-Wide Clean Share Constraint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#objective">Objective</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/resiliency_math.html">Resiliency formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#sets">1. Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#parameters">2. Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#variables">3. Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#objective-functions">4. Objective Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#constraints">5. Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#outage-modeling-formalism">6. Outage Modeling Formalism</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#resiliency-metrics">7. Resiliency Metrics</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../data_inputs/index.html">Data Inputs Specification</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../data_inputs/inputs.html">Shared scenario inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#input-data-structure">Input Data Structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#zonal-mode-inputs">Zonal Mode Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#required-files">Required Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#data-validation">Data Validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#example-data-loading">Example Data Loading</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#tips-for-data-preparation">Tips for Data Preparation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../data_inputs/zonal_inputs.html">Zonal inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#zonal-conventions">Zonal Conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#network-selector">Network Selector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#optional-curtailment-rates">Optional Curtailment Rates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#new-zonal-files">New Zonal Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#modified-existing-files-in-zonal-mode">Modified Existing Files in Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#zonal-support-boundaries">Zonal Support Boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#copperplate-aggregation-fallback">CopperPlate Aggregation Fallback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#validation-summary">Validation Summary</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#core-modules">Core Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/core.html">Core Optimization Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/results.html">Results Package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/models.html">Model Formulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/io_manager.html">Data I/O Manager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/utilities.html">Utility Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/parametric.html"><code class="docutils literal notranslate"><span class="pre">sdom.parametric</span></code> — Parametric Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/resiliency.html">Resiliency Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/infrasys_integration.html"><code class="docutils literal notranslate"><span class="pre">sdom.infrasys_integration</span></code> - System Adapters</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#quick-links">Quick Links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#main-functions">Main Functions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.load_data.html">sdom.load_data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.initialize_model.html">sdom.initialize_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.run_solver.html">sdom.run_solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.export_results.html">sdom.export_results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.get_default_solver_config_dict.html">sdom.get_default_solver_config_dict</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.configure_logging.html">sdom.configure_logging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#package-structure">Package Structure</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer_guide/index.html">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html">Guidelines For Developing SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#general-guidelines">General Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#clone-fork-sdom-repo">clone/fork SDOM repo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#setting-up-your-enviroment">Setting up your enviroment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#install-uv">Install uv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#install-your-local-sdom-python-module-and-pytest">Install your local SDOM python module and pytest</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#running-tests-locally">Running tests locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#build-the-documentation-locally">Build the documentation locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#repository-structure-and-responsibilities">Repository Structure and Responsibilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#execution-architecture">Execution Architecture</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#results-package-responsibilities">Results Package Responsibilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#csv-and-dictionary-workflow">CSV and Dictionary Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#i-o-architecture-and-extension-points">I/O Architecture and Extension Points</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#network-formulation-selection">Network Formulation Selection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#infrasys-integration-workflow">Infrasys Integration Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#infrasys-data-model">Infrasys Data Model</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#model-algorithms">Model Algorithms</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#copper-plate-network">Copper Plate Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#zonal-transportation-network">Zonal Transportation Network</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#supporting-workflows">Supporting Workflows</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#parametric-studies">Parametric Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#resiliency-evaluation">Resiliency Evaluation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#testing-and-documentation">Testing and Documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#regenerate-published-figures">Regenerate published figures</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html">Pyomo Model Blocks and Input Provenance</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#composition-and-conventions">Composition and conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#host">Host</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#pv-and-wind">PV and wind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#thermal">Thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#storage">Storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#hydro">Hydro</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#demand">Demand</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#nuclear">Nuclear</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#other-renewables">Other renewables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#imports">Imports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#exports">Exports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#reserves">Reserves</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#resiliency">Resiliency</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#zonal-root">Zonal root</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#inspecting-actual-ownership">Inspecting actual ownership</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../parametric_implementation.html">Parametric implementation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#sub-package-layout">Sub-package layout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#data-flow">Data flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#key-design-decisions">Key design decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#mutations-py-ts-key-to-column-mapping"><code class="docutils literal notranslate"><span class="pre">mutations.py</span></code> — TS_KEY_TO_COLUMN mapping</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#case-naming-format">Case naming format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#summary-csv-columns">Summary CSV columns</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#how-to-extend">How to extend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#testing-strategy">Testing strategy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#known-limitations-deferred-items">Known limitations &amp; deferred items</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../publications/sdom_publications.html">Publications</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../publications/sdom_publications.html#external-entities">External Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../publications/sdom_publications.html#nlr-studies">NLR Studies</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">SDOM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorials</a></li>
+      <li class="breadcrumb-item active">Resiliency Evaluation</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/NatLabRockies/SDOM/blob/main/docs/source/tutorials/resiliency.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="resiliency-evaluation">
+<h1>Resiliency Evaluation<a class="headerlink" href="#resiliency-evaluation" title="Link to this heading"></a></h1>
+<p>The <strong>resiliency module</strong> (<code class="docutils literal notranslate"><span class="pre">sdom.resiliency</span></code>) evaluates how an <em>already-designed</em>
+power system responds to user-defined outages and de-ratings. For every hour
+of the year (or any user-supplied subset), it solves an independent
+short-horizon economic-dispatch LP and records expected unserved energy and
+related metrics.</p>
+<p>This module is purely additive and does not modify any existing module under
+<code class="docutils literal notranslate"><span class="pre">src/sdom/models/</span></code>. Capacities are read from prior SDOM design-run snapshots
+and treated as fixed parameters.</p>
+<pre  class="mermaid">
+        flowchart TD
+    Snapshot[Load design snapshot] --&gt; Baseline[Build baseline dispatch]
+    Inputs[Load prior inputs] --&gt; Baseline
+    Baseline --&gt; SolveBase[Solve baseline LP]
+    SolveBase --&gt; Anchors[Select outage hours]
+    Spec[Define outage specification] --&gt; Outage[Build outage dispatch]
+    Anchors --&gt; Outage
+    Outage --&gt; SolveOutage[Solve outage LP]
+    SolveOutage --&gt; Metrics[Aggregate resiliency metrics]
+    </pre><hr class="docutils" />
+<section id="two-optimization-problems">
+<h2>Two Optimization Problems<a class="headerlink" href="#two-optimization-problems" title="Link to this heading"></a></h2>
+<section id="thermal-minimum-dispatch-compatibility">
+<h3>Thermal minimum-dispatch compatibility<a class="headerlink" href="#thermal-minimum-dispatch-compatibility" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">NoRampsMinDispatchFormulation</span></code> is <strong>not implemented for resiliency</strong>, regardless
+of fraction values. A small selection-only check in <code class="docutils literal notranslate"><span class="pre">load_designed_system</span></code>
+rejects it before reading thermal profiles or snapshots, including with
+<code class="docutils literal notranslate"><span class="pre">attach_cem_data=False</span></code>. Thus <code class="docutils literal notranslate"><span class="pre">evaluate_resiliency</span></code> fails before baseline
+construction. Direct <code class="docutils literal notranslate"><span class="pre">build_baseline_dispatch</span></code>, <code class="docutils literal notranslate"><span class="pre">run_resiliency_evaluation</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">build_outage_dispatch</span></code> calls enforce the same restriction.</p>
+<p>All-zero and missing profiles are rejected too: compatibility is determined by
+the selected formulation, not by inspecting its time series. Canonical CEM
+selections and explicit resiliency formulation overrides are checked; no
+positive-profile provenance field or profile scanning is required. Legacy
+resiliency behavior is unchanged. Planning and System-adapter support for
+minimum dispatch remain available. No availability-scaled thermal outage floor
+is implemented.</p>
+<p>The module implements two coupled linear programs:</p>
+</section>
+<section id="problem-b-baseline-annual-dispatch">
+<h3>Problem (B) - Baseline annual dispatch<a class="headerlink" href="#problem-b-baseline-annual-dispatch" title="Link to this heading"></a></h3>
+<p>A pure-LP, fixed-capacity, full-year (or shorter) economic-dispatch problem
+that produces:</p>
+<ul class="simple">
+<li><p>Hourly trajectories for storage (<code class="docutils literal notranslate"><span class="pre">SOC</span></code>, <code class="docutils literal notranslate"><span class="pre">Pcha</span></code>, <code class="docutils literal notranslate"><span class="pre">Pdis</span></code>), thermal
+(<code class="docutils literal notranslate"><span class="pre">Pthermal</span></code>), VRE (<code class="docutils literal notranslate"><span class="pre">Psolar</span></code>, <code class="docutils literal notranslate"><span class="pre">Pwind</span></code>), imports (<code class="docutils literal notranslate"><span class="pre">Pimp</span></code>) and exports
+(<code class="docutils literal notranslate"><span class="pre">Pexp</span></code>).</p></li>
+<li><p>Monthly fixed and variable demand-charge variables
+<span class="math notranslate nohighlight">\(D^{fix}_m, D^{var}_m\)</span> enforced as linear maxima of the tariff-weighted
+imports power inside each month.</p></li>
+</ul>
+<p>Mathematically, problem (B) minimizes</p>
+<div class="math notranslate nohighlight">
+\[
+Z^{B} = Z^{B}_{thermal} + Z^{B}_{storage} + Z^{B}_{imp} + Z^{B}_{exp} + Z^{B}_{dem} + Z^{B}_{curt},
+\]</div>
+<p>subject to power balance, storage dynamics, capacity bounds and the monthly
+demand-charge linking constraints</p>
+<div class="math notranslate nohighlight">
+\[
+D^{k}_{m} \ge \phi^{k}_{t} \cdot p^{imp}_{t}, \qquad \forall t \in \mathcal{T}_m, \; k \in \{fix, var\}.
+\]</div>
+<p>Tariffs are expressed in USD/MW, so <span class="math notranslate nohighlight">\(D^{k}_{m}\)</span> has units of USD.</p>
+</section>
+<section id="problem-o-per-hour-outage-dispatch">
+<h3>Problem (O) - Per-hour outage dispatch<a class="headerlink" href="#problem-o-per-hour-outage-dispatch" title="Link to this heading"></a></h3>
+<p>Anchored at hour <span class="math notranslate nohighlight">\(h\)</span>, problem (O) is a short-horizon LP defined on the
+clipped horizon <span class="math notranslate nohighlight">\(\mathcal{T}^{out}_h = [h,\; h + \Delta^{out} + \Delta^{rec} - 1]\)</span>.
+Three things change relative to (B):</p>
+<ol class="arabic">
+<li><p>Every capacity-bounded asset has a time-varying upper bound
+<span class="math notranslate nohighlight">\(\delta_{a,t} \cdot Cap_a\)</span> that drops to the user-defined derating
+<span class="math notranslate nohighlight">\(\rho_a\)</span> inside the outage window.</p></li>
+<li><p>Must-run time-series sources (nuclear, hydro, other renewables) are
+scaled by <span class="math notranslate nohighlight">\(\delta^{m}_{t}\)</span> directly in the power balance.</p></li>
+<li><p>A non-negative slack <span class="math notranslate nohighlight">\(u_t\)</span> (MWh) is added to the power balance and
+penalised at <span class="math notranslate nohighlight">\(\pi^{slack}\)</span> (default <span class="math notranslate nohighlight">\(10^4\)</span> USD/MWh):</p>
+<div class="math notranslate nohighlight">
+\[
+   Z^{O}(h) = Z^{O}_{thermal} + Z^{O}_{storage} + Z^{O}_{imp} + Z^{O}_{exp} + \pi^{slack} \!\sum_{t} u_t + \pi^{soc} \!\sum_{s} \sigma^{rec}_s + Z^{O}_{curt} + Z^{O}_{FOM}(h).
+   \]</div>
+</li>
+</ol>
+<p>Initial SOC is seeded from problem (B) via the boundary parameter
+<span class="math notranslate nohighlight">\(SOC^{init}_{s} = SOC^{base}_{s,h}\)</span>, which feeds the storage dynamics
+equation at the anchor hour as the prior state (see
+<a class="reference internal" href="../formulation/resiliency_math.html"><span class="doc">Resiliency Mathematical Formulation</span></a> §5.3, §5.5). A recovery target
+<span class="math notranslate nohighlight">\(SOC_{s,\, h + \Delta^{out} + \Delta^{rec}_s} + \sigma^{rec}_s \ge SOC^{rec}_s \cdot Cap^E_s\)</span>
+is enforced at the end of each storage device’s recovery window as a <strong>soft
+constraint</strong> with non-negative slack <span class="math notranslate nohighlight">\(\sigma^{rec}_s\)</span> priced at <span class="math notranslate nohighlight">\(\pi^{soc}\)</span>
+(default <span class="math notranslate nohighlight">\(10^{3}\)</span>, below <span class="math notranslate nohighlight">\(\pi^{slack}\)</span>).</p>
+<p>A prorated fixed O&amp;M constant
+<span class="math notranslate nohighlight">\(Z^{O}_{FOM}(h) = (H^{out}(h)/8760) \cdot Z^{B}_{FOM}\)</span> is added to the
+objective so that the reported <code class="docutils literal notranslate"><span class="pre">objective_value</span></code> reflects annualized fixed
+costs for the assets carried through the outage horizon (capacities are
+fixed in (O), so this term does not affect the optimal dispatch).</p>
+<p>Demand-charge variables are excluded from (O) because the outage horizon is
+sub-monthly.</p>
+<p>See <a class="reference internal" href="../formulation/resiliency_math.html"><span class="doc">Resiliency Mathematical Formulation</span></a> for the complete formulation.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="inputs">
+<h2>Inputs<a class="headerlink" href="#inputs" title="Link to this heading"></a></h2>
+<p>The resiliency module needs <strong>two directories</strong>:</p>
+<section id="snapshot-directory-snapshot-dir">
+<h3>1. Snapshot directory (<code class="docutils literal notranslate"><span class="pre">snapshot_dir</span></code>)<a class="headerlink" href="#snapshot-directory-snapshot-dir" title="Link to this heading"></a></h3>
+<p>Output CSVs of a prior SDOM design run. Files containing <code class="docutils literal notranslate"><span class="pre">Phase1</span></code> in their
+name are excluded automatically.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File pattern</p></th>
+<th class="head"><p>Used for</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">*OutputSummary_*&lt;year&gt;*.csv</span></code></p></td>
+<td><p>Storage / thermal / aggregate VRE capacities (filtered by <code class="docutils literal notranslate"><span class="pre">scenario_id</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">*OutputSelectedVRE_*&lt;year&gt;*.csv</span></code></p></td>
+<td><p>Per-plant VRE capacity = <code class="docutils literal notranslate"><span class="pre">Capacity</span> <span class="pre">(MW)</span> <span class="pre">x</span> <span class="pre">Selection</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">OutputGeneration_*.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">OutputStorage_*.csv</span></code> are intentionally ignored;
+storage SOC is recomputed by re-solving problem (B).</p>
+</section>
+<section id="previous-stage-inputs-directory-inputs-dir">
+<h3>2. Previous-stage inputs directory (<code class="docutils literal notranslate"><span class="pre">inputs_dir</span></code>)<a class="headerlink" href="#previous-stage-inputs-directory-inputs-dir" title="Link to this heading"></a></h3>
+<p>Plain time-series and parameter CSVs from the design run (no
+<code class="docutils literal notranslate"><span class="pre">formulations.csv</span></code> is needed):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File pattern</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Load_hourly_&lt;year&gt;.csv</span></code></p></td>
+<td><p>Hourly demand (MW).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CFSolar_&lt;year&gt;.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">CFWind_&lt;year&gt;.csv</span></code></p></td>
+<td><p>Hourly capacity factors per plant.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Nucl_hourly_&lt;year&gt;.csv</span></code></p></td>
+<td><p>Must-run nuclear injection (MW).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lahy_hourly_&lt;year&gt;.csv</span></code></p></td>
+<td><p>Must-run hydro injection (MW).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">otre_hourly_&lt;year&gt;.csv</span></code></p></td>
+<td><p>Other-renewable must-run injection (MW).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Import_Cap_&lt;year&gt;.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">import_prices_&lt;year&gt;.csv</span></code></p></td>
+<td><p>Hourly grid-imports cap and price.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Export_Cap_&lt;year&gt;.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">export_prices_&lt;year&gt;.csv</span></code></p></td>
+<td><p>Hourly grid-exports cap and price.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">StorageData_&lt;year&gt;.csv</span></code></p></td>
+<td><p>Storage parameters (<code class="docutils literal notranslate"><span class="pre">Eff</span></code>, <code class="docutils literal notranslate"><span class="pre">VOM</span></code>, …).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Data_Balancing_units_&lt;year&gt;.csv</span></code></p></td>
+<td><p>Balancing-unit metadata (<code class="docutils literal notranslate"><span class="pre">HeatRate</span></code>, <code class="docutils literal notranslate"><span class="pre">FuelCost</span></code>, <code class="docutils literal notranslate"><span class="pre">VOM</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fixed_dem_charges.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">var_dem_charges.csv</span></code></p></td>
+<td><p>Hourly <span class="math notranslate nohighlight">\(\phi^{fix}_t, \phi^{var}_t\)</span> tariffs (USD/MW). <span class="math notranslate nohighlight">\(\phi^{fix}_t\)</span> must be constant within each month.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Sample fixtures used in the tests are available under
+<code class="docutils literal notranslate"><span class="pre">Data/resiliency_eval/</span></code> in the repository.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="outage-specification">
+<h2>Outage Specification<a class="headerlink" href="#outage-specification" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">OutageSpec</span></code> is the user-facing dataclass that captures the outage scenario
+and is broadcast to every anchor hour.</p>
+<p>Select the affected assets, outage duration, and recovery duration. An outage
+can remove imports entirely or derate selected assets. Use the asset and
+technology identifiers from your design.</p>
+<p>Components recognized via <code class="docutils literal notranslate"><span class="pre">VALID_COMPONENTS</span></code>:
+<code class="docutils literal notranslate"><span class="pre">imports</span></code>, <code class="docutils literal notranslate"><span class="pre">wind</span></code>, <code class="docutils literal notranslate"><span class="pre">solar</span></code>, <code class="docutils literal notranslate"><span class="pre">balancing_units</span></code>, <code class="docutils literal notranslate"><span class="pre">hydro</span></code>, <code class="docutils literal notranslate"><span class="pre">nuclear</span></code>,
+<code class="docutils literal notranslate"><span class="pre">other_renewables</span></code>. Must-run components (<code class="docutils literal notranslate"><span class="pre">hydro</span></code>, <code class="docutils literal notranslate"><span class="pre">nuclear</span></code>,
+<code class="docutils literal notranslate"><span class="pre">other_renewables</span></code>) only accept <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> selectors in this iteration.</p>
+<p>The full constructor is documented in the <a class="reference internal" href="../api/resiliency.html"><span class="doc">API reference</span></a>.</p>
+</section>
+<hr class="docutils" />
+<section id="quickstart">
+<h2>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading"></a></h2>
+<section id="end-to-end-with-evaluate-resiliency">
+<h3>1. End-to-end with <code class="docutils literal notranslate"><span class="pre">evaluate_resiliency</span></code><a class="headerlink" href="#end-to-end-with-evaluate-resiliency" title="Link to this heading"></a></h3>
+<p>The <a class="reference download internal" download="" href="../_downloads/31855394cd8cc847e40ac367b253002c/resiliency.py"><code class="xref download docutils literal notranslate"><span class="pre">resiliency</span> <span class="pre">script</span></code></a> loads the
+checked-in MEA design and its original inputs under <code class="docutils literal notranslate"><span class="pre">Data/resiliency_eval</span></code>.
+It solves 24 hours of baseline dispatch with HiGHS, then removes all imports
+for two hours at each of three outage starts (hours 1, 5, and 10). The
+critical load is 50 MW during the outage, followed by two recovery hours.
+Run from the repository root; no optional extra is needed.</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">run</span> <span class="n">python</span> <span class="n">docs</span><span class="p">/</span><span class="n">examples</span><span class="p">/</span><span class="n">resiliency</span><span class="p">.</span><span class="n">py</span> <span class="n">results</span><span class="p">/</span><span class="n">resiliency-example</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">&quot;&quot;&quot;Evaluate three import outages on a fixed MEA design.&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">argparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArgumentParser</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sdom.resiliency</span><span class="w"> </span><span class="kn">import</span> <span class="n">OutageSpec</span><span class="p">,</span> <span class="n">evaluate_resiliency</span><span class="p">,</span> <span class="n">plot_metric_distribution</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Solve baseline and outage dispatch using the checked-in MEA fixture.&quot;&quot;&quot;</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="vm">__doc__</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;output_dir&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">)</span>
+    <span class="n">output_dir</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span><span class="o">.</span><span class="n">output_dir</span>
+
+    <span class="n">fixture</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;Data/resiliency_eval&quot;</span><span class="p">)</span>
+    <span class="n">spec</span> <span class="o">=</span> <span class="n">OutageSpec</span><span class="p">(</span><span class="n">duration_hours</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">recovery_hours</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">outaged_assets</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;imports&quot;</span><span class="p">:</span> <span class="s2">&quot;all&quot;</span><span class="p">})</span>
+    <span class="n">hours</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">evaluate_resiliency</span><span class="p">(</span>
+        <span class="n">snapshot_dir</span><span class="o">=</span><span class="n">fixture</span> <span class="o">/</span> <span class="s2">&quot;NotLand_constr_48hrs_outage_48hrs_recovery&quot;</span><span class="p">,</span>
+        <span class="n">inputs_dir</span><span class="o">=</span><span class="n">fixture</span> <span class="o">/</span> <span class="s2">&quot;inputs_previous_stage/Paper_MEA/Paper&quot;</span><span class="p">,</span>
+        <span class="n">outage_spec</span><span class="o">=</span><span class="n">spec</span><span class="p">,</span>
+        <span class="n">year</span><span class="o">=</span><span class="mi">2030</span><span class="p">,</span>
+        <span class="n">scenario_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">n_hours</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span>
+        <span class="n">hours</span><span class="o">=</span><span class="n">hours</span><span class="p">,</span>
+        <span class="n">critical_load_MW</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span>
+        <span class="n">n_workers</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">solver</span><span class="o">=</span><span class="s2">&quot;highs&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">outages</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_dataframe</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">outages</span><span class="p">[</span><span class="s2">&quot;hour&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">!=</span> <span class="n">hours</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">outages</span><span class="p">[</span><span class="s2">&quot;solver_status&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">&quot;optimal&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Outage evaluation did not complete optimally:</span><span class="se">\n</span><span class="si">{</span><span class="n">outages</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">outages</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">&quot;outages.csv&quot;</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">ax</span> <span class="o">=</span> <span class="n">plot_metric_distribution</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">&quot;EUE&quot;</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;ecdf&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">&quot;outage_eue.png&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">metrics</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">&quot;aggregate&quot;</span><span class="p">))</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Check that <code class="docutils literal notranslate"><span class="pre">outages.csv</span></code> contains one <code class="docutils literal notranslate"><span class="pre">optimal</span></code> row per outage start.
+<code class="docutils literal notranslate"><span class="pre">outage_eue.png</span></code> plots the distribution of energy unserved across those
+starts. The terminal shows aggregate metrics; do not interpret three
+selected starts as a full-year reliability estimate.</p>
+</section>
+<section id="step-by-step-more-control-advanced">
+<h3>2. Step-by-step (more control, advanced)<a class="headerlink" href="#step-by-step-more-control-advanced" title="Link to this heading"></a></h3>
+<p>To reuse the same baseline across outage specifications, follow the
+<a class="reference internal" href="../api/resiliency.html"><span class="std std-doc">lower-level resiliency API</span></a>: load the fixed design,
+build and solve baseline dispatch, then pass the solved baseline to
+<code class="docutils literal notranslate"><span class="pre">run_resiliency_evaluation</span></code>. To inspect just one outage model, use
+<code class="docutils literal notranslate"><span class="pre">build_outage_dispatch</span></code> at the chosen start hour.</p>
+</section>
+<section id="constant-critical-load-during-the-outage-window">
+<h3>3. Constant critical load during the outage window<a class="headerlink" href="#constant-critical-load-during-the-outage-window" title="Link to this heading"></a></h3>
+<p>Resiliency studies often size storage against a <strong>constant critical load</strong>
+(hospital, data center, military base) rather than the original hourly load
+profile, which represents normal operations. Pass
+<code class="docutils literal notranslate"><span class="pre">critical_load_MW=X</span></code> to override the load parameter with the constant
+<code class="docutils literal notranslate"><span class="pre">X</span></code> MW for every hour in the outage sub-horizon
+<span class="math notranslate nohighlight">\([h, h + \Delta^{out} - 1]\)</span>. Recovery-window hours continue to use the
+original <span class="math notranslate nohighlight">\(D_t\)</span> so storage replenishment toward the end-of-recovery target
+reflects realistic post-outage operations.</p>
+<p>The quick start demonstrates <code class="docutils literal notranslate"><span class="pre">critical_load_MW=50.0</span></code>. The same option is
+available on <code class="docutils literal notranslate"><span class="pre">run_resiliency_evaluation</span></code> and <code class="docutils literal notranslate"><span class="pre">build_outage_dispatch</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">critical_load_MW=None</span></code> (default) preserves the original behaviour: the
+hourly load series is used everywhere. Negative or non-finite values
+(NaN, ±inf) raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>; the runner-level entry points
+(<code class="docutils literal notranslate"><span class="pre">run_resiliency_evaluation</span></code>, <code class="docutils literal notranslate"><span class="pre">evaluate_resiliency</span></code>) validate the value
+once in the parent process so a bad input fails fast instead of being
+swallowed by the per-hour error-isolation wrapper. The value used (or
+<code class="docutils literal notranslate"><span class="pre">None</span></code>) is recorded on the built model as
+<code class="docutils literal notranslate"><span class="pre">model._sdom_outage_meta[&quot;critical_load_MW&quot;]</span></code>.</p>
+</section>
+<section id="optional-profiling">
+<h3>4. Optional profiling<a class="headerlink" href="#optional-profiling" title="Link to this heading"></a></h3>
+<p>Each Pyomo-model builder accepts an opt-in <code class="docutils literal notranslate"><span class="pre">profile=True</span></code> flag that wraps
+the build (and solve, in the case of the baseline) with the
+<code class="xref py py-class docutils literal notranslate"><span class="pre">ModelInitProfiler</span></code> already used by
+the capacity-expansion model. A formatted summary table is logged through
+the module logger when profiling is enabled.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">profile_baseline=True</span></code> to include a profiler in <code class="docutils literal notranslate"><span class="pre">results.metadata</span></code>.
+Set <code class="docutils literal notranslate"><span class="pre">profile_outages=True</span></code> with <code class="docutils literal notranslate"><span class="pre">n_workers=1</span></code> to profile outage models.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="results">
+<h2>Results<a class="headerlink" href="#results" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">run_resiliency_evaluation</span></code> (and therefore <code class="docutils literal notranslate"><span class="pre">evaluate_resiliency</span></code>) returns a
+<code class="docutils literal notranslate"><span class="pre">ResiliencyResults</span></code> dataclass with one row per start in <code class="docutils literal notranslate"><span class="pre">per_hour</span></code> and run
+settings in <code class="docutils literal notranslate"><span class="pre">metadata</span></code>.</p>
+<section id="per-hour-dataframe">
+<h3>Per-hour DataFrame<a class="headerlink" href="#per-hour-dataframe" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">results.per_hour</span></code> is indexed by the anchor hour and has the following columns:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EUE</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\sum_{t \in \mathcal{T}^{out}_h} u_t\)</span> (MWh).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">USE_hours</span></code></p></td>
+<td><p># of hours with <span class="math notranslate nohighlight">\(u_t &gt; 10^{-6}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_unserved_MW</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\max_{t} u_t\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">objective_value</span></code></p></td>
+<td><p>Solver objective <span class="math notranslate nohighlight">\(Z^O(h)\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solver_status</span></code></p></td>
+<td><p>Pyomo termination condition (or <code class="docutils literal notranslate"><span class="pre">&quot;error&quot;</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solve_time_s</span></code></p></td>
+<td><p>Wall-clock time for that hour.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">truncated</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when end-of-year clipping shortened <span class="math notranslate nohighlight">\(\mathcal{T}^{out}_h\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">error_message</span></code></p></td>
+<td><p>Formatted traceback when a worker raised.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Use <code class="docutils literal notranslate"><span class="pre">to_dataframe()</span></code> to promote the hour index to a column, as in the tutorial.</p>
+</section>
+<section id="aggregate-metrics">
+<h3>Aggregate metrics<a class="headerlink" href="#aggregate-metrics" title="Link to this heading"></a></h3>
+<p>Call <code class="docutils literal notranslate"><span class="pre">results.metrics(level=&quot;aggregate&quot;)</span></code> for loss-of-load probability,
+expected hours of unserved energy per scenario, EUE statistics, and
+counts of successful and errored evaluations. See the
+<a class="reference internal" href="../api/resiliency.html#results-container"><span class="std std-ref">results container</span></a> for the API.</p>
+<section id="probability-weighted-expected-metrics-renormalize">
+<h4>Probability-weighted expected metrics (renormalize)<a class="headerlink" href="#probability-weighted-expected-metrics-renormalize" title="Link to this heading"></a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">EUE_expected</span></code> and <code class="docutils literal notranslate"><span class="pre">USE_hours_expected</span></code> apply an outage-start
+probability <code class="docutils literal notranslate"><span class="pre">P(h)</span></code> per evaluated anchor hour and report the expected
+value:</p>
+<p><code class="docutils literal notranslate"><span class="pre">EUE_expected</span> <span class="pre">=</span> <span class="pre">sum_h</span> <span class="pre">P(h)</span> <span class="pre">*</span> <span class="pre">EUE(h)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">USE_hours_expected</span> <span class="pre">=</span> <span class="pre">sum_h</span> <span class="pre">P(h)</span> <span class="pre">*</span> <span class="pre">USE_hours(h)</span></code>.</p>
+<p>The default convention is <strong>renormalize</strong>: <code class="docutils literal notranslate"><span class="pre">P(h)</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">/</span> <span class="pre">len(hours)</span></code> over
+the evaluated (non-errored) anchor set so the weights sum to <code class="docutils literal notranslate"><span class="pre">1</span></code> even
+when only a subset of the year was simulated. With uniform weights this
+identically equals the existing <code class="docutils literal notranslate"><span class="pre">mean_EUE</span></code> / <code class="docutils literal notranslate"><span class="pre">LOLE</span></code> values; the keys
+are carried separately so future severity-weighted schemes can replace
+the uniform weight without changing the persisted <code class="docutils literal notranslate"><span class="pre">summary.json</span></code>
+schema or the existing unweighted metric names.</p>
+<p>The results container also provides <code class="docutils literal notranslate"><span class="pre">lolp()</span></code>, <code class="docutils literal notranslate"><span class="pre">lole()</span></code>, <code class="docutils literal notranslate"><span class="pre">eue(p=0.95)</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">eue_total()</span></code> accessors.</p>
+</section>
+</section>
+<section id="persistence">
+<h3>Persistence<a class="headerlink" href="#persistence" title="Link to this heading"></a></h3>
+<p>The tutorial’s CSV export does not need a Parquet engine. To persist the full
+result container, use <code class="docutils literal notranslate"><span class="pre">results.save(directory)</span></code> and <code class="docutils literal notranslate"><span class="pre">ResiliencyResults.load(directory)</span></code>.
+<code class="docutils literal notranslate"><span class="pre">save()</span></code> writes <code class="docutils literal notranslate"><span class="pre">per_hour.parquet</span></code> and <code class="docutils literal notranslate"><span class="pre">summary.json</span></code> and requires <code class="docutils literal notranslate"><span class="pre">pyarrow</span></code>
+or <code class="docutils literal notranslate"><span class="pre">fastparquet</span></code>. In a uv checkout, add one for the invocation with <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">--with</span> <span class="pre">pyarrow</span></code>.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="plotting">
+<h2>Plotting<a class="headerlink" href="#plotting" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">plot_metric_distribution</span></code> renders the empirical distribution of any numeric
+column of <code class="docutils literal notranslate"><span class="pre">results.per_hour</span></code>. Three styles are supported:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">kind=&quot;hist&quot;</span></code> - histogram of metric values.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kind=&quot;ecdf&quot;</span></code> - empirical CDF, monotonically non-decreasing in <span class="math notranslate nohighlight">\([0, 1]\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kind=&quot;exceedance&quot;</span></code> - exceedance curve <span class="math notranslate nohighlight">\(1 - \mathrm{ECDF}\)</span>.</p></li>
+</ul>
+<p>Errored rows (<code class="docutils literal notranslate"><span class="pre">solver_status</span> <span class="pre">==</span> <span class="pre">&quot;error&quot;</span></code>) are dropped automatically before
+plotting.</p>
+</section>
+<hr class="docutils" />
+<section id="logging">
+<h2>Logging<a class="headerlink" href="#logging" title="Link to this heading"></a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">configure_logging</span></code> with <code class="docutils literal notranslate"><span class="pre">INFO</span></code> for high-level steps or <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code> for
+model-construction details.</p>
+<p>INFO-level events: pipeline entry/exit, baseline LP build/solve termination,
+runner start/finish, save target. DEBUG-level events: per-block
+construction, scenario-id resolution, solver dispatch path (serial vs.
+<code class="docutils literal notranslate"><span class="pre">ProcessPoolExecutor</span></code>), errored rows dropped before plotting.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="parametric_analysis.html" class="btn btn-neutral float-left" title="Parametric &amp; Sensitivity Analysis" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../how_to/index.html" class="btn btn-neutral float-right" title="How-To Guides" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, NLR SDOM Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

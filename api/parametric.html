@@ -1,0 +1,757 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sdom.parametric — Parametric Analysis &mdash; SDOM v0.2.15</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=d5b904a0"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Resiliency Module" href="resiliency.html" />
+    <link rel="prev" title="Utility Functions" href="utilities.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            SDOM
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/index.html">Getting Started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#install-the-package">Install the package</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#check-the-requirements">1. Check the requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#install-uv-for-your-user-account">2. Install uv for your user account</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#create-and-activate-a-virtual-environment">3. Create and activate a virtual environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#install-and-verify-sdom">4. Install and verify SDOM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#run-and-verify-your-first-solve">Run and verify your first solve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#next-steps">Next steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#documentation-migration-notes">Documentation migration notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/copperplate.html">Copperplate storage planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/two_area_zonal.html">Two-area Zonal planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/zonal_model.html">Zonal model guide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#when-to-use-zonal-mode">When to Use Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#minimal-setup">Minimal Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#run-example">Run Example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#pyomo-object-access">Pyomo Object Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#results-and-outputs">Results and Outputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#known-limits-current-scope">Known Limits (Current Scope)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/parametric_analysis.html">Sensitivity studies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#when-to-use-parametric-analysis">When to use parametric analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#quick-start-example">Quick-start example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#sample-results-of-this-example">Sample results of this example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#sweep-types">Sweep types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#cartesian-product-and-case-naming">Cartesian product and case naming</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#output-structure">Output structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#performance-guidance">Performance guidance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#visualising-parametric-results">Visualising parametric results</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/resiliency.html">Resiliency assessment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#two-optimization-problems">Two Optimization Problems</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#inputs">Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#outage-specification">Outage Specification</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#quickstart">Quickstart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#results">Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#plotting">Plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#logging">Logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/index.html">How-To Guides</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/prepare_scenario.html">Prepare a scenario</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/running_and_outputs.html">Diagnose solves, export results, and plot outputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#running-an-optimization">Running an Optimization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#solver-configuration">Solver Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#outputs-results">Outputs/Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#zonal-results-access">Zonal Results Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#visualising-results">Visualising Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#running-parametric-sensitivity-studies">Running Parametric &amp; Sensitivity Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/infrasys_integration.html">Integrate with Infrasys</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#hourly-thermal-minimum-dispatch-profiles">Hourly thermal minimum-dispatch profiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#data-model">Data Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#compatibility-policy">Compatibility policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#first-workflow">First workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#copperplate-workflow">Copperplate workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#zonal-workflow">Zonal workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#system-persistence-and-builder-lifecycle">System persistence and builder lifecycle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#system-parametric-studies">System parametric studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#migrating-a-dict-workflow">Migrating a dict workflow</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/exploring_model.html">Inspect a Pyomo model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-architecture">Model Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#zonal-model-structure-areatransportationmodelnetwork">Zonal Model Structure (<code class="docutils literal notranslate"><span class="pre">AreaTransportationModelNetwork</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#inspecting-the-model">Inspecting the Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-modifications">Model Modifications</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#debugging-model-issues">Debugging Model Issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#advanced-direct-pyomo-operations">Advanced: Direct Pyomo Operations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-formulation-files">Model Formulation Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">Concepts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/introduction.html">Introduction to SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#overview">Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#how-sdom-works">How SDOM Works</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#simplified-mathematical-formulation">Simplified Mathematical Formulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#key-features">Key Features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#computational-considerations">Computational Considerations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../formulation/index.html">Mathematical Formulation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/sdom_math_formulation.html">Copperplate formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#objective-function">Objective Function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#constraints">Constraints</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/zonal_math_formulation.html">Zonal formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#network-constraints">Network Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#per-area-supply-balance">Per-Area Supply Balance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-thermal-minimum-dispatch">Optional Thermal Minimum Dispatch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#system-wide-clean-share-constraint">System-Wide Clean Share Constraint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#objective">Objective</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/resiliency_math.html">Resiliency formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#sets">1. Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#parameters">2. Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#variables">3. Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#objective-functions">4. Objective Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#constraints">5. Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#outage-modeling-formalism">6. Outage Modeling Formalism</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#resiliency-metrics">7. Resiliency Metrics</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../data_inputs/index.html">Data Inputs Specification</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../data_inputs/inputs.html">Shared scenario inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#input-data-structure">Input Data Structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#zonal-mode-inputs">Zonal Mode Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#required-files">Required Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#data-validation">Data Validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#example-data-loading">Example Data Loading</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#tips-for-data-preparation">Tips for Data Preparation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../data_inputs/zonal_inputs.html">Zonal inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#zonal-conventions">Zonal Conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#network-selector">Network Selector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#optional-curtailment-rates">Optional Curtailment Rates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#new-zonal-files">New Zonal Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#modified-existing-files-in-zonal-mode">Modified Existing Files in Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#zonal-support-boundaries">Zonal Support Boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#copperplate-aggregation-fallback">CopperPlate Aggregation Fallback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#validation-summary">Validation Summary</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#core-modules">Core Modules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="core.html">Core Optimization Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="results.html">Results Package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="models.html">Model Formulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="io_manager.html">Data I/O Manager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="utilities.html">Utility Functions</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#"><code class="docutils literal notranslate"><span class="pre">sdom.parametric</span></code> — Parametric Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="resiliency.html">Resiliency Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="infrasys_integration.html"><code class="docutils literal notranslate"><span class="pre">sdom.infrasys_integration</span></code> - System Adapters</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#quick-links">Quick Links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#main-functions">Main Functions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.load_data.html">sdom.load_data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.initialize_model.html">sdom.initialize_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.run_solver.html">sdom.run_solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.export_results.html">sdom.export_results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.get_default_solver_config_dict.html">sdom.get_default_solver_config_dict</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.configure_logging.html">sdom.configure_logging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#package-structure">Package Structure</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer_guide/index.html">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html">Guidelines For Developing SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#general-guidelines">General Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#clone-fork-sdom-repo">clone/fork SDOM repo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#setting-up-your-enviroment">Setting up your enviroment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#install-uv">Install uv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#install-your-local-sdom-python-module-and-pytest">Install your local SDOM python module and pytest</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#running-tests-locally">Running tests locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#build-the-documentation-locally">Build the documentation locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#repository-structure-and-responsibilities">Repository Structure and Responsibilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#execution-architecture">Execution Architecture</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#results-package-responsibilities">Results Package Responsibilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#csv-and-dictionary-workflow">CSV and Dictionary Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#i-o-architecture-and-extension-points">I/O Architecture and Extension Points</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#network-formulation-selection">Network Formulation Selection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#infrasys-integration-workflow">Infrasys Integration Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#infrasys-data-model">Infrasys Data Model</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#model-algorithms">Model Algorithms</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#copper-plate-network">Copper Plate Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#zonal-transportation-network">Zonal Transportation Network</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#supporting-workflows">Supporting Workflows</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#parametric-studies">Parametric Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#resiliency-evaluation">Resiliency Evaluation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#testing-and-documentation">Testing and Documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#regenerate-published-figures">Regenerate published figures</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html">Pyomo Model Blocks and Input Provenance</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#composition-and-conventions">Composition and conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#host">Host</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#pv-and-wind">PV and wind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#thermal">Thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#storage">Storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#hydro">Hydro</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#demand">Demand</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#nuclear">Nuclear</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#other-renewables">Other renewables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#imports">Imports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#exports">Exports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#reserves">Reserves</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#resiliency">Resiliency</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#zonal-root">Zonal root</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#inspecting-actual-ownership">Inspecting actual ownership</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../parametric_implementation.html">Parametric implementation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#sub-package-layout">Sub-package layout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#data-flow">Data flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#key-design-decisions">Key design decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#mutations-py-ts-key-to-column-mapping"><code class="docutils literal notranslate"><span class="pre">mutations.py</span></code> — TS_KEY_TO_COLUMN mapping</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#case-naming-format">Case naming format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#summary-csv-columns">Summary CSV columns</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#how-to-extend">How to extend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#testing-strategy">Testing strategy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#known-limitations-deferred-items">Known limitations &amp; deferred items</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../publications/sdom_publications.html">Publications</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../publications/sdom_publications.html#external-entities">External Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../publications/sdom_publications.html#nlr-studies">NLR Studies</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">SDOM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">API Reference</a></li>
+      <li class="breadcrumb-item active"><code class="docutils literal notranslate"><span class="pre">sdom.parametric</span></code> — Parametric Analysis</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/NatLabRockies/SDOM/blob/main/docs/source/api/parametric.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sdom-parametric-parametric-analysis">
+<h1><code class="docutils literal notranslate"><span class="pre">sdom.parametric</span></code> — Parametric Analysis<a class="headerlink" href="#sdom-parametric-parametric-analysis" title="Link to this heading"></a></h1>
+<p>API reference for the <code class="docutils literal notranslate"><span class="pre">sdom.parametric</span></code> sub-package.</p>
+<p>See the <a class="reference internal" href="../tutorials/parametric_analysis.html"><span class="std std-doc">user guide</span></a> for a full
+usage walkthrough and worked examples.</p>
+<section id="zonal-notes">
+<h2>Zonal Notes<a class="headerlink" href="#zonal-notes" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ParametricStudy</span></code> supports zonal runs and can execute global scalar sweeps on zonal datasets.</p>
+<p>Current behavior for zonal mode:</p>
+<ul class="simple">
+<li><p>Global scalar mutations (for example <code class="docutils literal notranslate"><span class="pre">GenMix_Target</span></code>) propagate correctly.</p></li>
+<li><p>Per-area targeted mutations are not yet a first-class API (deferred follow-up).</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="parametricstudy">
+<h2>ParametricStudy<a class="headerlink" href="#parametricstudy" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="sdom.parametric.ParametricStudy">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdom.parametric.</span></span><span class="sig-name descname"><span class="pre">ParametricStudy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_hours</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8760</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_cores</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdom/parametric/study.html#ParametricStudy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.ParametricStudy" title="Link to this definition"></a></dt>
+<dd><p>Run a multi-dimensional parametric sensitivity study in parallel.</p>
+<p>Accepts scalar, storage-factor, and time-series sweep definitions,
+constructs the full Cartesian product of all sweep dimensions, and
+dispatches each combination to a separate worker process via
+<a class="reference external" href="https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.ProcessPoolExecutor" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">concurrent.futures.ProcessPoolExecutor</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>base_data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – SDOM data dictionary returned by <a class="reference internal" href="_autosummary/sdom.load_data.html#sdom.load_data" title="sdom.load_data"><code class="xref py py-func docutils literal notranslate"><span class="pre">sdom.load_data()</span></code></a>.  This
+object is <strong>never</strong> modified; each worker process receives its own
+deep copy before applying mutations.</p></li>
+<li><p><strong>solver_config</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – Solver configuration dict from
+<a class="reference internal" href="_autosummary/sdom.get_default_solver_config_dict.html#sdom.get_default_solver_config_dict" title="sdom.get_default_solver_config_dict"><code class="xref py py-func docutils literal notranslate"><span class="pre">sdom.get_default_solver_config_dict()</span></code></a>.</p></li>
+<li><p><strong>n_hours</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of simulation hours.  Defaults to <code class="docutils literal notranslate"><span class="pre">8760</span></code>.</p></li>
+<li><p><strong>output_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em><em>, </em><em>optional</em>) – Directory where per-case sub-directories and the summary CSV will be
+written.  Pass <code class="docutils literal notranslate"><span class="pre">None</span></code> to skip all disk output.</p></li>
+<li><p><strong>n_cores</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>optional</em>) – Number of worker processes.  Capped internally at
+<code class="docutils literal notranslate"><span class="pre">max(1,</span> <span class="pre">os.cpu_count()</span> <span class="pre">-</span> <span class="pre">1)</span></code>.  Pass <code class="docutils literal notranslate"><span class="pre">None</span></code> to use the maximum
+safe count.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">study</span> <span class="o">=</span> <span class="n">ParametricStudy</span><span class="p">(</span><span class="n">base_data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">solver_config</span><span class="o">=</span><span class="n">solver_cfg</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">study</span><span class="o">.</span><span class="n">add_scalar_sweep</span><span class="p">(</span><span class="s2">&quot;scalars&quot;</span><span class="p">,</span> <span class="s2">&quot;GenMix_Target&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">study</span><span class="o">.</span><span class="n">add_ts_sweep</span><span class="p">(</span><span class="s2">&quot;load_data&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">1.05</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">results</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>  <span class="c1"># 3 × 2 = 6 cases</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="sdom.parametric.ParametricStudy.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_hours</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8760</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_cores</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/sdom/parametric/study.html#ParametricStudy.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.ParametricStudy.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="sdom.parametric.ParametricStudy.output_dir">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_dir</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#sdom.parametric.ParametricStudy.output_dir" title="Link to this definition"></a></dt>
+<dd><p>The root output directory passed to the constructor (may be <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="sdom.parametric.ParametricStudy.case_metadata">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">case_metadata</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#sdom.parametric.ParametricStudy.case_metadata" title="Link to this definition"></a></dt>
+<dd><p>Per-case metadata populated after <a class="reference internal" href="#sdom.parametric.ParametricStudy.run" title="sdom.parametric.ParametricStudy.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a> is called.</p>
+<p>Returns a list of dicts, one per case in Cartesian-product order
+(matching the order of the list returned by <a class="reference internal" href="#sdom.parametric.ParametricStudy.run" title="sdom.parametric.ParametricStudy.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a>).  Each dict
+contains:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;case_name&quot;</span></code> — filesystem-safe case identifier</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;case_index&quot;</span></code> — zero-based position in the Cartesian product</p></li>
+<li><p>One additional key per registered sweep dimension, using the
+<em>param_name</em> (scalar / storage-factor sweeps) or <em>ts_key</em>
+(time-series sweeps) as the key, and the swept value as the value.</p></li>
+</ul>
+<p>Returns an empty list before <a class="reference internal" href="#sdom.parametric.ParametricStudy.run" title="sdom.parametric.ParametricStudy.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a> is called.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sdom.parametric.ParametricStudy.add_scalar_sweep">
+<span class="sig-name descname"><span class="pre">add_scalar_sweep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/sdom/parametric/study.html#ParametricStudy.add_scalar_sweep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.ParametricStudy.add_scalar_sweep" title="Link to this definition"></a></dt>
+<dd><p>Register a scalar parameter sweep.</p>
+<p>Each value in <em>values</em> replaces
+<code class="docutils literal notranslate"><span class="pre">data[data_key].loc[param_name,</span> <span class="pre">&quot;Value&quot;]</span></code> for one case dimension.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data_key</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Key in the SDOM data dict (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;scalars&quot;</span></code>).</p></li>
+<li><p><strong>param_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Row label of the parameter (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;GenMix_Target&quot;</span></code>).</p></li>
+<li><p><strong>values</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Discrete values to sweep over.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sdom.parametric.ParametricStudy.add_storage_factor_sweep">
+<span class="sig-name descname"><span class="pre">add_storage_factor_sweep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">param_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">factors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/sdom/parametric/study.html#ParametricStudy.add_storage_factor_sweep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.ParametricStudy.add_storage_factor_sweep" title="Link to this definition"></a></dt>
+<dd><p>Register a multiplicative storage-parameter sweep.</p>
+<p>Each factor scales the entire <code class="docutils literal notranslate"><span class="pre">data[&quot;storage_data&quot;].loc[param_name]</span></code>
+row (all storage technologies) uniformly.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>param_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Row label in <code class="docutils literal notranslate"><span class="pre">data[&quot;storage_data&quot;]</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;P_Capex&quot;</span></code>).</p></li>
+<li><p><strong>factors</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Multiplicative factors to apply.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sdom.parametric.ParametricStudy.add_ts_sweep">
+<span class="sig-name descname"><span class="pre">add_ts_sweep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ts_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">factors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/sdom/parametric/study.html#ParametricStudy.add_ts_sweep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.ParametricStudy.add_ts_sweep" title="Link to this definition"></a></dt>
+<dd><p>Register a time-series multiplicative sweep.</p>
+<p>Each factor scales the numeric column of <code class="docutils literal notranslate"><span class="pre">data[ts_key]</span></code>.
+The column name is resolved automatically from
+<a class="reference internal" href="#sdom.parametric.mutations.TS_KEY_TO_COLUMN" title="sdom.parametric.mutations.TS_KEY_TO_COLUMN"><code class="xref py py-data docutils literal notranslate"><span class="pre">sdom.parametric.mutations.TS_KEY_TO_COLUMN</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ts_key</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Key in the SDOM data dict (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;load_data&quot;</span></code>).</p></li>
+<li><p><strong>factors</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Multiplicative scaling factors.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sdom.parametric.ParametricStudy.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="results.html#sdom.results.OptimizationResults" title="sdom.results.OptimizationResults"><span class="pre">OptimizationResults</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/sdom/parametric/study.html#ParametricStudy.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.ParametricStudy.run" title="Link to this definition"></a></dt>
+<dd><p>Execute all parametric combinations in parallel.</p>
+<p>Constructs the Cartesian product of all registered sweeps, submits
+every case to a <a class="reference external" href="https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.ProcessPoolExecutor" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProcessPoolExecutor</span></code></a>,
+reports progress as jobs complete, exports per-case CSVs (if
+<em>output_dir</em> was specified), and writes a summary CSV.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>One entry per combination, in Cartesian-product order
+(matching the order cases were submitted).  Cases that failed
+have <code class="docutils literal notranslate"><span class="pre">is_optimal</span> <span class="pre">==</span> <span class="pre">False</span></code> and a descriptive
+<code class="docutils literal notranslate"><span class="pre">termination_condition</span></code>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference internal" href="results.html#sdom.results.OptimizationResults" title="sdom.results.OptimizationResults">OptimizationResults</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<hr class="docutils" />
+<section id="sweep-descriptors">
+<h2>Sweep descriptors<a class="headerlink" href="#sweep-descriptors" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="sdom.parametric.ScalarSweep">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdom.parametric.</span></span><span class="sig-name descname"><span class="pre">ScalarSweep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdom/parametric/sweeps.html#ScalarSweep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.ScalarSweep" title="Link to this definition"></a></dt>
+<dd><p>Descriptor for a scalar parameter sweep.</p>
+<p>Defines a sweep over discrete absolute values for a scalar parameter
+stored in the SDOM data dict. The sweep replaces
+<code class="docutils literal notranslate"><span class="pre">data[data_key].loc[param_name,</span> <span class="pre">&quot;Value&quot;]</span></code> with each value in turn.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data_key</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Key in the SDOM data dict whose DataFrame contains the parameter
+(e.g. <code class="docutils literal notranslate"><span class="pre">&quot;scalars&quot;</span></code>).</p></li>
+<li><p><strong>param_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Row label in <code class="docutils literal notranslate"><span class="pre">data[data_key]</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;GenMix_Target&quot;</span></code>).</p></li>
+<li><p><strong>values</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Discrete values to evaluate. Each entry produces one case dimension
+in the Cartesian product.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ScalarSweep</span><span class="p">(</span><span class="s2">&quot;scalars&quot;</span><span class="p">,</span> <span class="s2">&quot;GenMix_Target&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="sdom.parametric.ScalarSweep.data_key">
+<span class="sig-name descname"><span class="pre">data_key</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#sdom.parametric.ScalarSweep.data_key" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="sdom.parametric.ScalarSweep.param_name">
+<span class="sig-name descname"><span class="pre">param_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#sdom.parametric.ScalarSweep.param_name" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="sdom.parametric.ScalarSweep.values">
+<span class="sig-name descname"><span class="pre">values</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#sdom.parametric.ScalarSweep.values" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sdom.parametric.ScalarSweep.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#sdom.parametric.ScalarSweep.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="sdom.parametric.StorageFactorSweep">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdom.parametric.</span></span><span class="sig-name descname"><span class="pre">StorageFactorSweep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">param_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">factors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdom/parametric/sweeps.html#StorageFactorSweep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.StorageFactorSweep" title="Link to this definition"></a></dt>
+<dd><p>Descriptor for a multiplicative storage-parameter sweep.</p>
+<p>Multiplies the entire row <code class="docutils literal notranslate"><span class="pre">data[&quot;storage_data&quot;].loc[param_name]</span></code>
+(i.e. all storage technologies) by each factor. This is the primary
+use-case when scaling a cost parameter uniformly across all techs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>param_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Row label in <code class="docutils literal notranslate"><span class="pre">data[&quot;storage_data&quot;]</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;P_Capex&quot;</span></code>).</p></li>
+<li><p><strong>factors</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Multiplicative factors to apply.  <code class="docutils literal notranslate"><span class="pre">1.0</span></code> keeps the base value.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">StorageFactorSweep</span><span class="p">(</span><span class="s2">&quot;P_Capex&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="sdom.parametric.StorageFactorSweep.param_name">
+<span class="sig-name descname"><span class="pre">param_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#sdom.parametric.StorageFactorSweep.param_name" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="sdom.parametric.StorageFactorSweep.factors">
+<span class="sig-name descname"><span class="pre">factors</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#sdom.parametric.StorageFactorSweep.factors" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sdom.parametric.StorageFactorSweep.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">param_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">factors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#sdom.parametric.StorageFactorSweep.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="sdom.parametric.TsSweep">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdom.parametric.</span></span><span class="sig-name descname"><span class="pre">TsSweep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ts_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">factors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdom/parametric/sweeps.html#TsSweep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.TsSweep" title="Link to this definition"></a></dt>
+<dd><p>Descriptor for a time-series parameter sweep.</p>
+<p>Multiplies the numeric column of <code class="docutils literal notranslate"><span class="pre">data[ts_key]</span></code> by each factor.
+The column name is resolved automatically via the <code class="docutils literal notranslate"><span class="pre">TS_KEY_TO_COLUMN</span></code>
+mapping in <code class="docutils literal notranslate"><span class="pre">sdom.parametric.mutations</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ts_key</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Key in the SDOM data dict (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;load_data&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;large_hydro_max&quot;</span></code>).</p></li>
+<li><p><strong>factors</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Multiplicative scaling factors.  <code class="docutils literal notranslate"><span class="pre">1.0</span></code> keeps the base series.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">TsSweep</span><span class="p">(</span><span class="s2">&quot;load_data&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">])</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="sdom.parametric.TsSweep.ts_key">
+<span class="sig-name descname"><span class="pre">ts_key</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#sdom.parametric.TsSweep.ts_key" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="sdom.parametric.TsSweep.factors">
+<span class="sig-name descname"><span class="pre">factors</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#sdom.parametric.TsSweep.factors" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sdom.parametric.TsSweep.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ts_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">factors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#sdom.parametric.TsSweep.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<hr class="docutils" />
+<section id="internal-helpers-advanced">
+<h2>Internal helpers (advanced)<a class="headerlink" href="#internal-helpers-advanced" title="Link to this heading"></a></h2>
+<p>These are not part of the public API but are documented for contributors
+and advanced users who need to add custom mutation logic.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="sdom.parametric.mutations.TS_KEY_TO_COLUMN">
+<span class="sig-prename descclassname"><span class="pre">sdom.parametric.mutations.</span></span><span class="sig-name descname"><span class="pre">TS_KEY_TO_COLUMN</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'cap_exports':</span> <span class="pre">'Exports',</span> <span class="pre">'cap_imports':</span> <span class="pre">'Imports',</span> <span class="pre">'large_hydro_data':</span> <span class="pre">'LargeHydro',</span> <span class="pre">'large_hydro_max':</span> <span class="pre">'LargeHydro_max',</span> <span class="pre">'large_hydro_min':</span> <span class="pre">'LargeHydro_min',</span> <span class="pre">'load_data':</span> <span class="pre">'Load',</span> <span class="pre">'nuclear_data':</span> <span class="pre">'Nuclear',</span> <span class="pre">'other_renewables_data':</span> <span class="pre">'OtherRenewables',</span> <span class="pre">'price_exports':</span> <span class="pre">'Exports_price',</span> <span class="pre">'price_imports':</span> <span class="pre">'Imports_price'}</span></span><a class="headerlink" href="#sdom.parametric.mutations.TS_KEY_TO_COLUMN" title="Link to this definition"></a></dt>
+<dd><p>Maps every supported <code class="docutils literal notranslate"><span class="pre">ts_key</span></code> to the column that holds numeric values
+in the corresponding DataFrame.  Used by <a class="reference internal" href="#sdom.parametric.mutations._apply_ts_mutation" title="sdom.parametric.mutations._apply_ts_mutation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_apply_ts_mutation()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sdom.parametric.mutations._apply_scalar_mutation">
+<span class="sig-prename descclassname"><span class="pre">sdom.parametric.mutations.</span></span><span class="sig-name descname"><span class="pre">_apply_scalar_mutation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/sdom/parametric/mutations.html#_apply_scalar_mutation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.mutations._apply_scalar_mutation" title="Link to this definition"></a></dt>
+<dd><p>Replace a scalar value in a DataFrame row-indexed by parameter name.</p>
+<p>Sets <code class="docutils literal notranslate"><span class="pre">data[data_key].loc[param_name,</span> <span class="pre">&quot;Value&quot;]</span> <span class="pre">=</span> <span class="pre">value</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – SDOM data dictionary (already deep-copied; will be mutated in-place).</p></li>
+<li><p><strong>data_key</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Key identifying the DataFrame in <em>data</em> (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;scalars&quot;</span></code>).</p></li>
+<li><p><strong>param_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Row label of the parameter to modify (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;GenMix_Target&quot;</span></code>).</p></li>
+<li><p><strong>value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – New value to assign.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <em>data_key</em> is not in <em>data</em>, or <em>param_name</em> is not a valid row
+    label in <code class="docutils literal notranslate"><span class="pre">data[data_key]</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sdom.parametric.mutations._apply_storage_factor_mutation">
+<span class="sig-prename descclassname"><span class="pre">sdom.parametric.mutations.</span></span><span class="sig-name descname"><span class="pre">_apply_storage_factor_mutation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">factor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/sdom/parametric/mutations.html#_apply_storage_factor_mutation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.mutations._apply_storage_factor_mutation" title="Link to this definition"></a></dt>
+<dd><p>Scale an entire row of <code class="docutils literal notranslate"><span class="pre">data[&quot;storage_data&quot;]</span></code> by a multiplicative factor.</p>
+<p>Multiplies <code class="docutils literal notranslate"><span class="pre">data[&quot;storage_data&quot;].loc[param_name]</span></code> (all technology
+columns) by <em>factor</em>.  This uniformly scales the parameter across all
+storage technologies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – SDOM data dictionary (already deep-copied; will be mutated in-place).</p></li>
+<li><p><strong>param_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Row label in <code class="docutils literal notranslate"><span class="pre">data[&quot;storage_data&quot;]</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;P_Capex&quot;</span></code>).</p></li>
+<li><p><strong>factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Multiplicative factor.  <code class="docutils literal notranslate"><span class="pre">1.0</span></code> leaves the row unchanged.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">&quot;storage_data&quot;</span></code> is absent from <em>data</em> or <em>param_name</em> is not
+    a valid row label.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sdom.parametric.mutations._apply_ts_mutation">
+<span class="sig-prename descclassname"><span class="pre">sdom.parametric.mutations.</span></span><span class="sig-name descname"><span class="pre">_apply_ts_mutation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ts_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">factor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/sdom/parametric/mutations.html#_apply_ts_mutation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.mutations._apply_ts_mutation" title="Link to this definition"></a></dt>
+<dd><p>Scale the numeric column of a time-series DataFrame by a multiplicative factor.</p>
+<p>Looks up the target column name in <a class="reference internal" href="#sdom.parametric.mutations.TS_KEY_TO_COLUMN" title="sdom.parametric.mutations.TS_KEY_TO_COLUMN"><code class="xref py py-data docutils literal notranslate"><span class="pre">TS_KEY_TO_COLUMN</span></code></a> and scales the
+matching top-level column(s). For zonal data, this includes every tagged
+<code class="docutils literal notranslate"><span class="pre">&lt;column&gt;&#64;&lt;area&gt;&#64;</span></code> column and its derived <code class="docutils literal notranslate"><span class="pre">per_area_*</span></code> view.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – SDOM data dictionary (already deep-copied; will be mutated in-place).</p></li>
+<li><p><strong>ts_key</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Key identifying the time-series DataFrame in <em>data</em>
+(e.g. <code class="docutils literal notranslate"><span class="pre">&quot;load_data&quot;</span></code>).  Must be present in <a class="reference internal" href="#sdom.parametric.mutations.TS_KEY_TO_COLUMN" title="sdom.parametric.mutations.TS_KEY_TO_COLUMN"><code class="xref py py-data docutils literal notranslate"><span class="pre">TS_KEY_TO_COLUMN</span></code></a>.</p></li>
+<li><p><strong>factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Multiplicative scaling factor.  <code class="docutils literal notranslate"><span class="pre">1.0</span></code> leaves the series unchanged.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <em>ts_key</em> is not in <a class="reference internal" href="#sdom.parametric.mutations.TS_KEY_TO_COLUMN" title="sdom.parametric.mutations.TS_KEY_TO_COLUMN"><code class="xref py py-data docutils literal notranslate"><span class="pre">TS_KEY_TO_COLUMN</span></code></a>, if <em>ts_key</em> is not
+    present in <em>data</em>, or if the resolved column is absent from the
+    DataFrame.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sdom.parametric.worker._run_single_case">
+<span class="sig-prename descclassname"><span class="pre">sdom.parametric.worker.</span></span><span class="sig-name descname"><span class="pre">_run_single_case</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">case_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdom/parametric/worker.html#_run_single_case"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.parametric.worker._run_single_case" title="Link to this definition"></a></dt>
+<dd><p>Evaluate one parameter combination by building and solving a fresh model.</p>
+<p>This is the worker function submitted to <code class="xref py py-class docutils literal notranslate"><span class="pre">ProcessPoolExecutor</span></code>.
+Each invocation receives a fully self-contained description of the case;
+no shared state is required between processes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>case_dict</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – <p>Serialisable description of the case with the following keys:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;data&quot;</span></code></dt><dd><p>The shared SDOM base data dict.  A deep copy is made inside
+the worker so that mutations are isolated to this case and
+the original is not modified.  This avoids creating all
+copies up-front in the parent process.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;solver_config&quot;</span></code></dt><dd><p>Solver configuration dict from
+<a class="reference internal" href="core.html#sdom.optimization_main.get_default_solver_config_dict" title="sdom.optimization_main.get_default_solver_config_dict"><code class="xref py py-func docutils literal notranslate"><span class="pre">sdom.optimization_main.get_default_solver_config_dict()</span></code></a>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;n_hours&quot;</span></code></dt><dd><p>Number of simulation hours.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;case_name&quot;</span></code></dt><dd><p>Human-readable identifier for this combination, used as the
+<code class="docutils literal notranslate"><span class="pre">case_name</span></code> argument to <a class="reference internal" href="core.html#sdom.optimization_main.run_solver" title="sdom.optimization_main.run_solver"><code class="xref py py-func docutils literal notranslate"><span class="pre">sdom.optimization_main.run_solver()</span></code></a>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;scalar_mutations&quot;</span></code></dt><dd><p>List of <code class="docutils literal notranslate"><span class="pre">(data_key,</span> <span class="pre">param_name,</span> <span class="pre">value)</span></code> triples to apply.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;storage_factor_mutations&quot;</span></code></dt><dd><p>List of <code class="docutils literal notranslate"><span class="pre">(param_name,</span> <span class="pre">factor)</span></code> pairs to apply.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;ts_mutations&quot;</span></code></dt><dd><p>List of <code class="docutils literal notranslate"><span class="pre">(ts_key,</span> <span class="pre">factor)</span></code> pairs to apply.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Results dataclass.  <code class="docutils literal notranslate"><span class="pre">is_optimal</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code> when the solver did
+not find a feasible solution or an exception was raised.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="results.html#sdom.results.OptimizationResults" title="sdom.results.OptimizationResults">sdom.results.OptimizationResults</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="utilities.html" class="btn btn-neutral float-left" title="Utility Functions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="resiliency.html" class="btn btn-neutral float-right" title="Resiliency Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, NLR SDOM Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
