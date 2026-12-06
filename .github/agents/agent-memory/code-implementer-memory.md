@@ -4,6 +4,11 @@ This file stores learnings, patterns, and decisions from code implementation tas
 
 ---
 
+## Executable Documentation Pilot (2026-12-06)
+
+- Publish runnable scripts from `docs/examples/` with an exact `literalinclude` and a `download` reference. The build test compares highlighted code to the script and downloads byte-for-byte; the runtime test runs the same CLI with a temporary output directory.
+- The 24-hour HiGHS System-first fixtures solve optimally; `zonal_test` shows reverse (A2 to A1) flow. In dispatch exports, positive `Storage Charge/Discharge (MW)` means charging, so subtract it from supply. The docs workflow preflights Infrasys before the mandatory example checks.
+
 ## Documentation Navigation Scaffold (2026-12-06)
 
 - Assign each existing Sphinx page one toctree parent; use cross-links for secondary entry points. Compare rendered page paths and IDs against published HTML before changing headings or filenames.

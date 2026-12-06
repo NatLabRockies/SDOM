@@ -194,16 +194,17 @@ $$
 
 ### Run Documentation Tests
 
-```bash
-# Run all doc tests
-pytest tests/test_docs_build.py -v
+From the repository root, run `uv run --group docs --extra infrasys pytest
+tests/test_docs_build.py tests/test_docs_examples.py`. The documentation
+workflow installs the optional Infrasys dependency and requires these tests
+before publishing.
 
-# Run specific test
-pytest tests/test_docs_build.py::test_docs_build_html -v
-
-# Skip slow tests
-pytest tests/test_docs_build.py -v -m "not slow"
-```
+Keep new runnable tutorials in `docs/examples/`. Include the complete script
+between the `example-start` and `example-end` markers with `literalinclude`,
+provide a `download` link to the same file, and register the page and script in
+the [HTML build check](../tests/test_docs_build.py). Add a
+[runtime check](../tests/test_docs_examples.py) that invokes the documented
+script with a temporary output directory and verifies a meaningful result.
 
 ### Check for Issues
 

@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tomllib
+from html import unescape
 from pathlib import Path
 
 import pandas as pd
@@ -335,6 +336,7 @@ def test_docs_build_html(tmp_path):
             "api/index.html", "developer_guide/index.html", "sdom_publications.html",
         ],
         "tutorials/index.html": [
+            "copperplate.html", "two_area_zonal.html",
             "../user_guide/zonal_model.html", "../user_guide/parametric_analysis.html",
             "../user_guide/resiliency.html",
         ],
@@ -396,6 +398,56 @@ def test_docs_build_html(tmp_path):
             assert f'href="{link}"' in html, f"Missing link on {page}: {link}"
             target_html = (build_dir / page).parent.joinpath(target).read_text(encoding="utf-8")
             assert f'id="{anchor}"' in target_html, f"Missing target for {link}"
+
+    for tutorial, case in [("copperplate", "copperplate"), ("two_area_zonal", "zonal")]:
+        doc = source_dir / "tutorials" / f"{tutorial}.md"
+        script = docs_dir / "examples" / f"{case}.py"
+        includes = re.findall(r"^```\{literalinclude\}\s+(\S+)$", doc.read_text(encoding="utf-8"), re.MULTILINE)
+        assert [(doc.parent / path).resolve() for path in includes] == [script.resolve()]
+        assert_published_example(build_dir / "tutorials" / f"{tutorial}.html", script)
+
+
+def assert_published_example(page: Path, script: Path) -> None:
+    html = page.read_text(encoding="utf-8")
+    blocks = re.findall(r"<pre>(.*?)</pre>", html, flags=re.DOTALL)
+    assert len(blocks) == 1, f"{page.name} must render one literalinclude and no inline code blocks"
+    snippet = unescape(re.sub(r"<[^>]*>", "", blocks[0])).strip("\n")
+    source = script.read_text(encoding="utf-8")
+    expected = source.removeprefix("# example-start\n").removesuffix("# example-end\n").strip("\n")
+    assert snippet == expected, f"{page.name} does not render the full tested script"
+    download = re.search(rf'href="([^"]*_downloads/[^"]+/{re.escape(script.name)})"', html)
+    assert download, f"{page.name} is missing the {script.name} download"
+    assert (page.parent / download[1]).read_bytes() == script.read_bytes()
+
+
+@pytest.mark.parametrize("failure", [None, "missing-include", "broken-marker"])
+def test_published_example_guard(tmp_path, failure):
+    """Check the guard against real Sphinx HTML, including missing snippets."""
+    source = tmp_path / "source"
+    source.mkdir()
+    script = source / "pilot.py"
+    script.write_text('# example-start\nprint("test")\n# example-end\n', encoding="utf-8")
+    filename = "missing.py" if failure == "missing-include" else script.name
+    marker = "broken-marker" if failure == "broken-marker" else "example-start"
+    (source / "index.md").write_text(
+        f"# Pilot\n\n{{download}}`Download <{script.name}>`\n\n"
+        f"```{{literalinclude}} {filename}\n:start-after: {marker}\n:end-before: example-end\n```\n",
+        encoding="utf-8",
+    )
+    build_dir = tmp_path / "html"
+    result = subprocess.run(
+        [sys.executable, "-m", "sphinx", "-C", "-D", "extensions=myst_parser", str(source), str(build_dir)],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    if failure:
+        with pytest.raises(AssertionError, match="must render one literalinclude"):
+            assert_published_example(build_dir / "index.html", script)
+    else:
+        assert_published_example(build_dir / "index.html", script)
 
 
 #@pytest.mark.slow
