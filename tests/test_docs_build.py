@@ -342,7 +342,7 @@ def test_docs_build_html(tmp_path):
         "index.html": [
             "getting_started/index.html", "tutorials/index.html", "how_to/index.html",
             "concepts/index.html", "formulation/index.html", "data_inputs/index.html",
-            "api/index.html", "developer_guide/index.html", "sdom_publications.html",
+            "api/index.html", "developer_guide/index.html", "publications/sdom_publications.html",
         ],
         "tutorials/index.html": [
             "copperplate.html", "two_area_zonal.html",
@@ -362,7 +362,7 @@ def test_docs_build_html(tmp_path):
             "parametric.html", "resiliency.html", "infrasys_integration.html",
         ],
         "developer_guide/index.html": [
-            "../sdom_Developers_guide.html", "pyomo_model_structure.html",
+            "sdom_Developers_guide.html", "pyomo_model_structure.html",
             "../parametric_implementation.html",
         ],
     }
@@ -398,7 +398,10 @@ def test_docs_build_html(tmp_path):
         "how_to/infrasys_integration.html": [
             "data-model", "copperplate-workflow", "zonal-workflow", "migrating-a-dict-workflow",
         ],
-        "sdom_Developers_guide.html": ["repository-structure-and-responsibilities", "testing-and-documentation"],
+        "developer_guide/sdom_Developers_guide.html": [
+            "repository-structure-and-responsibilities", "results-package-responsibilities", "testing-and-documentation",
+        ],
+        "publications/sdom_publications.html": ["external-entities", "nlr-studies"],
         "api/infrasys_integration.html": ["system-loading-and-source-data"],
     }
     for page, anchors in public_fragments.items():
@@ -406,13 +409,18 @@ def test_docs_build_html(tmp_path):
         for anchor in anchors:
             assert f'id="{anchor}"' in html, f"Missing public target {page}#{anchor}"
 
-    moved_pages = set(public_fragments) - {"index.html", "sdom_Developers_guide.html", "api/infrasys_integration.html"}
+    root_redirects = {"developer_guide/sdom_Developers_guide.html", "publications/sdom_publications.html"}
+    moved_pages = set(public_fragments) - root_redirects - {"index.html", "api/infrasys_integration.html"}
     assert {page.name for page in (build_dir / "user_guide").glob("*.html")} == {
         Path(page).name for page in moved_pages
     }
     for page in moved_pages:
         legacy = build_dir / "user_guide" / Path(page).name
         assert HtmlTargets(legacy).links == {f"../{page}"}, f"Wrong redirect destination for {legacy.name}"
+
+    for page in root_redirects:
+        legacy = build_dir / Path(page).name
+        assert HtmlTargets(legacy).links == {page}, f"Wrong redirect destination for {legacy.name}"
 
     section_links = {
         "getting_started/index.html": [

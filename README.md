@@ -19,6 +19,6 @@ renewable generation, and other grid resources in single-area or zonal scenarios
   [formulation](https://natlabrockies.github.io/SDOM/formulation/index.html), and
   [Python API](https://natlabrockies.github.io/SDOM/api/index.html).
 - [Developer Guide](https://natlabrockies.github.io/SDOM/developer_guide/index.html)
-  and [publications](https://natlabrockies.github.io/SDOM/sdom_publications.html).
+  and [publications](https://natlabrockies.github.io/SDOM/publications/sdom_publications.html).
 
 SDOM is released under the [MIT License](LICENSE.txt).

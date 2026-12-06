@@ -95,7 +95,7 @@ separately solved cases.
 
 Before adding a rule, identify whether it applies to the whole system, an area,
 or a technology. For a permanent extension, follow the
-[contributor extension points](../sdom_Developers_guide.md#where-to-make-changes).
+[contributor extension points](../developer_guide/sdom_Developers_guide.md#where-to-make-changes).
 
 ## Debugging Model Issues
 

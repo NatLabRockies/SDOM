@@ -7,7 +7,7 @@ on Pyomo blocks or parametric studies.
 ```{toctree}
 :maxdepth: 1
 
-Development guidelines <../sdom_Developers_guide>
+Development guidelines <sdom_Developers_guide>
 Pyomo Model Blocks and Input Provenance <pyomo_model_structure>
 Parametric implementation <../parametric_implementation>
 ```

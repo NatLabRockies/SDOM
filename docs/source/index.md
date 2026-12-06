@@ -24,7 +24,7 @@ formulation/index
 data_inputs/index
 api/index
 developer_guide/index
-Publications <sdom_publications>
+Publications <publications/sdom_publications>
 ```
 
 (sdom-installation)=
@@ -49,7 +49,7 @@ dictionary-based scripts, see [running and outputs](how_to/running_and_outputs.m
 
 ## Publications and Use Cases
 
-See the [publications page](sdom_publications.md) for research using SDOM.
+See the [publications page](publications/sdom_publications.md) for research using SDOM.
 
 ## Contributing
 

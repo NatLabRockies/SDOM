@@ -1,4 +1,4 @@
-# GUIDELINES FOR DEVELOPING SDOM
+# Guidelines For Developing SDOM
 
 ## General Guidelines
 
@@ -35,7 +35,7 @@ uv sync --group dev
 
 HiGHS is included. CBC uses a separate platform executable; Xpress uses
 `uv sync --extra xpress` and requires a license. See
-[solver configuration](how_to/running_and_outputs.md#solver-configuration).
+[solver configuration](../how_to/running_and_outputs.md#solver-configuration).
 For adapter development, use `uv sync --group dev --extra infrasys` and keep
 `--extra infrasys` on the corresponding `uv run` commands.
 
@@ -280,7 +280,7 @@ must retain their full precision when the hourly formulation is enabled.
   `results/summary.py`. Export accepts structured results only; the deprecated
   direct-model exporter has been removed.
 - **New sweepable time series:** also update the mapping described in
-  [Parametric implementation](parametric_implementation.md).
+  [Parametric implementation](../parametric_implementation.md).
 
 Keep the public facade signatures, positional defaults, dictionary keys,
 DataFrame dtypes/indexes/column order, errors, warnings, and CSV filenames and
@@ -612,9 +612,9 @@ operation, costs, and other summary metrics in system-level DataFrames.
 top-level network with a signed flow for each line and hour, and uses one child
 Pyomo block per area for the reusable technology formulations.
 
-See the [Zonal formulation](formulation/zonal_math_formulation.md#network-constraints)
+See the [Zonal formulation](../formulation/zonal_math_formulation.md#network-constraints)
 for the balances, directional limits, and operating hurdle costs. See the
-[Zonal root block](developer_guide/pyomo_model_structure.md#zonal-root) for ownership.
+[Zonal root block](pyomo_model_structure.md#zonal-root) for ownership.
 
 Zonal initialization currently rejects enabled imports/exports and resiliency
 formulations. These limitations are intentional guardrails, not input-loader

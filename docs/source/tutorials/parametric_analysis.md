@@ -84,7 +84,7 @@ The figures below are sample output from a **separate seven-day Zonal study**
 short Copperplate script above. The study copies `Data/zonal_test`, adds
 hourly hydro bounds and uses strict daily hydro budgets. See the
 [numeric provenance](../_static/parametric_example/provenance.json) and the
-[developer regeneration instructions](../sdom_Developers_guide.md#regenerate-published-figures).
+[developer regeneration instructions](../developer_guide/sdom_Developers_guide.md#regenerate-published-figures).
 Generation and curtailment energy totals cover the modeled
 seven days; capacity decisions remain in MW. The objective includes the
 model's investment and operating costs and is not a weekly operating-cost bill.

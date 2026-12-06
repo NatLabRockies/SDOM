@@ -150,6 +150,10 @@ _guide_redirects = {
     for section, pages in _guide_sections.items()
     for page in pages
 }
+_guide_redirects.update({
+    "sdom_Developers_guide": "developer_guide/sdom_Developers_guide",
+    "sdom_publications": "publications/sdom_publications",
+})
 html_additional_pages = dict.fromkeys(_guide_redirects, "moved_guide.html")
 
 # HTML context

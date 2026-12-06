@@ -18,7 +18,7 @@ from sdom.results import (
 `results_aggregation` combines collected data, and `summary` builds metric tables.
 Hydro-budget validation and pricing-LP result extraction live in `hydro` and
 `pricing`, respectively. `containers` defines the result dataclass and accessors.
-See the [developer guide](../sdom_Developers_guide.md#results-package-responsibilities)
+See the [developer guide](../developer_guide/sdom_Developers_guide.md#results-package-responsibilities)
 for the complete module responsibility map and import rules.
 
 These modules prepare results in memory; CSV writing remains the responsibility

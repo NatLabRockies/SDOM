@@ -6,6 +6,7 @@ user pages in one group and listed most API pages a second time outside the API
 index. The API index also owned the parametric reference and generated summaries.
 In Slice 0, only navigation and cross-links changed. The former `user_guide/`
 URLs below now redirect to the corresponding sections, preserving fragments.
+The former root Developer Guide and Publications URLs also redirect.
 Paths are relative to the published site root; fragments
 are sampled from the published HTML, not inferred from source headings.
 

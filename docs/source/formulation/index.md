@@ -13,4 +13,4 @@ Resiliency formulation <resiliency_math>
 ```
 
 See the [input specifications](../data_inputs/index.md) for the data used by the
-models and [Publications](../sdom_publications.md) for scientific references.
+models and [Publications](../publications/sdom_publications.md) for scientific references.

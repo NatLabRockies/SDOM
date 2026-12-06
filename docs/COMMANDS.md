@@ -58,7 +58,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 
 ### 2. Install Dependencies, Test, and Build
 
-Run the [Developer Guide commands](source/sdom_Developers_guide.md#build-the-documentation-locally)
+Run the [Developer Guide commands](source/developer_guide/sdom_Developers_guide.md#build-the-documentation-locally)
 from the checkout root. No virtual environment activation is needed.
 
 ### 3. View Documentation

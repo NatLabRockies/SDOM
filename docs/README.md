@@ -4,7 +4,7 @@ This directory contains the Sphinx documentation for SDOM (Storage Deployment Op
 
 ## Quick Start
 
-Follow the [Developer Guide](source/sdom_Developers_guide.md#build-the-documentation-locally)
+Follow the [Developer Guide](source/developer_guide/sdom_Developers_guide.md#build-the-documentation-locally)
 to install the docs group and Infrasys, test the examples, and build and open
 the site. No virtual environment activation is needed.
 
@@ -31,6 +31,7 @@ docs/
 │   ├── formulation/          # Mathematical formulation
 │   ├── getting_started/      # Installation and first solve
 │   ├── how_to/               # Task-oriented workflows
+│   ├── publications/         # Research and use cases
 │   ├── tutorials/            # Worked examples
 │   └── api/                  # API reference pages
 │       ├── index.md
