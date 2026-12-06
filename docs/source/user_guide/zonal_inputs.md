@@ -9,6 +9,17 @@ Network,AreaTransportationModelNetwork
 
 Use this together with [Inputs](inputs.md).
 
+See the {ref}`common file inventory <input-inventory>` for the root requirements.
+
+(zonal-input-inventory)=
+| Filename | Requirement | Applies when | Purpose |
+| --- | --- | --- | --- |
+| `areas.csv` | Optional | Explicit area declaration; otherwise infer from profiles and asset ownership | {ref}`Area identifiers <zonal-area-schema>` |
+| `interconnections.csv` | Conditional | Zonal mode | {ref}`Interface orientation and hurdle rates <zonal-interface-orientation>` |
+| `LineCap_FT.csv` | Conditional | Zonal mode | {ref}`Forward capacity <zonal-forward-capacity>` |
+| `LineCap_TF.csv` | Conditional | Zonal mode | {ref}`Reverse capacity <zonal-reverse-capacity>` |
+| `Thermal_MinDispatchFraction.csv` | Conditional | `Thermal = NoRampsMinDispatchFormulation` | {ref}`Common plant-hour profile <input-thermal-floor>` (not area-tagged) |
+
 The base input guide provides field units and primary equation links for all
 technology, profile, cost, and scalar inputs. In zonal mode, those equations
 apply within each area's block unless noted otherwise. The additional
@@ -22,7 +33,12 @@ apply within each area's block unless noted otherwise. The additional
 - `area_id` values must be consistent across files.
 - In row-oriented files (`CapSolar.csv`, `CapWind.csv`, `Data_BalancingUnits.csv`), IDs must be globally unique across areas.
 - `StorageData.csv` allows repeated technology names across areas because headers are tagged (for example `Li-Ion@A1@`, `Li-Ion@A2@`).
-- An area with demand and transmission connections may omit all optional technology inputs. Omit its rows from `CapSolar.csv`, `CapWind.csv`, and `Data_BalancingUnits.csv`, and omit its tagged columns from `StorageData.csv`, `lahy_hourly.csv`, `Nucl_hourly.csv`, and `otre_hourly.csv`. SDOM treats the missing technologies as empty sets and missing fixed-generation profiles as zero, so the area can be supplied through inter-area transfers.
+- A demand-only area may omit its technology rows and profile columns, not
+  the required root files. Missing local fleets produce empty sets; missing
+  local nuclear and other-renewables profiles produce zero injections.
+  To omit hydro, omit the area from all hydro profiles including both
+  bounds under budget hydro. The area can be supplied through inter-area
+  transfers. A missing demand column is not treated as zero demand.
 
 ## Network Selector
 
@@ -112,10 +128,13 @@ and [per-area thermal minimum-dispatch equations](zonal_math_formulation.md#opti
 
 ### areas.csv
 
+(zonal-area-schema)=
 Optional in zonal mode. When present, it declares the allowed `area_id` values.
 When omitted, SDOM infers areas from tagged wide-file headers and `area_id`
-columns in row-oriented files. Use `areas.csv` when you need explicit area
-descriptions or validation that referenced areas are declared.
+columns in row-oriented files, or falls back to `default` without area
+encoding. Use one row per unique, nonblank `area_id`. The optional
+`description` is stored as empty text when omitted or blank. Topology
+endpoints reference the declared or inferred IDs; they do not create areas.
 
 | Column | Meaning | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
@@ -132,15 +151,19 @@ A2,South area
 
 ### interconnections.csv
 
-Required in zonal mode.
+(zonal-interface-orientation)=
+Required in zonal mode. One row per interface; `line_id` is the primary
+key. Endpoints must be distinct known areas, and an ordered
+(`from_area`, `to_area`) pair cannot repeat. This is a reference orientation,
+not a one-way restriction. See the {ref}`signed-flow bounds <zonal-flow-bounds>`.
 
 | Column | Meaning | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
 | `line_id` | Unique line identifier matching line-capacity columns. | Not applicable; identifier | string | Defines index $l$ in the [line set](zonal_math_formulation.md#sets) and [network capacity constraints](zonal_math_formulation.md#network-constraints). |
 | `from_area` | Stored origin area of the line's positive-flow direction. | Not applicable; identifier | string | Defines $\mathcal L_{out}(a)$ and signed outflow in [per-area supply balance](zonal_math_formulation.md#per-area-supply-balance). |
 | `to_area` | Stored destination area of the line's positive-flow direction. | Not applicable; identifier | string | Defines $\mathcal L_{in}(a)$ and signed inflow in [per-area supply balance](zonal_math_formulation.md#per-area-supply-balance). |
-| `hurdle_rateFT` | Optional charge for positive (from-to) transfers; default zero. | USD/MWh | finite nonnegative float | $r_l^{FT}$ in [directional hurdle costs](zonal_math_formulation.md#directional-hurdle-costs). |
-| `hurdle_rateTF` | Optional charge for negative (to-from) transfers; default zero. | USD/MWh | finite nonnegative float | $r_l^{TF}$ in [directional hurdle costs](zonal_math_formulation.md#directional-hurdle-costs). |
+| `hurdle_rateFT` | Optional charge for positive (from-to) transfers; default zero. | USD/MWh | finite nonnegative float | $r_l^{FT}$ in {ref}`directional hurdle costs <zonal-hurdle-costs>`. |
+| `hurdle_rateTF` | Optional charge for negative (to-from) transfers; default zero. | USD/MWh | finite nonnegative float | $r_l^{TF}$ in {ref}`directional hurdle costs <zonal-hurdle-costs>`. |
 
 Example:
 
@@ -160,17 +183,26 @@ Costs are reported at system and interface/hour levels, never allocated to areas
 
 ### LineCap_FT.csv
 
-Required in zonal mode. Hourly directional capacity for `from_area -> to_area`.
+(zonal-forward-capacity)=
+Required in zonal mode. The numeric `<line_id>` field is the nonnegative
+forward power limit (MW) from `from_area` to `to_area`, used as the
+{ref}`upper bound <zonal-flow-bounds>` on signed flow.
 
 ### LineCap_TF.csv
 
-Required in zonal mode. Hourly directional capacity for `to_area -> from_area`.
+(zonal-reverse-capacity)=
+Required in zonal mode. The numeric `<line_id>` field is the nonnegative
+reverse power limit (MW) from `to_area` to `from_area`; its **negative**
+is the {ref}`lower bound <zonal-flow-bounds>` on signed flow.
 
-Both line-cap files:
-
-- Must have the same line columns as `interconnections.csv`.
-- Must have the same hour count as the run horizon (`n_hours`).
-- Must be non-negative.
+Each file has one row per hour and one column per topology `line_id`.
+The first column (conventionally `*Hour`) supplies the integer hour key;
+column position after that does not determine line ownership. Use unique
+one-based hours and a numeric value in every cell: there is no default
+for a missing hour, blank capacity, or missing line. Zero closes that
+direction for that hour. With nonempty topology, the CSV loader checks for
+8,760 rows, even for a short solve; the model looks up its effective hours by `(hour, line_id)`
+in the tables and stores the limits as `(line_id, hour)` parameters.
 
 | File | Column | Meaning | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- | --- |
@@ -178,12 +210,14 @@ Both line-cap files:
 | `LineCap_FT.csv` | `<line_id>` | Maximum power in the stored `from_area` to `to_area` direction. | MW | float | $\overline F^{FT}_{l,h}$ in [network limits](zonal_math_formulation.md#network-constraints): $f_{l,h} \le \overline F^{FT}_{l,h}$. |
 | `LineCap_TF.csv` | `<line_id>` | Maximum power in the reverse direction. | MW | float | $\overline F^{TF}_{l,h}$ in [network limits](zonal_math_formulation.md#network-constraints): $-f_{l,h} \le \overline F^{TF}_{l,h}$. |
 
-Example:
+Excerpt from both directional files in `Data/zonal_test` (the two limits
+happen to be equal). At hour 1, `L_A1_A2` can carry up to 500 MW in either
+direction: `+500` is A1 to A2 and `-500` is A2 to A1.
 
 ```csv
 *Hour,L_A1_A2
-1,500
-2,500
+1,500.0
+2,500.0
 ```
 
 ## Modified Existing Files in Zonal Mode
@@ -194,7 +228,9 @@ Example:
 - `CapWind.csv`
 - `Data_BalancingUnits.csv`
 
-Add `area_id` column.
+For multi-area ownership, add a nonblank `area_id` on every asset row.
+An untagged legacy table is assigned to `default`, not broadcast to all
+areas. Do not use blank owners: they are not assigned to an area.
 
 | Column | Meaning | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
@@ -219,9 +255,17 @@ Typical files:
 - `otre_hourly.csv`
 - `lahy_hourly.csv`
 - `lahy_max_hourly.csv`, `lahy_min_hourly.csv` (if budget hydro)
-- `Import_Cap.csv`, `Import_Prices.csv`
-- `Export_Cap.csv`, `Export_Prices.csv`
 - `StorageData.csv`
+
+Use the canonical value names (`Load`, `Nuclear`, `OtherRenewables`,
+`LargeHydro`) before `@<area_id>@`, one value column per area and profile.
+The Zonal builder also accepts `LargeHydro_Max@<area_id>@` and
+`LargeHydro_Min@<area_id>@` in the corresponding bound files; use
+`LargeHydro@<area_id>@` if the same directory must work with Copperplate
+aggregation. A tagged bound joins its area's reference profile on `*Hour`.
+Storage uses `<technology>@<area_id>@`, with property rows unchanged.
+Fully untagged legacy files belong to `default`; tags are not added
+to the first column (`*Hour` or the storage property key).
 
 Tagged profiles retain the [base file units and equation references](inputs.md).
 The [hydro formulation choices](inputs.md#large-hydropower) apply independently
@@ -258,10 +302,9 @@ are unchanged; each area's factors also enter
 
 ## Zonal Support Boundaries
 
-The tagged import/export files describe the common input schema, but enabled
-import/export formulations are not currently supported by
-`AreaTransportationModelNetwork`. Zonal initialization also rejects resiliency
-formulations. Select `NotModel` for these components in zonal runs.
+External import/export files are not Zonal inputs: select `NotModel` for
+both components. Zonal initialization also rejects
+`with_resilience_constraints=True`; this is an API flag, not a CSV selector.
 
 ## CopperPlate Aggregation Fallback
 
@@ -269,10 +312,14 @@ If zonal data is loaded while `Network=CopperPlateNetwork`, SDOM aggregates all 
 
 High-level behavior:
 
-- Hourly demand and capacities are summed.
-- Import/export prices are capacity-weighted averaged.
-- Interconnection and line-cap files are ignored.
-- A warning is logged.
+- Hourly demand, fixed generation, hydro profiles and bounds, and external
+  trade capacities (when loaded) are summed across areas.
+- External trade prices are averaged at each hour using the corresponding
+  directional capacities as weights.
+- VRE and thermal assets retain their IDs and individual properties; area
+  ownership is dropped. Storage columns remain distinct technologies after
+  stripping tags; duplicate resulting technology names are an error.
+- Interconnection and line-cap files are ignored, and aggregation is logged.
 
 ## Validation Summary
 

@@ -32,11 +32,52 @@ For full zonal CSV schema, validation rules, and examples, see [Zonal Inputs](zo
 
 ## Required Files
 
+(input-inventory)=
+The requirement below is for a **scenario directory passed to `load_data`**,
+not for an individual area. A resource can be absent from an area without
+making its root CSV optional. See the {ref}`zonal inventory <zonal-input-inventory>` for the network
+files and area-specific omission rules.
+
+| Filename | Requirement | Applies when | Purpose |
+| --- | --- | --- | --- |
+| `formulations.csv` | Mandatory | All runs | {ref}`Feature selectors <input-selectors>` |
+| `Load_hourly.csv` | Mandatory | All runs | {ref}`Gross demand <input-demand>` |
+| `CFSolar.csv`, `CapSolar.csv` | Mandatory | All runs | {ref}`PV profiles and sites <input-vre>` |
+| `CFWind.csv`, `CapWind.csv` | Mandatory | All runs | {ref}`Wind profiles and sites <input-vre>` |
+| `Nucl_hourly.csv`, `otre_hourly.csv` | Mandatory | All runs, even at zero activation | {ref}`Fixed generation <input-fixed-generation>` |
+| `lahy_hourly.csv` | Mandatory | All hydro selections | {ref}`Fixed hydro profile or budget source <input-hydro>` |
+| `lahy_max_hourly.csv`, `lahy_min_hourly.csv` | Conditional | Daily or monthly hydro budget, either sense | {ref}`Hydro dispatch bounds <input-hydro>` |
+| `StorageData.csv` | Mandatory | All runs | {ref}`Storage properties <input-storage>` |
+| `Data_BalancingUnits.csv` | Mandatory | All runs | {ref}`Thermal plant properties <input-thermal>` |
+| `Thermal_MinDispatchFraction.csv` | Conditional | `Thermal = NoRampsMinDispatchFormulation`, even with no plants | {ref}`Hourly dispatch floors <input-thermal-floor>` |
+| `scalars.csv` | Mandatory | All runs | {ref}`Shared parameters <input-scalars>` |
+| `Import_Cap.csv`, `Import_Prices.csv` | Conditional | `Imports = CapacityPriceNetLoadFormulation` | {ref}`Import limits and prices <input-trade>` |
+| `Export_Cap.csv`, `Export_Prices.csv` | Conditional | `Exports = CapacityPriceNetLoadFormulation` | {ref}`Export limits and prices <input-trade>` |
+| `interconnections.csv`, `LineCap_FT.csv`, `LineCap_TF.csv` | Conditional | `Network = AreaTransportationModelNetwork` | {ref}`Topology and directional limits <zonal-input-inventory>` |
+| `areas.csv` | Optional | To declare areas explicitly; otherwise inferred or defaulted | {ref}`Area identifiers and descriptions <zonal-area-schema>` |
+
+**Hourly tables.** Supply one row per unique integer hour
+from 1 through the {ref}`effective model horizon <planning-horizon>`.
+Use `*Hour` for common power, capacity, and price profiles. The VRE and
+line-capacity readers use the first column as the hour key; the thermal
+minimum-dispatch profile specifically requires `Hour`. Values are keyed
+by hour, not by row position. Unless a field below says otherwise, provide
+complete numeric cells: no blank or missing modeled hour means zero, and
+missing observations are not interpolated or repeated. The loader rounds
+most numeric profiles and plant properties to five decimals; scalars,
+directional line limits, and enabled thermal fractions and capacity bounds
+retain input precision.
+
 ### 1. Formulations Configuration
 
+(input-selectors)=
 **File**: `formulations.csv`
 
-This file the user selects the modeling approach (formulation) for each major system component in the SDOM optimization model. Each row assigns a formulation to a component, determining how SDOM will represent its behavior and constraints during optimization.
+One row per component, keyed by `Component` (case-insensitive lookup).
+`Component` and `Formulation` are required nonblank text; use exact
+formulation values from the table. `Description` may be absent or blank.
+The [planning model](sdom_math_formulation.md) and [zonal extension](zonal_math_formulation.md)
+describe how the selections change the model.
 
 **CSV file columns:**
 | Field/Column | Description | Units | Expected type | Main use (math) |
@@ -63,6 +104,7 @@ This file the user selects the modeling approach (formulation) for each major sy
 | Imports | CapacityPriceNetLoadFormulation | Capacity/price/net-load constrained imports | Not applicable; selector | [Import capacity](sdom_math_formulation.md#capacity-limits) and [import gate](sdom_math_formulation.md#import-allowed-only-when-net-load-is-positive). |
 | Exports | NotModel | No exports modeled | Not applicable; selector | [External trade constraints](sdom_math_formulation.md#import-and-export-constraints) are disabled for exports. |
 | Exports | CapacityPriceNetLoadFormulation | Capacity/price/net-load constrained exports | Not applicable; selector | [Export capacity](sdom_math_formulation.md#capacity-limits) and [export gate](sdom_math_formulation.md#export-allowed-only-when-net-load-is-negative). |
+| Imports or Exports | WithoutNetLoadConstraints | Capacity and price only; the CSV loader does not populate this mode's trade tables | Not applicable; selector | {ref}`Capacity-only trade <planning-trade>` for prepared model data. |
 | Network | CopperPlateNetwork | Single-area system-wide balance | Not applicable; selector | [Energy supply balance](sdom_math_formulation.md#energy-supply-balance). |
 | Network | AreaTransportationModelNetwork | Multi-area transportation network | Not applicable; selector | [Per-area supply balance](zonal_math_formulation.md#per-area-supply-balance) and [network limits](zonal_math_formulation.md#network-constraints). |
 | Reserves | notModel | Disabled default; no reserve components | Not applicable; selector | [Capacity-margin equations](sdom_math_formulation.md#optional-hourly-capacity-margin) are disabled. |
@@ -97,7 +139,11 @@ Network,CopperPlateNetwork
 
 #### **File**: `Load_hourly.csv`
 
-This file provides the system hourly electricity demand time-series.
+(input-demand)=
+One row per `*Hour`. `Load` is required in a single-area scenario; in a
+multi-area scenario supply one `Load@<area_id>@` column for every area.
+There is no default demand profile. See the {ref}`hourly balance <planning-balance>`
+and {ref}`zonal balance <zonal-balance>`.
 
 **CSV file columns:**
 | Field/Column | Description | Units | Expected type | Main use (math) |
@@ -118,10 +164,19 @@ This file provides the system hourly electricity demand time-series.
 
 ### 3. VRE (Variable Renewable Energy) Data
 
+(input-vre)=
+The same schema applies to both VRE pairs. Each capacity-factor file has one
+row per hour and one numeric column per `sc_gid` in its matching capacity
+table. Each capacity file has one row per candidate site. See
+{ref}`availability and capacity equations <planning-vre>` and
+{ref}`investment costs <planning-vre-cost>`.
+
 #### Solar PV
 
 ##### **Capacity Factors**: `CFSolar.csv`
-This file defines the hourly solar/wind capacity factors for each one of the potential sites defined in 2.1.1. This information can be obtained using, for instance [NLR SAM simulations](https://sam.nlr.gov/download.html) or [reV](https://www.nlr.gov/gis/rev).
+Capacity factors can be prepared using [SAM](https://sam.nlr.gov/download.html)
+or [reV](https://www.nlr.gov/gis/rev). Use unique site columns and finite
+fractions; a missing value for a retained site has no model default.
 - Columns: `*Hour`, `plant_1`, `plant_2`, ..., `plant_n`
 - Values: Capacity factors (0-1) for each hour and plant
 
@@ -130,17 +185,6 @@ This file defines the hourly solar/wind capacity factors for each one of the pot
 | --- | --- | --- | --- | --- |
 | `*Hour` | First column: one-based hourly index. The VRE builder reads the first column as the hour key. | Hour index; one-hour steps | int | Index $h$ in [PV balance](sdom_math_formulation.md#pv-balance) or [wind balance](sdom_math_formulation.md#wind-balance). |
 | `<sc_gid>` | One capacity-factor column per candidate site in the corresponding capacity table. Values are fractions between 0 and 1. | Dimensionless fraction | float | $\sigma_{ph}$ in [PV balance](sdom_math_formulation.md#pv-balance), $\zeta_{wh}$ in [wind balance](sdom_math_formulation.md#wind-balance), and contemporaneous VRE output in [capacity margin](sdom_math_formulation.md#optional-hourly-capacity-margin). |
-
- **\*⚠️ Attention:**  
->  - Ensure that your input files contain a number of hours equal to or greater than the `n_hours` parameter specified when calling the `initialize_model()` function:
-
-```
-model = initialize_model(
-    data,
-    n_hours=n_steps,
-    with_resilience_constraints=with_resilience_constraints
-)
-```
 
 ##### **Plant Data**: `CapSolar.csv`
 This file lists all candidate sites for solar PV and wind energy deployment. For each site, it specifies installed-capacity bounds, geographic coordinates, capital expenditure (CAPEX), fixed operation and maintenance (FOM) costs, and transmission interconnection costs. These parameters are used by SDOM to evaluate investment options and optimize resource allocation across the available sites.
@@ -160,6 +204,14 @@ This file lists all candidate sites for solar PV and wind energy deployment. For
 
 `capacity` (lowercase) is the installed-capacity upper bound. `MinCapacity` is optional and is the installed-capacity lower bound; both values are in MW. When `MinCapacity` is omitted, blank, or `NaN`, SDOM uses `0` MW. Otherwise, it must be finite and satisfy `0 <= MinCapacity <= capacity`. A `capacity` value of `0` is valid only when `MinCapacity` is omitted, blank, `NaN`, or `0`. These bounds apply in both copperplate and zonal runs. In the Infrasys System interface, `MinCapacity` maps to `min_active_power`.
 
+`sc_gid`, `capacity`, `CAPEX_M`, `FOM_M`, and `trans_cap_cost` are required
+columns; use a unique, nonblank `sc_gid` and explicit zeros for free costs.
+The loader warns if the site lists differ. The builder retains only joined
+sites with nonblank capacity and all three cost values; a blank in those
+fields drops the site rather than setting a zero cost. Other resource
+attributes (for example `mean_cf`, `mean_lcoe`, and `lcot` in repository
+fixtures) are not coefficients in the capacity-expansion equations.
+
 #### Wind
 
 ##### **Capacity Factors**: `CFWind.csv`
@@ -171,6 +223,11 @@ This file lists all candidate sites for solar PV and wind energy deployment. For
 >  - Make sure that each "sc_gid" defined in "CapSolar.csv" and "CapWind.csv" has its correspondend capacity factor hourly profile in the "CFSolar.csv" or "CFWind.csv" files .
 
 ### 4. Fixed Generation Sources
+
+(input-fixed-generation)=
+Use one row per `*Hour` with the required numeric MW column shown for each
+file. Neither a zero activation multiplier nor a missing value substitutes
+for a root file. See {ref}`fixed injections <planning-fixed-generation>`.
 
 #### Nuclear
 This file provides the hourly generation time-series for nuclear power plants and other renewable plants respectively.
@@ -185,10 +242,15 @@ This file provides the hourly generation time-series for nuclear power plants an
 
 #### Large Hydropower
 ###### **File**: `lahy_hourly.csv`
-This file provides the hourly generation time-series for hydropower plants. The way SDOM utilizes this data depends on the selected hydro formulation ([formulations configuration](#1-formulations-configuration)):
+(input-hydro)=
+This file provides one numeric `LargeHydro` value per hour. The
+{ref}`hydro selection <input-selectors>` determines whether the values
+{ref}`fix dispatch <planning-fixed-generation>` or define
+{ref}`period budgets <planning-hydro-budget>`.
 
 - **RunOfRiverFormulation:**  
-    Hydropower generation is directly set to the values specified in the time-series. No optimization is performed; the model simply follows the provided hourly profile.
+    Hydro dispatch is fixed to the profile **times `AlphaLargHy`**. The
+    other resources are still optimized.
 
 - **Equality budgets (`MonthlyBudgetFormulation` or `DailyBudgetFormulation`):**
     SDOM sums the reference profile over consecutive fixed periods: 24 hours for
@@ -227,7 +289,10 @@ necessarily physical water spill.
 - `lahy_max_hourly.csv`: Maximum hourly capacity (MW)
 - `lahy_min_hourly.csv`: Minimum hourly generation (MW)
 
-Both bound files use the same columns:
+Both bound files use the same columns and units, with one row per `*Hour`.
+They are required together for budget hydro and are not read for run-of-river.
+Supply both bounds for each modeled hydro area; neither bound has a
+blank-cell default.
 
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
@@ -247,7 +312,13 @@ Both bound files use the same columns:
 
 #### **File**: `StorageData.csv`
 
-This CSV input file provides key technical and economic parameters for diverse energy storage technologies (Some examples could be: Li-Ion (Lithium-Ion), CAES (Compressed Air Energy Storage), PHS (Pumped Hydro Storage), H2 (Hydrogen Storage), etc). Each column represents a technology, and each row specifies a parameter:
+(input-storage)=
+The first column contains the unique property keys below (its header is
+not used). Each subsequent column header is a unique technology ID, and each
+property/technology cell is a required numeric value with no blank default.
+Use `0` for a zero cost, positive lifetime and efficiency, and ordered
+nonnegative duration bounds. See the {ref}`storage constraints <planning-storage>`
+and {ref}`storage cost <planning-storage-cost>`.
 
 | Field | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
@@ -288,7 +359,12 @@ Eff,0.85,0.70,0.80,0.40
 
 #### **File**: `Data_BalancingUnits.csv`
 
+(input-thermal)=
 This file contains essential data for thermal generation plants or aggregated units that participate in system balancing. Each row represents a plant or group of plants, specifying their technical and economic parameters required for SDOM optimization.
+`Plant_id` is the unique row key; the columns below are required with
+no blank-cell defaults. Use explicit zeros for free costs. The
+{ref}`capacity and dispatch constraints <planning-thermal>` are separate
+from the {ref}`thermal cost equations <planning-thermal-cost>`.
 
 **Key considerations:**
 - Each `Plant_id` must be unique and consistently referenced across other input files.
@@ -311,6 +387,7 @@ This file contains essential data for thermal generation plants or aggregated un
 
 #### Optional hourly thermal minimum dispatch
 
+(input-thermal-floor)=
 Select `Thermal,NoRampsMinDispatchFormulation` in `formulations.csv` and supply
 `Thermal_MinDispatchFraction.csv`:
 
@@ -368,7 +445,7 @@ are errors. Under legacy selection, a stale profile is ignored without being
 read or validated, with an INFO message. Direct data dictionaries use the same
 validation and optional `thermal_min_dispatch_fraction` key.
 
-See [must-run equations and capacity-factor qualifications](sdom_math_formulation.md#hourly-minimum-dispatch).
+See the {ref}`must-run equations and capacity-factor qualifications <planning-thermal-floor>`.
 Existing scalar, storage, and supported time-series parametric mutations retain
 the selection/profile. A dedicated thermal-profile sweep is **not** supported;
 prepare independent profile copies or edit System-owned series before building.
@@ -378,7 +455,15 @@ Result columns and zero/one/many-plant thermal reporting remain unchanged.
 
 #### **File**: `scalars.csv`
 
-This CSV file contains key parameters and their corresponding values for an energy system model. Each row specifies a parameter name and its value, which are used to configure various aspects of the model, such as technology lifetimes, financial rates, and generation mix targets.
+(input-scalars)=
+Use one row per exact `Parameter` with a numeric `Value`. Both columns are
+required. Rows are required unless marked optional below; there is no
+general default for blank cells. `EUE_max` is read at model construction
+even when the legacy planning resiliency constraints are disabled.
+An `FCR_VRE` row found in legacy fixtures is not an equation input:
+the model computes the factor from `r` and `LifeTimeVRE`.
+Use positive lifetimes and a positive discount rate: the
+{ref}`implemented formula <planning-crf>` has no zero-rate limit case.
 
 | Parameter | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
@@ -396,19 +481,21 @@ This CSV file contains key parameters and their corresponding values for an ener
 
 **Note:** Adjust parameter values as needed to reflect the specific scenario or assumptions for your energy system analysis.
 
-**Example**:
+**Excerpt from `Data/no_exchange_run_of_river/scalars.csv`:**
 ```csv
 Parameter,Value
-r,0.07
-GenMix_Target,0.95
+LifeTimeVRE,30
+GenMix_Target,1
 AlphaNuclear,1.0
 AlphaLargHy,1.0
 AlphaOtheRe,1.0
-capacity_marging_fraction,0.04
+r,0.06
+EUE_max,0
 ```
 
 #### Optional curtailment-cost scalars
 
+(input-curtailment-rates)=
 Append any subset of these rows below the existing `Parameter,Value` header
 in `scalars.csv`, retaining all other rows (do not repeat the header):
 
@@ -436,9 +523,12 @@ horizon, rounded to complete 24-hour or fixed 730-hour hydro periods;
 there is no extra annualization or kW conversion. See the
 [objective equations](sdom_math_formulation.md#curtailment-costs) and
 [individual output cost rows](running_and_outputs.md#curtailment-cost-totals).
+The optimization terms are {eq}`planning-vre-curtailment-cost` and
+{eq}`planning-hydro-curtailment-cost`.
 
 #### Optional capacity-margin scalar
 
+(input-capacity-margin)=
 To opt in, add this row to `formulations.csv`:
 
 ```csv
@@ -474,7 +564,7 @@ files, capacity-credit inputs, provider tables, or per-area margin settings
 are required. `adequacy_duration_hours = 1` is fixed in the formulation module;
 it is not a scalar or configurable API option. Existing scalar sweeps and
 CSV-to-System-to-model adapters retain the scalar and selection.
-See the [mathematical contract](sdom_math_formulation.md#optional-hourly-capacity-margin)
+See the {ref}`mathematical contract <planning-capacity-margin>`
 for resource accounting and beginning-SOC assumptions. Storage contributes
 nonnegative deliverable capacity bounded by installed discharge MW and
 beginning SOC, independent of baseline charge/discharge. No extra scalar,
@@ -482,15 +572,24 @@ upward-award input, or configurable duration is needed.
 
 ### 8. Import/Export Data (Optional)
 
-**If using CapacityPriceNetLoadFormulation**:
-These files are only required when Imports and Exports formulations are set different to "NotModel" in "formulations.csv" ([see section about formulations.csv](#1-formulations-Configuration)).
+(input-trade)=
+Each direction is selected independently. `CapacityPriceNetLoadFormulation`
+requires that direction's capacity and price files. `NotModel` adds
+no trade variables for that direction and ignores its files.
+`WithoutNetLoadConstraints` is supported by the Copperplate builder with
+prepared in-memory capacity and price tables (for example in outage
+workflows), but the CSV loader does not read those files under that selector.
+See the {ref}`trade constraints <planning-trade>` and
+{ref}`trade cost <planning-trade-cost>`. Zonal runs require `NotModel` for
+both directions.
 
 - `Import_Cap.csv`: Hourly import capacity limits (MW)
 - `Import_Prices.csv`: Hourly import prices ($/MWh)
 - `Export_Cap.csv`: Hourly export capacity limits (MW)
 - `Export_Prices.csv`: Hourly export prices ($/MWh)
 
-Each file has `*Hour` and the indicated value column. These are external
+Each file has one row per `*Hour` and one required numeric value column,
+with no missing-hour or blank-value default. These are external
 system imports/exports, not the inter-area flows of zonal mode.
 
 | File | Field/Column | Description | Units | Expected type | Main use (math) |
@@ -503,13 +602,12 @@ system imports/exports, not the inter-area flows of zonal mode.
 
 ## Data Validation
 
-SDOM performs several validation checks during data loading:
-
-1. **File Existence**: All required files must be present
-2. **Plant Consistency**: Solar/wind plant IDs must match between CF and CAPEX files
-3. **Completeness**: Filters out plants with missing data (NaN values)
-4. **Formulation Validity**: Checks that specified formulations are valid
-5. **Hour Count**: For budget formulations, adjusts hours to be multiple of budget interval
+The CSV loader checks file presence and selected schemas, compares VRE
+site lists, and validates selectors according to their component-specific
+rules. The builder rounds the hydro horizon, checks budget feasibility and
+retained VRE capacity bounds, and checks enabled thermal-profile coverage.
+There is no general all-table completeness or range check at CSV loading;
+missing coefficients can surface later during model construction.
 
 ## Example Data Loading
 

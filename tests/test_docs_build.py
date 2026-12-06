@@ -399,6 +399,43 @@ def test_docs_build_html(tmp_path):
             target_html = (build_dir / page).parent.joinpath(target).read_text(encoding="utf-8")
             assert f'id="{anchor}"' in target_html, f"Missing target for {link}"
 
+    guide = build_dir / "user_guide"
+    input_equation_pairs = {
+        ("inputs", "sdom_math_formulation"): [
+            ("input-demand", "planning-balance"),
+            ("input-vre", "planning-vre"),
+            ("input-vre", "planning-vre-cost"),
+            ("input-fixed-generation", "planning-fixed-generation"),
+            ("input-hydro", "planning-hydro-budget"),
+            ("input-storage", "planning-storage"),
+            ("input-storage", "planning-storage-cost"),
+            ("input-thermal", "planning-thermal"),
+            ("input-thermal", "planning-thermal-cost"),
+            ("input-thermal-floor", "planning-thermal-floor"),
+            ("input-capacity-margin", "planning-capacity-margin"),
+            ("input-trade", "planning-trade"),
+            ("input-trade", "planning-trade-cost"),
+        ],
+        ("zonal_inputs", "zonal_math_formulation"): [
+            ("zonal-interface-orientation", "zonal-flow-bounds"),
+            ("zonal-forward-capacity", "zonal-flow-bounds"),
+            ("zonal-reverse-capacity", "zonal-flow-bounds"),
+            ("zonal-interface-orientation", "zonal-hurdle-costs"),
+        ],
+    }
+    for (inputs, math), pairs in input_equation_pairs.items():
+        inputs_body, math_body = (
+            (guide / f"{page}.html").read_text(encoding="utf-8").split('role="main"', 1)[1]
+            for page in (inputs, math)
+        )
+        for input_id, equation_id in pairs:
+            input_target = f"{inputs}.html#{input_id}"
+            equation_target = f"{math}.html#{equation_id}"
+            assert f'id="{input_id}"' in inputs_body, f"Missing target {input_target}"
+            assert f'id="{equation_id}"' in math_body, f"Missing target {equation_target}"
+            assert f'href="{equation_target}"' in inputs_body, f"{inputs} does not link to {equation_target}"
+            assert f'href="{input_target}"' in math_body, f"{math} does not link to {input_target}"
+
     for tutorial, case in [("copperplate", "copperplate"), ("two_area_zonal", "zonal")]:
         doc = source_dir / "tutorials" / f"{tutorial}.md"
         script = docs_dir / "examples" / f"{case}.py"
