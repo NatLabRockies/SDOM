@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Iterator, Sequence
+from collections.abc import Hashable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -211,7 +211,7 @@ def _prepare_panels(
     *,
     group_column: str,
     value_column: str,
-    groups: Sequence[str] | None = None,
+    groups: Sequence[Hashable] | None = None,
 ) -> list[DurationPanel]:
     """Prepare groups once, retaining explicit missing and unavailable panels."""
     if groups is None:
@@ -220,12 +220,8 @@ def _prepare_panels(
                 "duration curves: missing '%s' or '%s'; skipping figure.", group_column, value_column
             )
             return []
-        groups = sorted(data[group_column].dropna().unique())
-    grouped = (
-        {str(name): frame for name, frame in data.groupby(group_column, sort=False)}
-        if group_column in data
-        else {}
-    )
+        groups = sorted(data[group_column].dropna().unique(), key=str)
+    grouped = dict(iter(data.groupby(group_column, sort=False))) if group_column in data else {}
     panels = []
     for name in groups:
         frame = grouped.get(name, pd.DataFrame())
@@ -240,7 +236,7 @@ def _prepare_panels(
         series = _prepare_frame_series(frame, column=value_column) if not frame.empty else None
         if series is None:
             logger.warning("duration curves: %s for group %r (%s).", status.lower(), name, value_column)
-        panels.append(DurationPanel(name, series, status, stored_count))
+        panels.append(DurationPanel(str(name), series, status, stored_count))
     return panels
 
 
@@ -426,7 +422,7 @@ def _plot_grouped_duration_curves(
     title: str,
     y_label: str,
     output_path: str,
-    groups: Sequence[str] | None = None,
+    groups: Sequence[Hashable] | None = None,
     options: LayoutOptions | None = None,
 ) -> bool:
     """Save all group identities on bounded pages with a consistent hour color scale."""
@@ -753,7 +749,8 @@ def _plot_zonal_duration_curves(
         y_label="MW",
         output_path=os.path.join(plots_dir, "duration_curve_interregional_signed_flows.png"),
         groups=sorted(
-            line["line_id"] if isinstance(line, dict) else line for line in getattr(result, "lines", ())
+            (line["line_id"] if isinstance(line, dict) else line for line in getattr(result, "lines", ())),
+            key=str,
         )
         or None,
         options=options,

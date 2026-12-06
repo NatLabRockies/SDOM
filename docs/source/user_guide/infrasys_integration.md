@@ -356,8 +356,10 @@ Pyomo model, and result export remains available through existing SDOM APIs.
 Both System plotting adapters forward `areas`, `page_size`,
 `max_panels_per_page`, `ncols`, and `panel_aspect` to the standard plotting
 pipeline. Omit `areas` to include all zones, or supply an ordered subset for
-area-based plots and the combined LMP duration overlay. Full-system summaries
-and line plots remain unchanged. See
+area-based plots and the combined LMP duration overlay. The single-run adapter
+uses the standard area order for all charts, including its legacy
+`area_capacity_stacks.png` output. Full-system summaries and line plots remain
+unchanged. See
 [readable grouped pages](running_and_outputs.md#readable-grouped-pages-and-area-selection)
 for layout presets, pagination and output ownership.
 

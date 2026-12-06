@@ -14,11 +14,10 @@ from infrasys import System
 
 from sdom.analytic_tools import (
     plot_area_capacity_stacks,
-    plot_area_generation_stacks,
-    plot_line_flow_heatmap,
     plot_parametric_results,
     plot_results,
 )
+from sdom.analytic_tools._duration_curves import result_areas
 from sdom.results import OptimizationResults
 
 from .models import SDOMScenarioMetadata
@@ -59,7 +58,7 @@ def plot_system_results(
         Parent output directory. Copperplate plots are written to
         ``<output_dir>/plots`` using the same filenames as
         :func:`sdom.analytic_tools.plot_results`. Zonal-only plots are also
-        written to that directory with stable filenames.
+        written to that directory, including the legacy ``area_capacity_stacks.png``.
     areas : sequence of str or None, optional
         Ordered zonal subset, including the combined price overlay; None
         includes all zones. System totals and line plots remain unchanged.
@@ -102,11 +101,12 @@ def plot_system_results(
         results, output_dir=str(output_path), areas=areas, page_size=page_size,
         max_panels_per_page=max_panels_per_page, ncols=ncols, panel_aspect=panel_aspect,
     )
-    if not results.is_optimal:
-        return
-
-    if results.is_zonal:
-        _plot_zonal_system_results(results, plots_dir=plots_dir, areas=areas)
+    if results.is_optimal and results.is_zonal:
+        plot_area_capacity_stacks(
+            results,
+            areas=result_areas(results, areas=areas),
+            save_path=str(plots_dir / "area_capacity_stacks.png"),
+        )
 
 
 def plot_system_parametric_results(
@@ -406,45 +406,6 @@ def _summary_row(metric: str, technology: object, value: object, unit: str) -> d
         "Optimal Value": value,
         "Unit": unit,
     }
-
-
-def _plot_zonal_system_results(
-    results: OptimizationResults, *, plots_dir: Path, areas: Sequence[str] | None = None
-) -> None:
-    """Build zonal-only plots for reconstructed OptimizationResults.
-
-    Parameters
-    ----------
-    results : sdom.results.OptimizationResults
-        Reconstructed zonal results.
-    plots_dir : pathlib.Path
-        Directory where zonal plot files are written.
-    areas : sequence of str or None, optional
-        Ordered area subset, or all areas.
-
-    Returns
-    -------
-    None
-        Zonal plots are written to disk.
-
-    Examples
-    --------
-    >>> from sdom.results import OptimizationResults
-    >>> _plot_zonal_system_results(OptimizationResults(is_zonal=False), plots_dir=Path("unused"))
-    """
-    if not results.is_zonal:
-        return
-
-    plot_area_generation_stacks(results, areas=areas, save_path=plots_dir / "area_generation_stacks.png")
-    plot_area_capacity_stacks(results, areas=areas, save_path=plots_dir / "area_capacity_stacks.png")
-
-    if results.interregional_exchanges_df.empty:
-        LOGGER.warning(
-            "plot_system_results: zonal result has no interregional exchange data; "
-            "skipping line_flow_heatmap.png."
-        )
-        return
-    plot_line_flow_heatmap(results, save_path=plots_dir / "line_flow_heatmap.png")
 
 
 __all__ = ["plot_system_parametric_results", "plot_system_results"]

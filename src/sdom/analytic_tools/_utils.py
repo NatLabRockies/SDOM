@@ -86,7 +86,8 @@ def save_figure_pages(
     ValueError
         If the page inventory or an existing ownership manifest is invalid.
     FileExistsError
-        If an unowned old family would leave ambiguous or stale outputs.
+        If an unowned file conflicts with the figure family. Without a manifest,
+        a one-page export may replace a lone legacy base file.
     """
     destination = Path(path).absolute()
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -97,7 +98,8 @@ def save_figure_pages(
         else [f"{destination.stem}_part{index + 1}{destination.suffix}" for index in range(page_count)]
     )
     previous: list[str] = []
-    if manifest.exists():
+    has_manifest = manifest.exists()
+    if has_manifest:
         metadata = json.loads(manifest.read_text(encoding="utf-8"))
         if (
             not isinstance(metadata, dict)
@@ -126,7 +128,8 @@ def save_figure_pages(
     if destination.exists():
         existing.add(destination.name)
     conflicts = existing - set(previous)
-    if conflicts and not (page_count == 1 and conflicts == {destination.name}):
+    legacy_replace = not has_manifest and page_count == 1 and conflicts == {destination.name}
+    if conflicts and not legacy_replace:
         raise FileExistsError(
             f"Unowned duration-curve outputs {sorted(conflicts)!r} conflict with {destination.name}. "
             "Move those files or choose a fresh plots_dir; they will not be deleted automatically."

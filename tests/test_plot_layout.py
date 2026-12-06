@@ -8,8 +8,9 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import pytest
 
+from sdom.analytic_tools import _duration_curves
 from sdom.analytic_tools._duration_curves import _plot_grouped_duration_curves
-from sdom.analytic_tools._layout import LayoutOptions, plan_layout
+from sdom.analytic_tools._layout import LayoutError, LayoutOptions, plan_layout
 from sdom.analytic_tools._utils import save_figure_pages
 
 
@@ -121,6 +122,49 @@ def test_paginated_output_removes_only_owned_stale_pages(tmp_path):
     assert unrelated.read_bytes() == b"keep"
 
 
+@pytest.mark.parametrize("has_manifest", [False, True], ids=["legacy", "managed"])
+def test_single_page_replot_only_replaces_unowned_legacy_base_file(tmp_path, has_manifest):
+    path = tmp_path / "curves.png"
+    if has_manifest:
+        save_figure_pages((plt.figure(figsize=(2, 2)) for _ in range(2)), str(path), page_count=2)
+    path.write_bytes(b"user image")
+    previous = {file.name: file.read_bytes() for file in tmp_path.iterdir()}
+    figures = (plt.figure(figsize=(2, 2)) for _ in range(1))
+
+    if has_manifest:
+        with pytest.raises(FileExistsError, match=r"Unowned.*curves\.png"):
+            save_figure_pages(figures, str(path), page_count=1)
+        assert {file.name: file.read_bytes() for file in tmp_path.iterdir()} == previous
+    else:
+        save_figure_pages(figures, str(path), page_count=1)
+        assert path.read_bytes().startswith(b"\x89PNG")
+        assert path.with_suffix(".pages.json").is_file()
+
+
+@pytest.mark.parametrize("groups", [None, [101]], ids=["observed", "declared"])
+def test_grouped_line_duration_plots_numeric_id_and_flow(groups, tmp_path, monkeypatch):
+    plotted = []
+
+    def capture(fig, path, **kwargs):
+        ax = fig.axes[0]
+        plotted.append((ax.get_title(), ax.collections[0].get_offsets()[:, 1].tolist()))
+        Path(path).write_bytes(b"preview")
+
+    monkeypatch.setattr("matplotlib.figure.Figure.savefig", capture)
+    frame = pd.DataFrame({"line_id": [101, 101], "hour": [1, 2], "flow": [-15, 42]})
+    _plot_grouped_duration_curves(
+        frame,
+        group_column="line_id",
+        value_column="flow",
+        title="Line flows",
+        y_label="MW",
+        output_path=str(tmp_path / "flows.png"),
+        groups=groups,
+    )
+
+    assert plotted == [("101", [42, -15])]
+
+
 def test_paginated_output_failure_preserves_previous_family_and_closes_figures(tmp_path, monkeypatch):
     output = tmp_path / "curves.png"
     save_figure_pages(iter([plt.figure(figsize=(2, 2))]), str(output), page_count=1)
@@ -136,6 +180,57 @@ def test_paginated_output_failure_preserves_previous_family_and_closes_figures(t
     assert output.read_bytes() == previous
     assert plt.get_fignums() == before
     assert not list(tmp_path.glob("curves_part*.png"))
+
+
+@pytest.mark.parametrize("retry_succeeds", [True, False], ids=["reflow", "exhausted"])
+def test_measured_layout_failure_retries_with_fewer_panels(tmp_path, monkeypatch, retry_succeeds):
+    path = tmp_path / "curves.png"
+    save_figure_pages(iter([plt.figure(figsize=(2, 2))]), str(path), page_count=1)
+    previous = {file.name: file.read_bytes() for file in tmp_path.iterdir()}
+    before = plt.get_fignums()
+    attempted = []
+    validate_page = _duration_curves.validate_page
+
+    def names(fig):
+        return [ax.get_gid() for ax in fig.axes if ax.get_gid() is not None]
+
+    def reject_layout(fig):
+        attempted.append(names(fig))
+        if not retry_succeeds or len(attempted) == 1:
+            raise LayoutError("measured labels do not fit")
+        validate_page(fig)
+
+    def capture(fig, path, **kwargs):
+        Path(path).write_text(",".join(names(fig)), encoding="utf-8")
+
+    monkeypatch.setattr(_duration_curves, "validate_page", reject_layout)
+    monkeypatch.setattr("matplotlib.figure.Figure.savefig", capture)
+    frame = pd.DataFrame({"area_id": ["C", "A", "B"], "hour": [1, 1, 1], "price": [3, 1, 2]})
+
+    def render():
+        _plot_grouped_duration_curves(
+            frame,
+            group_column="area_id",
+            value_column="price",
+            title="Prices",
+            y_label="USD/MWh",
+            output_path=str(path),
+            options=LayoutOptions(max_panels_per_page=3),
+        )
+
+    if retry_succeeds:
+        render()
+        assert attempted == [["A", "B", "C"], ["A", "B"], ["C"]]
+        assert not path.exists()
+        assert [
+            file.read_text(encoding="utf-8") for file in sorted(tmp_path.glob("curves_part*.png"))
+        ] == ["A,B", "C"]
+    else:
+        with pytest.raises(LayoutError, match="measured labels do not fit"):
+            render()
+        assert attempted == [["A", "B", "C"], ["A", "B"], ["A"]]
+        assert {file.name: file.read_bytes() for file in tmp_path.iterdir()} == previous
+    assert plt.get_fignums() == before
 
 
 @pytest.mark.parametrize("count", [1, 2, 3, 7, 14, 18, 30, 100])

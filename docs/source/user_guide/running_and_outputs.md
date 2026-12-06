@@ -555,9 +555,10 @@ existing `areas=` interface.
 Multiple pages append `_part1`, `_part2`, etc. Each grouped family has a
 `.pages.json` ownership manifest. On a successful replot, only stale files owned
 by its previous manifest are removed. A failed render retains the last published
-family and closes its figures. Unowned legacy base/part files that would conflict
-with pagination raise `FileExistsError`: move those files or use a fresh
-`plots_dir`. SDOM never broadly deletes matching user files. These grouped image
+family and closes its figures. Conflicting base or part files not listed in the
+manifest raise `FileExistsError`: move those files or use a fresh `plots_dir`.
+If no manifest exists, a one-page export can still replace a lone legacy base
+image. SDOM never broadly deletes matching user files. These grouped image
 dimensions, outside reference rows, status panels and paginated filenames are
 intentional changes from v0.2.14's fixed two-column layout.
 
