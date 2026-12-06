@@ -45,7 +45,7 @@ See [installing the published package](getting_started/index.md#install-the-pack
 
 Follow the [tested Copperplate tutorial](tutorials/copperplate.md)
 or the [two-area Zonal tutorial](tutorials/two_area_zonal.md). For existing
-dictionary-based scripts, see [running and outputs](user_guide/running_and_outputs.md#legacy-interface).
+dictionary-based scripts, see [running and outputs](how_to/running_and_outputs.md#legacy-interface).
 
 ## Publications and Use Cases
 

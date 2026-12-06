@@ -3,11 +3,11 @@
 This reference describes the investment/dispatch model returned by
 `initialize_model`: where components live, their Pyomo types, and how CSV
 inputs become mathematical quantities. It complements the
-[copperplate formulation](sdom_math_formulation.md),
-[zonal formulation](zonal_math_formulation.md), and
-[interactive inspection guide](exploring_model.md).
+[copperplate formulation](../formulation/sdom_math_formulation.md),
+[zonal formulation](../formulation/zonal_math_formulation.md), and
+[interactive inspection guide](../how_to/exploring_model.md).
 The separate outage models built by `evaluate_resiliency` are described in
-the [resiliency formulation](resiliency_math.md), not inventoried here.
+the [resiliency formulation](../formulation/resiliency_math.md), not inventoried here.
 
 ## Composition and conventions
 
@@ -110,7 +110,7 @@ must agree with the capacity table. Thermal minimum-dispatch headers are
 globally unique plant IDs, **not** area-tagged.
 Areas without a profile/technology receive empty fleets or zero profiles;
 absent budget hydro also receives zero lower/upper bounds. See the exact
-[base schemas](inputs.md) and [zonal slicing rules](zonal_inputs.md).
+[base schemas](../data_inputs/inputs.md) and [zonal slicing rules](../data_inputs/zonal_inputs.md).
 
 ## Host
 
@@ -216,7 +216,7 @@ flowchart LR
 Curtailment rates are finite, signed **Python coefficients**, not separately
 attached Pyomo Params. Each can be activated independently. Empty fleets have
 zero costs. The VRE balance and capacity bounds are detailed in the
-[VRE constraints](sdom_math_formulation.md#vre-balance-constraints).
+[VRE constraints](../formulation/sdom_math_formulation.md#vre-balance-constraints).
 
 ## Thermal
 
@@ -276,7 +276,7 @@ the formulation's marginal fuel cost $\gamma_k=c^{fuel}_kHR_k$.
 | `total_vom_cost_expr` | Expression | $Z^{VOM}$, USD | $\sum_k\psi^{bal}_kE^{bal}_k$. |
 
 There are no ramping, start-up, or unit-commitment variables in these thermal
-formulations. See [thermal constraints](sdom_math_formulation.md#balancing-unit-constraints).
+formulations. See [thermal constraints](../formulation/sdom_math_formulation.md#balancing-unit-constraints).
 
 ## Storage
 
@@ -341,7 +341,7 @@ Storage VOM $\sum_{j,h}\psi^{stor}_jD^{dis}_{jh}$ is inserted into `Obj`
 by `add_storage_variable_costs`; there is **no attached VOM Expression**
 on `storage`. The host owns `SOCBalance`; the storage block owns its remaining
 power, SOC, duration, coupling, and cycling limits. See
-[storage constraints](sdom_math_formulation.md#storage-constraints).
+[storage constraints](../formulation/sdom_math_formulation.md#storage-constraints).
 
 ## Hydro
 
@@ -380,7 +380,7 @@ Expression. `alpha` scales dispatch bounds, **not** period budgets or
 curtailment availability. Equality budgets require generation to equal
 $\epsilon_b$; upper-bound budgets allow less. The signed curtailment formula
 retains the availability constant and does not clip hourly differences.
-See [hydro constraints](sdom_math_formulation.md#hydro-budget-constraints).
+See [hydro constraints](../formulation/sdom_math_formulation.md#hydro-budget-constraints).
 
 ## Demand
 
@@ -522,7 +522,7 @@ flowchart LR
 `aux_imp_exp_binary_variable`; big-M $10^6$ MW and sign tolerance $10^{-6}$ MW
 are code constants, not Pyomo Params or CSV inputs.
 `WithoutNetLoadConstraints` uses only the capacity and price components.
-See [external trade constraints](sdom_math_formulation.md#import-and-export-constraints).
+See [external trade constraints](../formulation/sdom_math_formulation.md#import-and-export-constraints).
 
 ## Reserves
 
@@ -558,8 +558,8 @@ Only `formulations.csv` row `Component=Reserves`,
 Expressions. Zero margin still activates the hourly adequacy constraints.
 In zonal mode each area has its own block; scheduled net line imports count
 in the local requirement, but remote spare capability is not transferred
-as reserve. See [capacity-margin equations](sdom_math_formulation.md#optional-hourly-capacity-margin)
-and their [zonal counterpart](zonal_math_formulation.md#optional-local-capacity-margin).
+as reserve. See [capacity-margin equations](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin)
+and their [zonal counterpart](../formulation/zonal_math_formulation.md#optional-local-capacity-margin).
 
 ## Resiliency
 
@@ -593,7 +593,7 @@ The aggregate served-load constraint uses code constants `PCLS_TARGET=0.9`
 and `CRITICAL_LOAD_PERCENTAGE=1`; neither is a CSV scalar or Pyomo Param.
 These legacy limits do not connect `LoadShed` to `SupplyBalance` and are not
 the probabilistic outage evaluator. See
-[legacy resilience limits](sdom_math_formulation.md#legacy-aggregate-planning-resiliency).
+[legacy resilience limits](../formulation/sdom_math_formulation.md#legacy-aggregate-planning-resiliency).
 
 ## Zonal root
 
@@ -646,14 +646,14 @@ flowchart LR
 
 `f_upper` and `f_lower` enforce asymmetric directional capacities.
 `hurdle_costFT` and `hurdle_costTF` impose one lower bound per positive-rate
-direction/hour, only on charged interfaces. See the [linear hurdle equations](zonal_math_formulation.md#directional-hurdle-costs).
+direction/hour, only on charged interfaces. See the [linear hurdle equations](../formulation/zonal_math_formulation.md#directional-hurdle-costs).
 `GenMix_Share` aggregates clean and total generation across all hosts;
 flows are not generation and are not counted again. `Obj` is the single
-system objective. See [network equations](zonal_math_formulation.md#network-constraints).
+system objective. See [network equations](../formulation/zonal_math_formulation.md#network-constraints).
 
 ## Inspecting actual ownership
 
-Use the [tested inspection workflow](exploring_model.md#inspecting-the-model)
+Use the [tested inspection workflow](../how_to/exploring_model.md#inspecting-the-model)
 to list components on the root or an area without counting nested fields twice.
 It requires no solver and shows how to inspect individual indices and bounds.
 

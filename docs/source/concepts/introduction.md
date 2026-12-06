@@ -37,7 +37,7 @@ An illustrative figure below shows the flow from inputs to optimization results,
 - Thermal generator parameters
 - Optional import/export capacity and price data
 - System scalars (discount rate, carbon targets, etc.)
-- [Click here for detailed input files description](inputs.md)
+- [Click here for detailed input files description](../data_inputs/inputs.md)
 
 ### Outputs
 
@@ -67,8 +67,8 @@ Subject to:
 ## Model Components
 SDOM uses at its core [Pyomo](https://pyomo.readthedocs.io/en/stable/index.html).
 The SDOM Pyomo model groups technology components in blocks. See
-[Pyomo Model Blocks and Input Provenance](pyomo_model_structure.md) for the
-inventory, or [Exploring the Pyomo Model](exploring_model.md) to inspect one.
+[Pyomo Model Blocks and Input Provenance](../developer_guide/pyomo_model_structure.md) for the
+inventory, or [Exploring the Pyomo Model](../how_to/exploring_model.md) to inspect one.
 
 ## Key Features
 
@@ -104,6 +104,6 @@ inventory, or [Exploring the Pyomo Model](exploring_model.md) to inspect one.
 
 ## Next Steps
 
-- [Learn about input data requirements](inputs.md)
-- [Run your first SDOM optimization](running_and_outputs.md)
-- [Explore the Pyomo model structure](exploring_model.md)
+- [Learn about input data requirements](../data_inputs/inputs.md)
+- [Run your first SDOM optimization](../how_to/running_and_outputs.md)
+- [Explore the Pyomo model structure](../how_to/exploring_model.md)

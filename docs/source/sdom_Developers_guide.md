@@ -35,7 +35,7 @@ uv sync --group dev
 
 HiGHS is included. CBC uses a separate platform executable; Xpress uses
 `uv sync --extra xpress` and requires a license. See
-[solver configuration](user_guide/running_and_outputs.md#solver-configuration).
+[solver configuration](how_to/running_and_outputs.md#solver-configuration).
 For adapter development, use `uv sync --group dev --extra infrasys` and keep
 `--extra infrasys` on the corresponding `uv run` commands.
 
@@ -612,9 +612,9 @@ operation, costs, and other summary metrics in system-level DataFrames.
 top-level network with a signed flow for each line and hour, and uses one child
 Pyomo block per area for the reusable technology formulations.
 
-See the [Zonal formulation](user_guide/zonal_math_formulation.md#network-constraints)
+See the [Zonal formulation](formulation/zonal_math_formulation.md#network-constraints)
 for the balances, directional limits, and operating hurdle costs. See the
-[Zonal root block](user_guide/pyomo_model_structure.md#zonal-root) for ownership.
+[Zonal root block](developer_guide/pyomo_model_structure.md#zonal-root) for ownership.
 
 Zonal initialization currently rejects enabled imports/exports and resiliency
 formulations. These limitations are intentional guardrails, not input-loader

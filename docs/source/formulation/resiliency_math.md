@@ -8,7 +8,7 @@ module:
 - **(O)** Per-hour outage economic dispatch (slack + penalty).
 
 Resiliency metrics are derived from the family of solutions to (O). The
-narrative usage guide is in {doc}`resiliency`.
+narrative usage guide is in {doc}`../tutorials/resiliency`.
 
 ---
 
@@ -514,4 +514,4 @@ breaking the existing unweighted metric names.
 
 The empirical distribution $\lbrace EUE(h) \rbrace_{h \in \mathcal{H}}$ is
 exposed via {class}`~sdom.resiliency.ResiliencyResults` and underlies the
-histogram / ECDF / exceedance plots described in {doc}`resiliency`.
+histogram / ECDF / exceedance plots described in {doc}`../tutorials/resiliency`.

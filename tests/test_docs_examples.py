@@ -164,11 +164,11 @@ def check_resiliency(_result, tmp_path):
 PUBLISHED_EXAMPLES = {
     "tutorials/copperplate": ("copperplate", check_copperplate, [()], True),
     "tutorials/two_area_zonal": ("zonal", check_zonal, [()], True),
-    "user_guide/exploring_model": ("inspect_model", check_inspection, [("copperplate",), ("zonal",)], False),
-    "user_guide/running_and_outputs": ("export_and_plot", check_export_and_plot, [("--areas", "A1")], False),
-    "user_guide/infrasys_integration": ("system_results", check_system_results, [("copperplate",), ("zonal",)], True),
-    "user_guide/parametric_analysis": ("sensitivity", check_sensitivity, [()], True),
-    "user_guide/resiliency": ("resiliency", check_resiliency, [()], False),
+    "how_to/exploring_model": ("inspect_model", check_inspection, [("copperplate",), ("zonal",)], False),
+    "how_to/running_and_outputs": ("export_and_plot", check_export_and_plot, [("--areas", "A1")], False),
+    "how_to/infrasys_integration": ("system_results", check_system_results, [("copperplate",), ("zonal",)], True),
+    "tutorials/parametric_analysis": ("sensitivity", check_sensitivity, [()], True),
+    "tutorials/resiliency": ("resiliency", check_resiliency, [()], False),
 }
 
 

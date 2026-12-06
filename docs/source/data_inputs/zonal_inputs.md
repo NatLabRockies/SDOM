@@ -71,8 +71,8 @@ Supplied blank, nonnumeric, nonfinite, and duplicate rates fail with a
 parameter-naming error. Finite negative rates reward curtailment and may
 materially alter dispatch and investment. See
 [validation and append-only example](inputs.md#optional-curtailment-cost-scalars),
-[area objective contributions](zonal_math_formulation.md#objective), and
-[area/system cost reporting](running_and_outputs.md#curtailment-cost-totals).
+[area objective contributions](../formulation/zonal_math_formulation.md#objective), and
+[area/system cost reporting](../how_to/running_and_outputs.md#curtailment-cost-totals).
 
 ## Optional Local Capacity Margin
 
@@ -98,11 +98,11 @@ through scheduled imports, but a positive margin still requires local upward
 headroom. Unused remote capability and spare line capacity do not provide
 additional reserve transfers. External imports/exports remain unsupported in
 zonal mode. Existing network and energy-balance equations are unchanged.
-See [capability equations](zonal_math_formulation.md#optional-local-capacity-margin).
+See [capability equations](../formulation/zonal_math_formulation.md#optional-local-capacity-margin).
 
 | Parameter | Meaning | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `capacity_marging_fraction` | Shared optional margin, default `0.0`; applies to each area's gross hourly demand when enabled. | Dimensionless fraction | float | $m$ in the [local capacity-margin requirement](zonal_math_formulation.md#optional-local-capacity-margin). |
+| `capacity_marging_fraction` | Shared optional margin, default `0.0`; applies to each area's gross hourly demand when enabled. | Dimensionless fraction | float | $m$ in the [local capacity-margin requirement](../formulation/zonal_math_formulation.md#optional-local-capacity-margin). |
 
 Storage contributes credited supply MW bounded by installed discharge power
 and beginning-of-hour SOC. This is not an upward reserve award and does not
@@ -124,7 +124,7 @@ Copperplate aggregation preserves each plant's fractions separately without
 averaging or capacity weighting. No additional per-area profile registry exists.
 
 See the [column and unit table](inputs.md#optional-hourly-thermal-minimum-dispatch)
-and [per-area thermal minimum-dispatch equations](zonal_math_formulation.md#optional-thermal-minimum-dispatch).
+and [per-area thermal minimum-dispatch equations](../formulation/zonal_math_formulation.md#optional-thermal-minimum-dispatch).
 
 ### areas.csv
 
@@ -138,8 +138,8 @@ endpoints reference the declared or inferred IDs; they do not create areas.
 
 | Column | Meaning | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `area_id` | Area identifier (primary key). | Not applicable; identifier | string | Defines index $a$ in the [area set](zonal_math_formulation.md#sets) and [per-area supply balance](zonal_math_formulation.md#per-area-supply-balance). |
-| `description` | Free-text area description. | Not applicable; metadata | string | No optimization equation; descriptive metadata for the [area set](zonal_math_formulation.md#sets). |
+| `area_id` | Area identifier (primary key). | Not applicable; identifier | string | Defines index $a$ in the [area set](../formulation/zonal_math_formulation.md#sets) and [per-area supply balance](../formulation/zonal_math_formulation.md#per-area-supply-balance). |
+| `description` | Free-text area description. | Not applicable; metadata | string | No optimization equation; descriptive metadata for the [area set](../formulation/zonal_math_formulation.md#sets). |
 
 Example:
 
@@ -159,9 +159,9 @@ not a one-way restriction. See the {ref}`signed-flow bounds <zonal-flow-bounds>`
 
 | Column | Meaning | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `line_id` | Unique line identifier matching line-capacity columns. | Not applicable; identifier | string | Defines index $l$ in the [line set](zonal_math_formulation.md#sets) and [network capacity constraints](zonal_math_formulation.md#network-constraints). |
-| `from_area` | Stored origin area of the line's positive-flow direction. | Not applicable; identifier | string | Defines $\mathcal L_{out}(a)$ and signed outflow in [per-area supply balance](zonal_math_formulation.md#per-area-supply-balance). |
-| `to_area` | Stored destination area of the line's positive-flow direction. | Not applicable; identifier | string | Defines $\mathcal L_{in}(a)$ and signed inflow in [per-area supply balance](zonal_math_formulation.md#per-area-supply-balance). |
+| `line_id` | Unique line identifier matching line-capacity columns. | Not applicable; identifier | string | Defines index $l$ in the [line set](../formulation/zonal_math_formulation.md#sets) and [network capacity constraints](../formulation/zonal_math_formulation.md#network-constraints). |
+| `from_area` | Stored origin area of the line's positive-flow direction. | Not applicable; identifier | string | Defines $\mathcal L_{out}(a)$ and signed outflow in [per-area supply balance](../formulation/zonal_math_formulation.md#per-area-supply-balance). |
+| `to_area` | Stored destination area of the line's positive-flow direction. | Not applicable; identifier | string | Defines $\mathcal L_{in}(a)$ and signed inflow in [per-area supply balance](../formulation/zonal_math_formulation.md#per-area-supply-balance). |
 | `hurdle_rateFT` | Optional charge for positive (from-to) transfers; default zero. | USD/MWh | finite nonnegative float | $r_l^{FT}$ in {ref}`directional hurdle costs <zonal-hurdle-costs>`. |
 | `hurdle_rateTF` | Optional charge for negative (to-from) transfers; default zero. | USD/MWh | finite nonnegative float | $r_l^{TF}$ in {ref}`directional hurdle costs <zonal-hurdle-costs>`. |
 
@@ -206,9 +206,9 @@ in the tables and stores the limits as `(line_id, hour)` parameters.
 
 | File | Column | Meaning | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- | --- |
-| Both line-cap files | `*Hour` | One-based hourly index. | Hour index; one-hour steps | int | Index $h$ in [network capacity constraints](zonal_math_formulation.md#network-constraints). |
-| `LineCap_FT.csv` | `<line_id>` | Maximum power in the stored `from_area` to `to_area` direction. | MW | float | $\overline F^{FT}_{l,h}$ in [network limits](zonal_math_formulation.md#network-constraints): $f_{l,h} \le \overline F^{FT}_{l,h}$. |
-| `LineCap_TF.csv` | `<line_id>` | Maximum power in the reverse direction. | MW | float | $\overline F^{TF}_{l,h}$ in [network limits](zonal_math_formulation.md#network-constraints): $-f_{l,h} \le \overline F^{TF}_{l,h}$. |
+| Both line-cap files | `*Hour` | One-based hourly index. | Hour index; one-hour steps | int | Index $h$ in [network capacity constraints](../formulation/zonal_math_formulation.md#network-constraints). |
+| `LineCap_FT.csv` | `<line_id>` | Maximum power in the stored `from_area` to `to_area` direction. | MW | float | $\overline F^{FT}_{l,h}$ in [network limits](../formulation/zonal_math_formulation.md#network-constraints): $f_{l,h} \le \overline F^{FT}_{l,h}$. |
+| `LineCap_TF.csv` | `<line_id>` | Maximum power in the reverse direction. | MW | float | $\overline F^{TF}_{l,h}$ in [network limits](../formulation/zonal_math_formulation.md#network-constraints): $-f_{l,h} \le \overline F^{TF}_{l,h}$. |
 
 Excerpt from both directional files in `Data/zonal_test` (the two limits
 happen to be equal). At hour 1, `L_A1_A2` can carry up to 500 MW in either
@@ -234,7 +234,7 @@ areas. Do not use blank owners: they are not assigned to an area.
 
 | Column | Meaning | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `area_id` | Owner of each VRE site or thermal plant; other fields retain the [base input schemas](inputs.md). | Not applicable; identifier | string | Assigns plants to each area in [supply balance](zonal_math_formulation.md#per-area-supply-balance), [thermal floors](zonal_math_formulation.md#optional-thermal-minimum-dispatch), and [capacity margin](zonal_math_formulation.md#optional-local-capacity-margin). |
+| `area_id` | Owner of each VRE site or thermal plant; other fields retain the [base input schemas](inputs.md). | Not applicable; identifier | string | Assigns plants to each area in [supply balance](../formulation/zonal_math_formulation.md#per-area-supply-balance), [thermal floors](../formulation/zonal_math_formulation.md#optional-thermal-minimum-dispatch), and [capacity margin](../formulation/zonal_math_formulation.md#optional-local-capacity-margin). |
 
 For `CapSolar.csv` and `CapWind.csv`, `capacity` (lowercase) remains the installed-capacity upper bound in MW. The optional canonical `MinCapacity` column is the installed-capacity lower bound in MW. If the column is omitted or its value is blank or `NaN`, SDOM uses `0` MW. Provided values must be finite and satisfy `0 <= MinCapacity <= capacity`; `capacity = 0` is valid only when `MinCapacity` is omitted, blank, `NaN`, or `0`. In the Infrasys System interface, this lower bound maps to `min_active_power`.
 
@@ -273,10 +273,10 @@ to every area: existing daily/monthly names enforce energy equality, while
 explicit `UpperBound` names allow unused period energy. Area budgets remain
 unscaled; `AlphaLargHy` scales hourly bounds only.
 `@area_id@` assigns each profile or storage technology to an area in
-[per-area supply balance](zonal_math_formulation.md#per-area-supply-balance)
-and [local capacity margin](zonal_math_formulation.md#optional-local-capacity-margin).
+[per-area supply balance](../formulation/zonal_math_formulation.md#per-area-supply-balance)
+and [local capacity margin](../formulation/zonal_math_formulation.md#optional-local-capacity-margin).
 The clean-share target still uses the
-[system-wide clean-share constraint](zonal_math_formulation.md#system-wide-clean-share-constraint).
+[system-wide clean-share constraint](../formulation/zonal_math_formulation.md#system-wide-clean-share-constraint).
 
 Example:
 
@@ -296,9 +296,9 @@ factor column is assigned to an area through the matching `sc_gid` record in
 `CapSolar.csv` or `CapWind.csv`; those capacity tables therefore require an
 `area_id` column in zonal mode.
 
-The capacity-factor units and [PV/wind availability equations](sdom_math_formulation.md#vre-balance-constraints)
+The capacity-factor units and [PV/wind availability equations](../formulation/sdom_math_formulation.md#vre-balance-constraints)
 are unchanged; each area's factors also enter
-[local capacity margin](zonal_math_formulation.md#optional-local-capacity-margin).
+[local capacity margin](../formulation/zonal_math_formulation.md#optional-local-capacity-margin).
 
 ## Zonal Support Boundaries
 

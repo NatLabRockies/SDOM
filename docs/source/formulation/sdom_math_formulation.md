@@ -204,7 +204,7 @@ Both charge and discharge power capacity variables exist for **all** storage tec
 The cost coefficients below use USD/MW, USD/MWh, and USD/MW/year.
 CSV CAPEX and fixed O&M in USD/kW, USD/kWh, and USD/kW/year are multiplied
 by 1000 before use; VRE `trans_cap_cost` is already USD/MW and is not
-multiplied by 1000. The [input tables](inputs.md) specify the CSV units.
+multiplied by 1000. The [input tables](../data_inputs/inputs.md) specify the CSV units.
 
 Fixed terms are annualized CAPEX plus one year of FOM. Variable,
 trade, and curtailment terms are USD over the actual modeled hours;

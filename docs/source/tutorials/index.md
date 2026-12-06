@@ -10,7 +10,7 @@ evaluate outages in the resiliency tutorial. For lookup tasks, use the
 
 copperplate
 two_area_zonal
-Zonal model guide <../user_guide/zonal_model>
-Sensitivity studies <../user_guide/parametric_analysis>
-Resiliency assessment <../user_guide/resiliency>
+Zonal model guide <zonal_model>
+Sensitivity studies <parametric_analysis>
+Resiliency assessment <resiliency>
 ```

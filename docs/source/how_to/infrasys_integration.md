@@ -181,7 +181,7 @@ attributes. Use a distinct `run_id` for each result set retained on a System.
 Check for `optimal` in the terminal, `system.json`, 24 rows in the exported
 dispatch CSV, and PNGs under `plots/`.
 
-All four [hydro budget choices](inputs.md#large-hydropower) are supported, retaining
+All four [hydro budget choices](../data_inputs/inputs.md#large-hydropower) are supported, retaining
 the exact formulation selection as well as daily/monthly period metadata. The
 system-wide hydro-curtailment rows are stored as `SDOMSummaryMetricResult`
 attributes and reconstructed into `summary_df`, preserving technology `Hydro`
@@ -253,7 +253,7 @@ flowchart LR
     Attached --> Sensitivity[Sensitivity plots]
 ```
 
-Follow the [tested sensitivity tutorial](parametric_analysis.md#quick-start-example)
+Follow the [tested sensitivity tutorial](../tutorials/parametric_analysis.md#quick-start-example)
 to see how to run, attach, and plot two cases using a shared `run_id`.
 
 ## Migrating a dict workflow

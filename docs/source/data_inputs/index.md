@@ -7,8 +7,8 @@ column conventions.
 ```{toctree}
 :maxdepth: 1
 
-Shared scenario inputs <../user_guide/inputs>
-Zonal inputs <../user_guide/zonal_inputs>
+Shared scenario inputs <inputs>
+Zonal inputs <zonal_inputs>
 ```
 
 For export tables and units, see the {ref}`outputs reference <sdom-outputs>`.

@@ -11,7 +11,10 @@ import subprocess
 import sys
 import tomllib
 from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
+from posixpath import dirname, join, normpath
+from urllib.parse import unquote, urlsplit
 
 import pandas as pd
 import pytest
@@ -119,7 +122,7 @@ def test_infrasys_documentation_is_linked_and_mermaid_is_enabled():
     """Test that infrasys workflow docs are discoverable and render diagrams."""
     repo_root = Path(__file__).parent.parent
     source_dir = repo_root / "docs" / "source"
-    user_guide_path = source_dir / "user_guide" / "infrasys_integration.md"
+    user_guide_path = source_dir / "how_to" / "infrasys_integration.md"
     api_path = source_dir / "api" / "infrasys_integration.md"
     conf_text = (source_dir / "conf.py").read_text(encoding="utf-8")
 
@@ -146,7 +149,7 @@ def test_hydro_formulation_documentation_matches_registered_semantics(formulatio
     from sdom.constants import HYDRO_FORMULATION_METADATA
 
     source_dir = Path(__file__).parent.parent / "docs" / "source"
-    inputs = (source_dir / "user_guide" / "inputs.md").read_text(encoding="utf-8")
+    inputs = (source_dir / "data_inputs" / "inputs.md").read_text(encoding="utf-8")
     rows = [line for line in inputs.splitlines() if line.startswith(f"| hydro | {formulation} |")]
     assert len(rows) == 1
     metadata = HYDRO_FORMULATION_METADATA[formulation]
@@ -155,17 +158,17 @@ def test_hydro_formulation_documentation_matches_registered_semantics(formulatio
     assert metadata.budget_sense is not None
     assert metadata.budget_sense.replace("_", " ") in description
     for path in [
-        source_dir / "user_guide" / "sdom_math_formulation.md",
+        source_dir / "formulation" / "sdom_math_formulation.md",
         source_dir / "api" / "models.md",
         source_dir / "api" / "utilities.md",
     ]:
         assert formulation in path.read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("filename", ["running_and_outputs.md", "sdom_math_formulation.md"])
+@pytest.mark.parametrize("filename", ["how_to/running_and_outputs.md", "formulation/sdom_math_formulation.md"])
 def test_hydro_reporting_documentation_uses_exact_system_summary_schema(filename):
     """Document both hydro rows with the same technology and units as export."""
-    source_dir = Path(__file__).parent.parent / "docs" / "source" / "user_guide"
+    source_dir = Path(__file__).parent.parent / "docs" / "source"
     text = (source_dir / filename).read_text(encoding="utf-8")
     rows = [
         tuple(cell.strip().strip("`") for cell in line.split("|")[1:-1])
@@ -180,19 +183,19 @@ def test_hydro_reporting_documentation_uses_exact_system_summary_schema(filename
 
 @pytest.mark.parametrize("parameter", ["SolarCurtailmentCost", "WindCurtailmentCost", "HydroCurtailmentCost"])
 def test_curtailment_scalar_documentation_links_to_objective_equation(parameter):
-    source = Path(__file__).parent.parent / "docs" / "source" / "user_guide"
+    source = Path(__file__).parent.parent / "docs" / "source" / "data_inputs"
     text = (source / "inputs.md").read_text(encoding="utf-8")
     rows = [line for line in text.splitlines() if line.startswith(f"| `{parameter}` |")]
     assert len(rows) == 1
     assert "USD/MWh" in rows[0]
     assert "0.0" in rows[0]
     links = re.findall(r"\]\(([^)]+)\)", rows[0])
-    assert "sdom_math_formulation.md#curtailment-costs" in links
+    assert "../formulation/sdom_math_formulation.md#curtailment-costs" in links
 
 
-@pytest.mark.parametrize("filename", ["running_and_outputs.md", "sdom_math_formulation.md"])
+@pytest.mark.parametrize("filename", ["how_to/running_and_outputs.md", "formulation/sdom_math_formulation.md"])
 def test_curtailment_cost_documentation_uses_exact_summary_schema(filename):
-    source = Path(__file__).parent.parent / "docs" / "source" / "user_guide"
+    source = Path(__file__).parent.parent / "docs" / "source"
     rows = [
         tuple(cell.strip().strip("`") for cell in line.split("|")[1:-1])
         for line in (source / filename).read_text(encoding="utf-8").splitlines()
@@ -210,7 +213,7 @@ def test_pyomo_diagrams_use_standard_markdown_mermaid_fences():
     """Expose diagrams to Markdown preview Mermaid renderers as language fences."""
     markdown_it = pytest.importorskip("markdown_it", reason="Install documentation dependencies with uv sync --group docs")
     root = Path(__file__).resolve().parents[1]
-    reference = (root / "docs" / "source" / "user_guide" / "pyomo_model_structure.md").read_text(
+    reference = (root / "docs" / "source" / "developer_guide" / "pyomo_model_structure.md").read_text(
         encoding="utf-8"
     )
     diagrams = [
@@ -225,7 +228,7 @@ def test_pyomo_diagrams_use_standard_markdown_mermaid_fences():
 def test_pyomo_block_reference_covers_constructed_fields(scenario):
     """Verify documented ownership and field types against real model construction."""
     root = Path(__file__).resolve().parents[1]
-    reference = (root / "docs" / "source" / "user_guide" / "pyomo_model_structure.md").read_text(
+    reference = (root / "docs" / "source" / "developer_guide" / "pyomo_model_structure.md").read_text(
         encoding="utf-8"
     )
     zonal = scenario.endswith("zonal")
@@ -316,16 +319,21 @@ def test_docs_build_html(tmp_path):
         print("STDERR:", result.stderr)
     
     assert result.returncode == 0, f"Documentation build failed: {result.stderr}"
+    unresolved = [
+        line for line in result.stderr.splitlines()
+        if "[myst.xref_missing]" in line or "[docutils]" in line and "Unknown target name" in line
+    ]
+    assert not unresolved, "\n".join(unresolved)
     
     # Check that index.html was created
     index_html = build_dir / "index.html"
     assert index_html.exists(), "index.html not generated"
-    hydro_html = (build_dir / "user_guide" / "sdom_math_formulation.html").read_text(encoding="utf-8")
+    hydro_html = (build_dir / "formulation" / "sdom_math_formulation.html").read_text(encoding="utf-8")
     for anchor in [
         "energy-budget-equality", "energy-budget-upper-bound", "hydro-curtailment-reporting", "curtailment-costs"
     ]:
         assert f'id="{anchor}"' in hydro_html, f"Hydro documentation anchor not rendered: {anchor}"
-    structure_html = (build_dir / "user_guide" / "pyomo_model_structure.html").read_text(encoding="utf-8")
+    structure_html = (build_dir / "developer_guide" / "pyomo_model_structure.html").read_text(encoding="utf-8")
     for anchor in ["composition-and-conventions", "host", "pv-and-wind", "storage", "resiliency", "zonal-root"]:
         assert f'id="{anchor}"' in structure_html
     assert len(re.findall(r'<pre\s+class="mermaid"', structure_html)) == 15
@@ -338,25 +346,23 @@ def test_docs_build_html(tmp_path):
         ],
         "tutorials/index.html": [
             "copperplate.html", "two_area_zonal.html",
-            "../user_guide/zonal_model.html", "../user_guide/parametric_analysis.html",
-            "../user_guide/resiliency.html",
+            "zonal_model.html", "parametric_analysis.html", "resiliency.html",
         ],
         "how_to/index.html": [
-            "prepare_scenario.html", "../user_guide/running_and_outputs.html", "../user_guide/infrasys_integration.html",
-            "../user_guide/exploring_model.html",
+            "prepare_scenario.html", "running_and_outputs.html", "infrasys_integration.html",
+            "exploring_model.html",
         ],
-        "concepts/index.html": ["../user_guide/introduction.html"],
+        "concepts/index.html": ["introduction.html"],
         "formulation/index.html": [
-            "../user_guide/sdom_math_formulation.html", "../user_guide/zonal_math_formulation.html",
-            "../user_guide/resiliency_math.html",
+            "sdom_math_formulation.html", "zonal_math_formulation.html", "resiliency_math.html",
         ],
-        "data_inputs/index.html": ["../user_guide/inputs.html", "../user_guide/zonal_inputs.html"],
+        "data_inputs/index.html": ["inputs.html", "zonal_inputs.html"],
         "api/index.html": [
             "core.html", "results.html", "models.html", "io_manager.html", "utilities.html",
             "parametric.html", "resiliency.html", "infrasys_integration.html",
         ],
         "developer_guide/index.html": [
-            "../sdom_Developers_guide.html", "../user_guide/pyomo_model_structure.html",
+            "../sdom_Developers_guide.html", "pyomo_model_structure.html",
             "../parametric_implementation.html",
         ],
     }
@@ -370,36 +376,51 @@ def test_docs_build_html(tmp_path):
         for target in targets:
             assert (build_dir / page).parent.joinpath(target).is_file(), f"{page} links to missing {target}"
 
-    legacy_fragments = {
+    public_fragments = {
         "index.html": ["installation", "quick-start", "system-first-quick-start"],
-        "user_guide/inputs.html": ["required-files", "optional-curtailment-cost-scalars"],
-        "user_guide/zonal_inputs.html": ["interconnections-csv", "network-selector"],
-        "user_guide/zonal_math_formulation.html": ["network-constraints", "directional-hurdle-costs"],
-        "user_guide/running_and_outputs.html": [
+        "concepts/introduction.html": ["overview", "simplified-mathematical-formulation"],
+        "data_inputs/inputs.html": [
+            "required-files", "formulations-configuration", "large-hydropower", "optional-curtailment-cost-scalars",
+        ],
+        "data_inputs/zonal_inputs.html": ["interconnections-csv", "network-selector", "validation-summary"],
+        "developer_guide/pyomo_model_structure.html": ["inspecting-actual-ownership", "zonal-root"],
+        "formulation/resiliency_math.html": ["objective-functions", "constraints"],
+        "formulation/sdom_math_formulation.html": ["objective-function", "curtailment-costs"],
+        "formulation/zonal_math_formulation.html": ["network-constraints", "directional-hurdle-costs"],
+        "how_to/running_and_outputs.html": [
             "running-an-optimization", "solver-configuration", "outputs-results",
             "marginal-prices", "visualising-results", "infeasible-solutions",
         ],
-        "user_guide/parametric_analysis.html": ["quick-start-example", "sample-results-of-this-example"],
-        "user_guide/resiliency.html": ["inputs", "quickstart", "results"],
-        "user_guide/exploring_model.html": ["inspecting-the-model", "model-architecture"],
-        "user_guide/infrasys_integration.html": [
+        "tutorials/parametric_analysis.html": ["quick-start-example", "sample-results-of-this-example"],
+        "tutorials/resiliency.html": ["inputs", "quickstart", "results"],
+        "tutorials/zonal_model.html": ["when-to-use-zonal-mode", "run-example"],
+        "how_to/exploring_model.html": ["inspecting-the-model", "model-architecture"],
+        "how_to/infrasys_integration.html": [
             "data-model", "copperplate-workflow", "zonal-workflow", "migrating-a-dict-workflow",
         ],
         "sdom_Developers_guide.html": ["repository-structure-and-responsibilities", "testing-and-documentation"],
         "api/infrasys_integration.html": ["system-loading-and-source-data"],
     }
-    for page, anchors in legacy_fragments.items():
+    for page, anchors in public_fragments.items():
         html = (build_dir / page).read_text(encoding="utf-8")
         for anchor in anchors:
             assert f'id="{anchor}"' in html, f"Missing public target {page}#{anchor}"
 
+    moved_pages = set(public_fragments) - {"index.html", "sdom_Developers_guide.html", "api/infrasys_integration.html"}
+    assert {page.name for page in (build_dir / "user_guide").glob("*.html")} == {
+        Path(page).name for page in moved_pages
+    }
+    for page in moved_pages:
+        legacy = build_dir / "user_guide" / Path(page).name
+        assert HtmlTargets(legacy).links == {f"../{page}"}, f"Wrong redirect destination for {legacy.name}"
+
     section_links = {
         "getting_started/index.html": [
-            "../user_guide/running_and_outputs.html#troubleshooting",
+            "../how_to/running_and_outputs.html#troubleshooting",
         ],
-        "user_guide/exploring_model.html": ["pyomo_model_structure.html#zonal-root"],
-        "user_guide/pyomo_model_structure.html": ["exploring_model.html#inspecting-the-model"],
-        "data_inputs/index.html": ["../user_guide/running_and_outputs.html#sdom-outputs"],
+        "how_to/exploring_model.html": ["../developer_guide/pyomo_model_structure.html#zonal-root"],
+        "developer_guide/pyomo_model_structure.html": ["../how_to/exploring_model.html#inspecting-the-model"],
+        "data_inputs/index.html": ["../how_to/running_and_outputs.html#sdom-outputs"],
     }
     getting_started = (build_dir / "getting_started" / "index.html").read_text(encoding="utf-8")
     assert 'href="../tutorials/copperplate.html"' in getting_started.split('role="main"', 1)[1]
@@ -411,7 +432,6 @@ def test_docs_build_html(tmp_path):
             target_html = (build_dir / page).parent.joinpath(target).read_text(encoding="utf-8")
             assert f'id="{anchor}"' in target_html, f"Missing target for {link}"
 
-    guide = build_dir / "user_guide"
     input_equation_pairs = {
         ("inputs", "sdom_math_formulation"): [
             ("input-demand", "planning-balance"),
@@ -437,12 +457,12 @@ def test_docs_build_html(tmp_path):
     }
     for (inputs, math), pairs in input_equation_pairs.items():
         inputs_body, math_body = (
-            (guide / f"{page}.html").read_text(encoding="utf-8").split('role="main"', 1)[1]
-            for page in (inputs, math)
+            (build_dir / section / f"{page}.html").read_text(encoding="utf-8").split('role="main"', 1)[1]
+            for section, page in (("data_inputs", inputs), ("formulation", math))
         )
         for input_id, equation_id in pairs:
-            input_target = f"{inputs}.html#{input_id}"
-            equation_target = f"{math}.html#{equation_id}"
+            input_target = f"../data_inputs/{inputs}.html#{input_id}"
+            equation_target = f"../formulation/{math}.html#{equation_id}"
             assert f'id="{input_id}"' in inputs_body, f"Missing target {input_target}"
             assert f'id="{equation_id}"' in math_body, f"Missing target {equation_target}"
             assert f'href="{equation_target}"' in inputs_body, f"{inputs} does not link to {equation_target}"
@@ -450,6 +470,51 @@ def test_docs_build_html(tmp_path):
 
     for page, (name, _, _, _) in PUBLISHED_EXAMPLES.items():
         assert_published_example(build_dir / f"{page}.html", docs_dir / "examples" / f"{name}.py")
+
+    assert not (broken := broken_internal_links(build_dir)), "\n".join(broken)
+
+
+class HtmlTargets(HTMLParser):
+    def __init__(self, page: Path):
+        super().__init__()
+        self.ids: set[str] = set()
+        self.links: set[str] = set()
+        self.feed(page.read_text(encoding="utf-8"))
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if anchor := attributes.get("id"):
+            self.ids.add(anchor)
+        if tag == "a" and (href := attributes.get("href")):
+            self.links.add(href)
+
+
+def broken_internal_links(build_dir: Path) -> list[str]:
+    files = {path.relative_to(build_dir).as_posix() for path in build_dir.rglob("*") if path.is_file()}
+    pages = {path: HtmlTargets(build_dir / path) for path in files if path.endswith(".html")}
+    broken = []
+    for path, page in pages.items():
+        for href in page.links:
+            url = urlsplit(href)
+            if url.scheme or url.netloc:
+                continue
+            target = normpath(join(dirname(path), unquote(url.path))) if url.path else path
+            if target not in files and join(target, "index.html") in files:
+                target = join(target, "index.html")
+            fragment = unquote(url.fragment)
+            if target not in files or (fragment and target in pages and fragment not in pages[target].ids):
+                broken.append(f"{path} -> {href}")
+    return sorted(broken)
+
+
+def test_broken_internal_links_distinguishes_local_targets_from_external_ones(tmp_path):
+    (tmp_path / "index.html").write_text(
+        '<a href="#present">OK</a><span id="present"></span>'
+        '<a href="#missing">Broken anchor</a><a href="gone.html">Broken page</a>'
+        '<a href="https://example.com/gone.html">External</a>',
+        encoding="utf-8",
+    )
+    assert broken_internal_links(tmp_path) == ["index.html -> #missing", "index.html -> gone.html"]
 
 
 def test_guide_python_uses_registered_includes_or_labelled_fragments():
@@ -589,21 +654,13 @@ def test_api_documentation_files_exist():
         assert api_file.exists(), f"API documentation file {filename} not found"
 
 
-def test_user_guide_files_exist():
-    """Test that user guide files exist."""
-    repo_root = Path(__file__).parent.parent
-    guide_dir = repo_root / "docs" / "source" / "user_guide"
-    
-    expected_files = [
-        "introduction.md",
-        "inputs.md",
-        "running_and_outputs.md",
-        "exploring_model.md"
-    ]
-    
-    for filename in expected_files:
-        guide_file = guide_dir / filename
-        assert guide_file.exists(), f"User guide file {filename} not found"
+def test_section_sources_replace_user_guide():
+    source = Path(__file__).resolve().parents[1] / "docs" / "source"
+    assert not (source / "user_guide").exists()
+    assert (source / "concepts" / "introduction.md").is_file()
+    assert (source / "data_inputs" / "inputs.md").is_file()
+    assert (source / "how_to" / "running_and_outputs.md").is_file()
+    assert (source / "how_to" / "exploring_model.md").is_file()
 
 
 if __name__ == "__main__":

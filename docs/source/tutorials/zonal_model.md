@@ -13,7 +13,7 @@ Use zonal mode when you need:
 ## Minimal Setup
 
 Follow [Prepare a scenario](../how_to/prepare_scenario.md) with the Zonal
-fixture. Use the [Zonal input specification](zonal_inputs.md) for network
+fixture. Use the [Zonal input specification](../data_inputs/zonal_inputs.md) for network
 selection, area ownership, and the {ref}`interconnections columns <zonal-interface-orientation>`,
 including optional directional hurdle rates.
 
@@ -25,13 +25,13 @@ signed flow against both directional capacity inputs.
 
 ## Pyomo Object Access
 
-Use [Exploring the Pyomo Model](exploring_model.md#inspecting-the-model) to
+Use [Exploring the Pyomo Model](../how_to/exploring_model.md#inspecting-the-model) to
 locate area balances and root-level flow constraints. See the
-[Zonal block reference](pyomo_model_structure.md#zonal-root) for ownership.
+[Zonal block reference](../developer_guide/pyomo_model_structure.md#zonal-root) for ownership.
 
 ## Results and Outputs
 
-Read the [Zonal result guide](running_and_outputs.md#zonal-results-access)
+Read the [Zonal result guide](../how_to/running_and_outputs.md#zonal-results-access)
 for area tables, interregional exchanges, and plotting.
 
 ## Known Limits (Current Scope)

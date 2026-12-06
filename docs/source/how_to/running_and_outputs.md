@@ -41,7 +41,7 @@ See the [Results API Reference](../api/results.md) for full documentation.
 ### Shorter Time Horizons
 
 Use `n_hours=24` for a short fixture check or `n_hours=168` for a week when
-compatible with your inputs. [Hydro budget formulations](inputs.md#large-hydropower)
+compatible with your inputs. [Hydro budget formulations](../data_inputs/inputs.md#large-hydropower)
 require complete periods; check the build log and actual hours for adjustments.
 
 ## Solver Configuration
@@ -117,7 +117,7 @@ energy across areas before division, not area percentages. Equality budgets
 report zero within numerical tolerance, zero total budgets report `0%`, and
 run-of-river reports zero. The rows are system-wide, not additions to per-area
 summaries; existing VRE rows and units are unchanged. See
-[hydro curtailment reporting](sdom_math_formulation.md#hydro-curtailment-reporting)
+[hydro curtailment reporting](../formulation/sdom_math_formulation.md#hydro-curtailment-reporting)
 for the equations and residual-validation policy.
 
 ### Curtailment cost totals
@@ -147,7 +147,7 @@ checks remain unchanged. In particular, a reported TWh value is not directly
 multipliable by a USD/MWh rate without multiplying by $10^6$, and tiny reporting
 normalizations do not alter objective expressions. Hydro cost means unused
 unscaled upper-bound period budgets, not water spill or hourly clipping.
-See [curtailment equations](sdom_math_formulation.md#curtailment-costs) and
+See [curtailment equations](../formulation/sdom_math_formulation.md#curtailment-costs) and
 [structured cost access](../api/results.md#accessing-cost-breakdown).
 
 ### Individual thermal dispatch
@@ -461,7 +461,7 @@ was written even though the area-specific charts show only `A1`.
 
 These images are from the base case (`GenMix_Target=1.0`, storage power-CAPEX
 factor `1.0`, load factor `1.0`) of the
-[168-hour zonal sensitivity example](parametric_analysis.md#sample-results-of-this-example).
+[168-hour zonal sensitivity example](../tutorials/parametric_analysis.md#sample-results-of-this-example).
 They use integration-test inputs, not a calibrated real-world power system.
 Generation totals cover seven days, not a full year.
 
@@ -495,10 +495,10 @@ Generation totals cover seven days, not a full year.
 
 To run multi-dimensional parameter sweeps in parallel (e.g., sweeping `GenMix_Target`, storage CAPEX, or load growth factors), use the built-in `ParametricStudy` API.
 
-See the dedicated guide: [Parametric & Sensitivity Analysis](parametric_analysis.md)
+See the dedicated guide: [Parametric & Sensitivity Analysis](../tutorials/parametric_analysis.md)
 
 ## Next Steps
 
 - [Explore the Pyomo model structure](exploring_model.md)
-- [Parametric & Sensitivity Analysis](parametric_analysis.md)
+- [Parametric & Sensitivity Analysis](../tutorials/parametric_analysis.md)
 - [View API reference](../api/index.md)

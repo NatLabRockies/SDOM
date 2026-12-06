@@ -94,7 +94,7 @@ Three things change relative to (B):
 Initial SOC is seeded from problem (B) via the boundary parameter
 $SOC^{init}_{s} = SOC^{base}_{s,h}$, which feeds the storage dynamics
 equation at the anchor hour as the prior state (see
-{doc}`resiliency_math` §5.3, §5.5). A recovery target
+{doc}`../formulation/resiliency_math` §5.3, §5.5). A recovery target
 $SOC_{s,\, h + \Delta^{out} + \Delta^{rec}_s} + \sigma^{rec}_s \ge SOC^{rec}_s \cdot Cap^E_s$
 is enforced at the end of each storage device's recovery window as a **soft
 constraint** with non-negative slack $\sigma^{rec}_s$ priced at $\pi^{soc}$
@@ -109,7 +109,7 @@ fixed in (O), so this term does not affect the optimal dispatch).
 Demand-charge variables are excluded from (O) because the outage horizon is
 sub-monthly.
 
-See {doc}`resiliency_math` for the complete formulation.
+See {doc}`../formulation/resiliency_math` for the complete formulation.
 
 ---
 

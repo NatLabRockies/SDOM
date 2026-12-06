@@ -1,6 +1,6 @@
 # Model Formulations
 
-See [Pyomo Model Blocks and Input Provenance](../user_guide/pyomo_model_structure.md)
+See [Pyomo Model Blocks and Input Provenance](../developer_guide/pyomo_model_structure.md)
 for the block hierarchy, field inventories, mathematical symbols, and CSV
 origins of model parameters.
 
@@ -15,8 +15,8 @@ annual scaling. The docstrings identify formulation-specific exceptions, such as
 the unscaled hydro energy budget and the unprorated storage cycle allowance.
 
 For the full notation and formulation overview, see
-{doc}`../user_guide/sdom_math_formulation` and
-{doc}`../user_guide/zonal_math_formulation`.
+{doc}`../formulation/sdom_math_formulation` and
+{doc}`../formulation/zonal_math_formulation`.
 
 ## System Formulations
 
@@ -87,8 +87,8 @@ unused energy is allowed, including when retaining the recently relaxed behavior
 of the existing names. Equality is never automatically relaxed. All four use the
 same hourly bounds and unscaled budgets, with fixed 24/730-hour periods and the
 existing horizon rounding. `RunOfRiverFormulation` remains fixed-profile dispatch.
-See the [hydro constraints and reporting equations](../user_guide/sdom_math_formulation.md#hydro-budget-constraints)
-and [input selection guidance](../user_guide/inputs.md#large-hydropower).
+See the [hydro constraints and reporting equations](../formulation/sdom_math_formulation.md#hydro-budget-constraints)
+and [input selection guidance](../data_inputs/inputs.md#large-hydropower).
 
 ```{eval-rst}
 .. automodule:: sdom.models.formulations_hydro
@@ -154,7 +154,7 @@ demand is used unscaled.
 
 These helpers declare load shedding and aggregate energy limits. They do not
 implement the separate outage-evaluation workflow described in
-{doc}`../user_guide/resiliency_math`, nor do they add shedding to supply balance.
+{doc}`../formulation/resiliency_math`, nor do they add shedding to supply balance.
 
 ```{eval-rst}
 .. automodule:: sdom.models.formulations_resiliency

@@ -26,4 +26,4 @@ the `Capacity` row for `Wind` (MW). Capacity and dispatch answer
 different questions: capacity is installed power, while dispatch is power
 actually supplied in a given hour. This short run is not an annual plan.
 
-For the equations, see the [Copperplate formulation](../user_guide/sdom_math_formulation.md).
+For the equations, see the [Copperplate formulation](../formulation/sdom_math_formulation.md).

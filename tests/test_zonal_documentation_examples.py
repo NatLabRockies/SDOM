@@ -99,8 +99,8 @@ def test_published_zonal_example_images_and_results_match_documentation():
     )
     assert all(provenance["base_case"][key] == 1.0 for key in ("GenMix_Target", "P_Capex", "load_data"))
     documents = [
-        ROOT / "docs" / "source" / "user_guide" / "running_and_outputs.md",
-        ROOT / "docs" / "source" / "user_guide" / "parametric_analysis.md",
+        ROOT / "docs" / "source" / "how_to" / "running_and_outputs.md",
+        ROOT / "docs" / "source" / "tutorials" / "parametric_analysis.md",
     ]
     for document in documents:
         targets = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", document.read_text(encoding="utf-8"))
@@ -113,4 +113,4 @@ def test_published_zonal_example_images_and_results_match_documentation():
                 png.verify()
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "/user_guide/parametric_analysis.html#sample-results-of-this-example" in readme
+    assert "/tutorials/parametric_analysis.html#sample-results-of-this-example" in readme

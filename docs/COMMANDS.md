@@ -3,7 +3,7 @@
 ## Step-by-Step Setup and Build Instructions
 
 ### Prerequisites
-- Python 3.10+ installed
+- Python 3.11 through 3.13
 - `uv` package manager installed
 - Git repository cloned
 
@@ -17,67 +17,30 @@
 pip install uv
 ```
 
-### 2. Activate Virtual Environment
+### 2. Install Package and Documentation Dependencies
+From the checkout root, let uv create the environment. No activation is needed.
 ```powershell
-# Navigate to repository root
-cd C:\Users\smachado\repositories\pySDOM\SDOM
-
-# Activate existing .venv
-.\.venv\Scripts\Activate.ps1
+uv sync --group dev --group docs --extra infrasys
 ```
 
-### 3. Install Package and Documentation Dependencies
+### 3. Build Documentation
 ```powershell
-# Install SDOM package in editable mode
-uv pip install -e .
-
-# Install documentation requirements
-uv pip install -r docs\requirements.txt
+uv run --group docs --extra infrasys sphinx-build -E -a -b html docs\source docs\build\html
 ```
 
-### 4. Build Documentation
+### 4. View Documentation
 ```powershell
-# Navigate to docs directory
-cd docs
-
-# Build HTML documentation using make.bat
-uv run .\make.bat html
-
-# Or use sphinx-build directly
-uv run sphinx-build -b html source build\html
+Invoke-Item docs\build\html\index.html
 ```
 
-### 5. View Documentation
+### 5. Live Preview with Auto-Reload (Optional)
 ```powershell
-# Open in default browser
-start build\html\index.html
+uv run --group docs --extra infrasys sphinx-autobuild docs\source docs\build\html --open-browser
 ```
 
-### 6. Live Preview with Auto-Reload (Optional)
+### 6. Run Documentation Tests
 ```powershell
-# Start auto-reloading preview server
-sphinx-autobuild source build\html --open-browser
-
-# Or specify custom port
-sphinx-autobuild source build\html --port 8080 --open-browser
-```
-
-### 7. Clean Build (when needed)
-```powershell
-# Clean build directory
-.\make.bat clean
-
-# Or manually
-Remove-Item -Recurse -Force build\*
-```
-
-### 8. Run Documentation Tests
-```powershell
-# Run all documentation tests
-pytest tests\test_docs_build.py -v
-
-# Run without slow tests (skips actual build)
-pytest tests\test_docs_build.py -v -m "not slow"
+uv run --group docs --extra infrasys pytest tests\test_docs_build.py tests\test_docs_examples.py tests\test_zonal_documentation_examples.py
 ```
 
 ---
@@ -93,70 +56,18 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH="$HOME/.cargo/bin:$PATH"
 ```
 
-### 2. Activate Virtual Environment
+### 2. Install Dependencies, Test, and Build
+
+Run the [Developer Guide commands](source/sdom_Developers_guide.md#build-the-documentation-locally)
+from the checkout root. No virtual environment activation is needed.
+
+### 3. View Documentation
 ```bash
-# Navigate to repository root
-cd /path/to/SDOM
-
-# Activate existing .venv
-source .venv/bin/activate
-```
-
-### 3. Install Package and Documentation Dependencies
-```bash
-# Install SDOM package plus the docs dependency group (PEP 735)
-uv sync --group docs
-```
-
-### 4. Build Documentation
-```bash
-# Navigate to docs directory
-cd docs
-
-# Build HTML documentation using Makefile
-make html
-
-# Or use sphinx-build directly
-sphinx-build -b html source build/html
-```
-
-### 5. View Documentation
-```bash
-# Open in default browser (choose one based on your OS)
 # MacOS:
-open build/html/index.html
+open docs/build/html/index.html
 
 # Linux:
-xdg-open build/html/index.html
-
-# Or manually browse to file:///path/to/SDOM/docs/build/html/index.html
-```
-
-### 6. Live Preview with Auto-Reload (Optional)
-```bash
-# Start auto-reloading preview server
-sphinx-autobuild source build/html --open-browser
-
-# Or specify custom port
-sphinx-autobuild source build/html --port 8080 --open-browser
-```
-
-### 7. Clean Build (when needed)
-```bash
-# Clean build directory
-make clean
-
-# Or manually
-rm -rf build/*
-```
-
-### 8. Run Documentation Tests
-```bash
-# Run all documentation tests
-pytest tests/test_docs_build.py -v
-
-# Run without slow tests (skips actual build)
-pytest tests/test_docs_build.py -v -m "not slow"
+xdg-open docs/build/html/index.html
 ```
 
 ---

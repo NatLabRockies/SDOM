@@ -3,7 +3,7 @@
 Produces one PDF per mode (copperplate, zonal) under
 ``Data/Standard_info_request/<mode>/``. Each PDF lists every CSV input file
 shipped in that folder and documents each column based on the user guide
-(``docs/source/user_guide/inputs.md`` and ``zonal_inputs.md``).
+(``docs/source/data_inputs/inputs.md`` and ``zonal_inputs.md``).
 """
 
 from __future__ import annotations
@@ -30,8 +30,8 @@ except ImportError as exc:  # pragma: no cover - import-time guard
 
 
 # ---------------------------------------------------------------------------
-# Shared column descriptions sourced from docs/source/user_guide/inputs.md
-# and docs/source/user_guide/zonal_inputs.md.
+# Shared column descriptions sourced from docs/source/data_inputs/inputs.md
+# and docs/source/data_inputs/zonal_inputs.md.
 # ---------------------------------------------------------------------------
 
 # Each entry: file_name -> (purpose, [(column, type, description), ...])

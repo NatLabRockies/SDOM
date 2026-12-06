@@ -7,7 +7,7 @@ inspect its indices, bounds, or expression. You do not need to run a solver.
 
 Start at the **host**: `model` in Copperplate, or `model.area[area_id]` in
 Zonal. Inspect a technology under its host, for example `host.storage`.
-Use [Pyomo Model Blocks and Input Provenance](pyomo_model_structure.md)
+Use [Pyomo Model Blocks and Input Provenance](../developer_guide/pyomo_model_structure.md)
 to look up ownership, component types, and source CSV fields.
 
 ## Zonal Model Structure (`AreaTransportationModelNetwork`)
@@ -15,7 +15,7 @@ to look up ownership, component types, and source CSV fields.
 Choose an existing area ID from `model.A`. Its hourly balance is
 `model.area[area_id].SupplyBalance[hour]`. Transmission variables and their
 directional constraints live on the root, not under an area. See the
-[Zonal root inventory](pyomo_model_structure.md#zonal-root).
+[Zonal root inventory](../developer_guide/pyomo_model_structure.md#zonal-root).
 
 ## Model Components
 
@@ -82,13 +82,13 @@ shows both directional constraint rows for `L_A1_A2`.
 
 Compare the storage SOC bounds in both runs. In Zonal, the signed flow has
 no direct bounds; `f_lower` and `f_upper` impose the limits. See the
-[network equations](zonal_math_formulation.md#network-constraints).
+[network equations](../formulation/zonal_math_formulation.md#network-constraints).
 
 ## Model Modifications
 
 ### Changing Parameters Between Runs
 
-Use a [sensitivity study](parametric_analysis.md) to vary inputs and compare
+Use a [sensitivity study](../tutorials/parametric_analysis.md) to vary inputs and compare
 separately solved cases.
 
 ### Adding Custom Constraints
@@ -125,5 +125,5 @@ See the [model-builder API](../api/models.md) and the
 ## Next Steps
 
 Use the [formulation reference](../formulation/index.md) for the equations or
-the [block reference](pyomo_model_structure.md#inspecting-actual-ownership)
+the [block reference](../developer_guide/pyomo_model_structure.md#inspecting-actual-ownership)
 to trace a field back to its input.

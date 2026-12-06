@@ -67,7 +67,7 @@ are not modeled still report zero.
 ### Basic Result Access
 
 Get `results` from a successful solve as in the
-[tested export workflow](../user_guide/running_and_outputs.md#full-workflow-example).
+[tested export workflow](../how_to/running_and_outputs.md#full-workflow-example).
 The fragments below assume `results.is_optimal` is true.
 
 ### Accessing Capacities
@@ -132,7 +132,7 @@ if results.is_zonal:
 System and area summaries include `Total Solar curtailment cost` (`Solar PV`),
 `Total Wind curtailment cost` (`Wind`), and `Total Hydro curtailment cost`
 (`Hydro`), all with unit `$US`. Missing/zero rates and absent or inapplicable
-resources yield zero rows. See the [exact output contract](../user_guide/running_and_outputs.md#curtailment-cost-totals).
+resources yield zero rows. See the [exact output contract](../how_to/running_and_outputs.md#curtailment-cost-totals).
 Existing result-container signatures are unchanged; older results lacking this
 category remain supported and retain their stored costs and summaries.
 Generic Infrasys cost/summary attachment, JSON serialization, reconstruction,

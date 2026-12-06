@@ -135,8 +135,24 @@ html_sidebars = {
     "**": ["globaltoc.html", "relations.html", "searchbox.html"]
 }
 
+_guide_sections = {
+    "concepts": ("introduction",),
+    "data_inputs": ("inputs", "zonal_inputs"),
+    "developer_guide": ("pyomo_model_structure",),
+    "formulation": ("resiliency_math", "sdom_math_formulation", "zonal_math_formulation"),
+    "how_to": ("exploring_model", "infrasys_integration", "running_and_outputs"),
+    "tutorials": ("parametric_analysis", "resiliency", "zonal_model"),
+}
+_guide_redirects = {
+    f"user_guide/{page}": f"{section}/{page}"
+    for section, pages in _guide_sections.items()
+    for page in pages
+}
+html_additional_pages = dict.fromkeys(_guide_redirects, "moved_guide.html")
+
 # HTML context
 html_context = {
+    "guide_redirects": _guide_redirects,
     "display_github": True,
     "github_user": "NatLabRockies",
     "github_repo": "SDOM",

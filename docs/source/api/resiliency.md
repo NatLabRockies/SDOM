@@ -1,7 +1,7 @@
 # Resiliency Module
 
 API reference for `sdom.resiliency` -- the operational-resiliency evaluation
-module. See the user-guide page {doc}`../user_guide/resiliency` for the
+module. See the user-guide page {doc}`../tutorials/resiliency` for the
 mathematical background, file-format requirements and worked examples.
 
 ## Top-Level Convenience

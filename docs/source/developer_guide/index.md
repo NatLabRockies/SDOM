@@ -8,7 +8,7 @@ on Pyomo blocks or parametric studies.
 :maxdepth: 1
 
 Development guidelines <../sdom_Developers_guide>
-Pyomo Model Blocks and Input Provenance <../user_guide/pyomo_model_structure>
+Pyomo Model Blocks and Input Provenance <pyomo_model_structure>
 Parametric implementation <../parametric_implementation>
 ```
 

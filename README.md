@@ -13,7 +13,7 @@ renewable generation, and other grid resources in single-area or zonal scenarios
 - [Tutorials](https://natlabrockies.github.io/SDOM/tutorials/index.html) and
   [How-To Guides](https://natlabrockies.github.io/SDOM/how_to/index.html):
   run a study, prepare inputs, or work with results. See the
-  [published Zonal sensitivity figures](https://natlabrockies.github.io/SDOM/user_guide/parametric_analysis.html#sample-results-of-this-example)
+  [published Zonal sensitivity figures](https://natlabrockies.github.io/SDOM/tutorials/parametric_analysis.html#sample-results-of-this-example)
   for example outputs.
 - [Input specification](https://natlabrockies.github.io/SDOM/data_inputs/index.html),
   [formulation](https://natlabrockies.github.io/SDOM/formulation/index.html), and

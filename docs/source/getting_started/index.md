@@ -23,7 +23,7 @@ Follow the [Copperplate tutorial](../tutorials/copperplate.md). Run its
 `Copperplate termination: optimal`. Open the dispatch CSV and check that it
 contains hours 1 through 24. The tutorial shows how to check the hourly
 balance and find the installed wind capacity. If the run fails, see
-[Troubleshooting](../user_guide/running_and_outputs.md#troubleshooting).
+[Troubleshooting](../how_to/running_and_outputs.md#troubleshooting).
 
 ## Install the package
 
@@ -38,3 +38,21 @@ used by the tutorials.
   need separate areas and inter-area transfer limits.
 - [Prepare a scenario](../how_to/prepare_scenario.md) using your own data.
 - Browse [other tutorials](../tutorials/index.md) for sensitivity or outage studies.
+
+## Documentation migration notes
+
+Pages formerly under `user_guide/` now live in their corresponding sections.
+Old URLs redirect to the new pages, including links to specific headings.
+Start at the section indexes to find the
+canonical [input schemas](../data_inputs/index.md) and
+[model equations](../formulation/index.md), with links between inputs and
+the equations that use them.
+
+The worked examples now provide downloadable scripts. Run them from a
+checkout so they can read the input fixtures. Install the `infrasys` extra
+for the System-first Copperplate, Zonal, results, and sensitivity workflows;
+existing dictionary-based workflows remain supported.
+
+For Pyomo, use [Inspecting the model](../how_to/exploring_model.md#inspecting-the-model)
+to explore a model instance and [Pyomo model structure](../developer_guide/pyomo_model_structure.md)
+to look up block ownership.

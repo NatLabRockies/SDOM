@@ -26,5 +26,5 @@ For each hour, the signed value must be between `-cap_TF_MW` and `cap_FT_MW`;
 the two positive capacity columns come from the fixture's directional capacity files.
 
 For the constraint and input contracts, see the
-[Zonal formulation](../user_guide/zonal_math_formulation.md) and
-[Zonal inputs](../user_guide/zonal_inputs.md).
+[Zonal formulation](../formulation/zonal_math_formulation.md) and
+[Zonal inputs](../data_inputs/zonal_inputs.md).

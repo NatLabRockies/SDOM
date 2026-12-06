@@ -7,7 +7,7 @@ over what values, and SDOM automatically generates every combination
 writes per-case CSV outputs plus a consolidated summary.
 
 ```{important}
-For new work, use the [Infrasys System interface](infrasys_integration.md). In SDOM v0.3.0 it becomes the only supported workflow; the dict-based `load_data` and `initialize_model` interface is deprecated. The current v0.2.xx release continues to support existing dict-based scripts, including the legacy `ParametricStudy` example below.
+For new work, use the [Infrasys System interface](../how_to/infrasys_integration.md). In SDOM v0.3.0 it becomes the only supported workflow; the dict-based `load_data` and `initialize_model` interface is deprecated. The current v0.2.xx release continues to support existing dict-based scripts, including the legacy `ParametricStudy` example below.
 ```
 
 ---
@@ -176,7 +176,7 @@ comparison: selected zonal curves overlaid, or one copperplate curve.
 Hourly curtailment percentages use combined solar + wind availability; zero
 availability stays at 0%, and system percentages use ratios of hourly sums
 rather than averages of zonal percentages. See
-[generated figures](running_and_outputs.md#generated-figures) for the full
+[generated figures](../how_to/running_and_outputs.md#generated-figures) for the full
 filename inventory and numerical definitions. Cross-case sensitivity plots
 are unchanged.
 
@@ -187,7 +187,7 @@ plots and the LMP overlay, not system totals or line plots. These options do not
 change cross-case sensitivity charts and have no per-case effect when
 `plot_per_case=False`. `max_cases_per_figure` remains the separate cap on
 comparison bars. See
-[grouped pages and area selection](running_and_outputs.md#readable-grouped-pages-and-area-selection)
+[grouped pages and area selection](../how_to/running_and_outputs.md#readable-grouped-pages-and-area-selection)
 for presets, validation and the `_partN` / `.pages.json` filename convention.
 
 ---

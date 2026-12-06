@@ -10,6 +10,8 @@ points.
 
 ## Data Loading
 
+<span id="sdom.load_data"></span>
+
 ```{eval-rst}
 .. autofunction:: sdom.io_manager.load_data
 ```
@@ -37,13 +39,15 @@ Validation can also be called on an in-memory dictionary without reading files.
 
 ## Results Export
 
+<span id="sdom.export_results"></span>
+
 ```{eval-rst}
 .. autofunction:: sdom.io_manager.export_results
 ```
 
 ## Example: Loading Data
 
-The [tested export and plot workflow](../user_guide/running_and_outputs.md#full-workflow-example)
+The [tested export and plot workflow](../how_to/running_and_outputs.md#full-workflow-example)
 loads a scenario directory with `load_data`. See
 [Data Dictionary Structure](#data-dictionary-structure) for the returned keys.
 

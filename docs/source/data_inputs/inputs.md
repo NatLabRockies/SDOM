@@ -76,15 +76,15 @@ retain input precision.
 One row per component, keyed by `Component` (case-insensitive lookup).
 `Component` and `Formulation` are required nonblank text; use exact
 formulation values from the table. `Description` may be absent or blank.
-The [planning model](sdom_math_formulation.md) and [zonal extension](zonal_math_formulation.md)
+The [planning model](../formulation/sdom_math_formulation.md) and [zonal extension](../formulation/zonal_math_formulation.md)
 describe how the selections change the model.
 
 **CSV file columns:**
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `Component` | Component whose formulation is selected. | Not applicable; selector | string | Selects the relevant [constraint family](sdom_math_formulation.md#constraints), not a numerical coefficient. |
-| `Formulation` | Exact formulation name; see supported choices below. | Not applicable; selector | string | Enables the corresponding [constraints](sdom_math_formulation.md#constraints). |
-| `Description` | Optional explanatory text. | Not applicable; metadata | string | No optimization equation; descriptive metadata for the selected [constraint family](sdom_math_formulation.md#constraints). |
+| `Component` | Component whose formulation is selected. | Not applicable; selector | string | Selects the relevant [constraint family](../formulation/sdom_math_formulation.md#constraints), not a numerical coefficient. |
+| `Formulation` | Exact formulation name; see supported choices below. | Not applicable; selector | string | Enables the corresponding [constraints](../formulation/sdom_math_formulation.md#constraints). |
+| `Description` | Optional explanatory text. | Not applicable; metadata | string | No optimization equation; descriptive metadata for the selected [constraint family](../formulation/sdom_math_formulation.md#constraints). |
 
 **Important Notes:**
 - Only one formulation should be assigned per component.
@@ -93,22 +93,22 @@ describe how the selections change the model.
 
 | Component | Formulation | Description | Units | Main use (math) |
 | --- | --- | --- | --- | --- |
-| hydro | RunOfRiverFormulation | Fixed hourly hydro profile | Not applicable; selector | [Fixed generation injections](sdom_math_formulation.md#fixed-generation-injections). |
-| hydro | MonthlyBudgetFormulation | Fixed 730-hour energy equality | Not applicable; selector | [Hydro energy equality](sdom_math_formulation.md#energy-budget-equality). |
-| hydro | DailyBudgetFormulation | 24-hour energy equality | Not applicable; selector | [Hydro energy equality](sdom_math_formulation.md#energy-budget-equality). |
-| hydro | MonthlyBudgetUpperBoundFormulation | Fixed 730-hour energy upper bound | Not applicable; selector | [Hydro energy upper bound](sdom_math_formulation.md#energy-budget-upper-bound). |
-| hydro | DailyBudgetUpperBoundFormulation | 24-hour energy upper bound | Not applicable; selector | [Hydro energy upper bound](sdom_math_formulation.md#energy-budget-upper-bound). |
-| Thermal | NoRampsDispatchFormulation | Legacy continuous dispatch; default if absent | Not applicable; selector | [Thermal dispatch limit](sdom_math_formulation.md#dispatch-limit). |
-| Thermal | NoRampsMinDispatchFormulation | Hourly fractions of total installed capacity | Not applicable; selector | [Hourly minimum dispatch](sdom_math_formulation.md#hourly-minimum-dispatch). |
-| Imports | NotModel | No imports modeled | Not applicable; selector | [External trade constraints](sdom_math_formulation.md#import-and-export-constraints) are disabled for imports. |
-| Imports | CapacityPriceNetLoadFormulation | Capacity/price/net-load constrained imports | Not applicable; selector | [Import capacity](sdom_math_formulation.md#capacity-limits) and [import gate](sdom_math_formulation.md#import-allowed-only-when-net-load-is-positive). |
-| Exports | NotModel | No exports modeled | Not applicable; selector | [External trade constraints](sdom_math_formulation.md#import-and-export-constraints) are disabled for exports. |
-| Exports | CapacityPriceNetLoadFormulation | Capacity/price/net-load constrained exports | Not applicable; selector | [Export capacity](sdom_math_formulation.md#capacity-limits) and [export gate](sdom_math_formulation.md#export-allowed-only-when-net-load-is-negative). |
+| hydro | RunOfRiverFormulation | Fixed hourly hydro profile | Not applicable; selector | [Fixed generation injections](../formulation/sdom_math_formulation.md#fixed-generation-injections). |
+| hydro | MonthlyBudgetFormulation | Fixed 730-hour energy equality | Not applicable; selector | [Hydro energy equality](../formulation/sdom_math_formulation.md#energy-budget-equality). |
+| hydro | DailyBudgetFormulation | 24-hour energy equality | Not applicable; selector | [Hydro energy equality](../formulation/sdom_math_formulation.md#energy-budget-equality). |
+| hydro | MonthlyBudgetUpperBoundFormulation | Fixed 730-hour energy upper bound | Not applicable; selector | [Hydro energy upper bound](../formulation/sdom_math_formulation.md#energy-budget-upper-bound). |
+| hydro | DailyBudgetUpperBoundFormulation | 24-hour energy upper bound | Not applicable; selector | [Hydro energy upper bound](../formulation/sdom_math_formulation.md#energy-budget-upper-bound). |
+| Thermal | NoRampsDispatchFormulation | Legacy continuous dispatch; default if absent | Not applicable; selector | [Thermal dispatch limit](../formulation/sdom_math_formulation.md#dispatch-limit). |
+| Thermal | NoRampsMinDispatchFormulation | Hourly fractions of total installed capacity | Not applicable; selector | [Hourly minimum dispatch](../formulation/sdom_math_formulation.md#hourly-minimum-dispatch). |
+| Imports | NotModel | No imports modeled | Not applicable; selector | [External trade constraints](../formulation/sdom_math_formulation.md#import-and-export-constraints) are disabled for imports. |
+| Imports | CapacityPriceNetLoadFormulation | Capacity/price/net-load constrained imports | Not applicable; selector | [Import capacity](../formulation/sdom_math_formulation.md#capacity-limits) and [import gate](../formulation/sdom_math_formulation.md#import-allowed-only-when-net-load-is-positive). |
+| Exports | NotModel | No exports modeled | Not applicable; selector | [External trade constraints](../formulation/sdom_math_formulation.md#import-and-export-constraints) are disabled for exports. |
+| Exports | CapacityPriceNetLoadFormulation | Capacity/price/net-load constrained exports | Not applicable; selector | [Export capacity](../formulation/sdom_math_formulation.md#capacity-limits) and [export gate](../formulation/sdom_math_formulation.md#export-allowed-only-when-net-load-is-negative). |
 | Imports or Exports | WithoutNetLoadConstraints | Capacity and price only; the CSV loader does not populate this mode's trade tables | Not applicable; selector | {ref}`Capacity-only trade <planning-trade>` for prepared model data. |
-| Network | CopperPlateNetwork | Single-area system-wide balance | Not applicable; selector | [Energy supply balance](sdom_math_formulation.md#energy-supply-balance). |
-| Network | AreaTransportationModelNetwork | Multi-area transportation network | Not applicable; selector | [Per-area supply balance](zonal_math_formulation.md#per-area-supply-balance) and [network limits](zonal_math_formulation.md#network-constraints). |
-| Reserves | notModel | Disabled default; no reserve components | Not applicable; selector | [Capacity-margin equations](sdom_math_formulation.md#optional-hourly-capacity-margin) are disabled. |
-| Reserves | CapacityMarginFormulation | Deterministic hourly capacity margin | Not applicable; selector | [Hourly capacity margin](sdom_math_formulation.md#optional-hourly-capacity-margin). |
+| Network | CopperPlateNetwork | Single-area system-wide balance | Not applicable; selector | [Energy supply balance](../formulation/sdom_math_formulation.md#energy-supply-balance). |
+| Network | AreaTransportationModelNetwork | Multi-area transportation network | Not applicable; selector | [Per-area supply balance](../formulation/zonal_math_formulation.md#per-area-supply-balance) and [network limits](../formulation/zonal_math_formulation.md#network-constraints). |
+| Reserves | notModel | Disabled default; no reserve components | Not applicable; selector | [Capacity-margin equations](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin) are disabled. |
+| Reserves | CapacityMarginFormulation | Deterministic hourly capacity margin | Not applicable; selector | [Hourly capacity margin](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin). |
 
 Choose the existing daily/monthly names when the entire period energy budget
 must be dispatched. Choose the corresponding `UpperBound` name when availability
@@ -148,8 +148,8 @@ and {ref}`zonal balance <zonal-balance>`.
 **CSV file columns:**
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `*Hour` | One-based hourly index covering the modeled horizon. | Hour index; one-hour steps | int | Index $h$ in [energy supply balance](sdom_math_formulation.md#energy-supply-balance). |
-| `Load` | Gross customer electricity demand in each hour. | MW | float | $d_h$ in [supply balance](sdom_math_formulation.md#energy-supply-balance), [clean share](sdom_math_formulation.md#carbon-free-generation-target), and [capacity margin](sdom_math_formulation.md#optional-hourly-capacity-margin). |
+| `*Hour` | One-based hourly index covering the modeled horizon. | Hour index; one-hour steps | int | Index $h$ in [energy supply balance](../formulation/sdom_math_formulation.md#energy-supply-balance). |
+| `Load` | Gross customer electricity demand in each hour. | MW | float | $d_h$ in [supply balance](../formulation/sdom_math_formulation.md#energy-supply-balance), [clean share](../formulation/sdom_math_formulation.md#carbon-free-generation-target), and [capacity margin](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin). |
 
 
 
@@ -183,8 +183,8 @@ fractions; a missing value for a retained site has no model default.
 **CSV file columns:**
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `*Hour` | First column: one-based hourly index. The VRE builder reads the first column as the hour key. | Hour index; one-hour steps | int | Index $h$ in [PV balance](sdom_math_formulation.md#pv-balance) or [wind balance](sdom_math_formulation.md#wind-balance). |
-| `<sc_gid>` | One capacity-factor column per candidate site in the corresponding capacity table. Values are fractions between 0 and 1. | Dimensionless fraction | float | $\sigma_{ph}$ in [PV balance](sdom_math_formulation.md#pv-balance), $\zeta_{wh}$ in [wind balance](sdom_math_formulation.md#wind-balance), and contemporaneous VRE output in [capacity margin](sdom_math_formulation.md#optional-hourly-capacity-margin). |
+| `*Hour` | First column: one-based hourly index. The VRE builder reads the first column as the hour key. | Hour index; one-hour steps | int | Index $h$ in [PV balance](../formulation/sdom_math_formulation.md#pv-balance) or [wind balance](../formulation/sdom_math_formulation.md#wind-balance). |
+| `<sc_gid>` | One capacity-factor column per candidate site in the corresponding capacity table. Values are fractions between 0 and 1. | Dimensionless fraction | float | $\sigma_{ph}$ in [PV balance](../formulation/sdom_math_formulation.md#pv-balance), $\zeta_{wh}$ in [wind balance](../formulation/sdom_math_formulation.md#wind-balance), and contemporaneous VRE output in [capacity margin](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin). |
 
 ##### **Plant Data**: `CapSolar.csv`
 This file lists all candidate sites for solar PV and wind energy deployment. For each site, it specifies installed-capacity bounds, geographic coordinates, capital expenditure (CAPEX), fixed operation and maintenance (FOM) costs, and transmission interconnection costs. These parameters are used by SDOM to evaluate investment options and optimize resource allocation across the available sites.
@@ -193,14 +193,14 @@ This file lists all candidate sites for solar PV and wind energy deployment. For
 **CSV file columns:**
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `sc_gid` | Site identifier matching a capacity-factor column. | Not applicable; identifier | string | Selects plant index $p$ or $w$ in the [resource sets](sdom_math_formulation.md#sets). |
-| `capacity` | Upper bound on installed capacity at the site. | MW | float | $\bar p$ in [VRE installed-capacity bounds](sdom_math_formulation.md#vre-installed-capacity-bounds), [PV balance](sdom_math_formulation.md#pv-balance), and [wind balance](sdom_math_formulation.md#wind-balance). |
-| `MinCapacity` | Optional installed-capacity lower bound; omitted, blank, or NaN defaults to zero. | MW | float | $\underline p$ in [VRE installed-capacity bounds](sdom_math_formulation.md#vre-installed-capacity-bounds). |
-| `latitude` | Optional geographic coordinate for reporting or resource preparation. | Degrees | float | No optimization equation; geographic metadata for the [renewable resource](sdom_math_formulation.md#renewable-investment). |
-| `longitude` | Optional geographic coordinate for reporting or resource preparation. | Degrees | float | No optimization equation; geographic metadata for the [renewable resource](sdom_math_formulation.md#renewable-investment). |
-| `trans_cap_cost` | Site interconnection capital cost, already expressed per MW; not a line-flow capacity or transmission-investment variable. | USD/MW | float | $\kappa^{tc}$ in [PV cost](sdom_math_formulation.md#pv-cost) or [wind cost](sdom_math_formulation.md#wind-cost). |
-| `CAPEX_M` | Site capital expenditure; multiplied by 1000 to obtain USD/MW. | USD/kW | float | $\kappa$ in [PV cost](sdom_math_formulation.md#pv-cost) or [wind cost](sdom_math_formulation.md#wind-cost). |
-| `FOM_M` | Annual fixed O&M; multiplied by 1000 to obtain USD/MW/year. | USD/kW/year | float | $\phi$ in [PV cost](sdom_math_formulation.md#pv-cost) or [wind cost](sdom_math_formulation.md#wind-cost). |
+| `sc_gid` | Site identifier matching a capacity-factor column. | Not applicable; identifier | string | Selects plant index $p$ or $w$ in the [resource sets](../formulation/sdom_math_formulation.md#sets). |
+| `capacity` | Upper bound on installed capacity at the site. | MW | float | $\bar p$ in [VRE installed-capacity bounds](../formulation/sdom_math_formulation.md#vre-installed-capacity-bounds), [PV balance](../formulation/sdom_math_formulation.md#pv-balance), and [wind balance](../formulation/sdom_math_formulation.md#wind-balance). |
+| `MinCapacity` | Optional installed-capacity lower bound; omitted, blank, or NaN defaults to zero. | MW | float | $\underline p$ in [VRE installed-capacity bounds](../formulation/sdom_math_formulation.md#vre-installed-capacity-bounds). |
+| `latitude` | Optional geographic coordinate for reporting or resource preparation. | Degrees | float | No optimization equation; geographic metadata for the [renewable resource](../formulation/sdom_math_formulation.md#renewable-investment). |
+| `longitude` | Optional geographic coordinate for reporting or resource preparation. | Degrees | float | No optimization equation; geographic metadata for the [renewable resource](../formulation/sdom_math_formulation.md#renewable-investment). |
+| `trans_cap_cost` | Site interconnection capital cost, already expressed per MW; not a line-flow capacity or transmission-investment variable. | USD/MW | float | $\kappa^{tc}$ in [PV cost](../formulation/sdom_math_formulation.md#pv-cost) or [wind cost](../formulation/sdom_math_formulation.md#wind-cost). |
+| `CAPEX_M` | Site capital expenditure; multiplied by 1000 to obtain USD/MW. | USD/kW | float | $\kappa$ in [PV cost](../formulation/sdom_math_formulation.md#pv-cost) or [wind cost](../formulation/sdom_math_formulation.md#wind-cost). |
+| `FOM_M` | Annual fixed O&M; multiplied by 1000 to obtain USD/MW/year. | USD/kW/year | float | $\phi$ in [PV cost](../formulation/sdom_math_formulation.md#pv-cost) or [wind cost](../formulation/sdom_math_formulation.md#wind-cost). |
 
 `capacity` (lowercase) is the installed-capacity upper bound. `MinCapacity` is optional and is the installed-capacity lower bound; both values are in MW. When `MinCapacity` is omitted, blank, or `NaN`, SDOM uses `0` MW. Otherwise, it must be finite and satisfy `0 <= MinCapacity <= capacity`. A `capacity` value of `0` is valid only when `MinCapacity` is omitted, blank, `NaN`, or `0`. These bounds apply in both copperplate and zonal runs. In the Infrasys System interface, `MinCapacity` maps to `min_active_power`.
 
@@ -237,8 +237,8 @@ This file provides the hourly generation time-series for nuclear power plants an
 **CSV file columns:**
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `*Hour` | One-based hourly index. | Hour index; one-hour steps | int | Index $h$ in [energy supply balance](sdom_math_formulation.md#energy-supply-balance). |
-| `Nuclear` | Fixed nuclear generation profile before `AlphaNuclear` scaling. | MW | float | $\nu_h$ in [fixed generation injections](sdom_math_formulation.md#fixed-generation-injections), [supply balance](sdom_math_formulation.md#energy-supply-balance), and [capacity margin](sdom_math_formulation.md#optional-hourly-capacity-margin). |
+| `*Hour` | One-based hourly index. | Hour index; one-hour steps | int | Index $h$ in [energy supply balance](../formulation/sdom_math_formulation.md#energy-supply-balance). |
+| `Nuclear` | Fixed nuclear generation profile before `AlphaNuclear` scaling. | MW | float | $\nu_h$ in [fixed generation injections](../formulation/sdom_math_formulation.md#fixed-generation-injections), [supply balance](../formulation/sdom_math_formulation.md#energy-supply-balance), and [capacity margin](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin). |
 
 #### Large Hydropower
 ###### **File**: `lahy_hourly.csv`
@@ -274,15 +274,15 @@ This file provides one numeric `LargeHydro` value per hour. The
     These budgets usually are outputs from long- and medium-term hydropower planning tools often based on Stochastic dual dynamic programming (SDDP). Examples of open-source tools for this are [cobre](https://github.com/cobre-rs/cobre)and [SimSEE](https://www.simsee.org/)
 
 In summary, this file either serves as a fixed generation profile or as the basis for energy budgets, depending on the chosen hydro formulation.
-For budget formulations, reported [hydro curtailment](sdom_math_formulation.md#hydro-curtailment-reporting)
+For budget formulations, reported [hydro curtailment](../formulation/sdom_math_formulation.md#hydro-curtailment-reporting)
 is unused period-budget energy, not an hourly reference-profile shortfall or
 necessarily physical water spill.
 
 **CSV file columns:**
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `*Hour` | One-based hourly index grouped into complete budget periods when a budget formulation is selected. | Hour index; one-hour steps | int | $\mathcal H_b$ in the [hydro budget constraints](sdom_math_formulation.md#hydro-budget-constraints). |
-| `LargeHydro` | Run-of-river profile or hourly availability values whose one-hour sums form period energy budgets. | MW; period sums are MWh | float | $\rho_h$ in [fixed generation injections](sdom_math_formulation.md#fixed-generation-injections) or $\epsilon_b$ in the [hydro budget constraints](sdom_math_formulation.md#hydro-budget-constraints). |
+| `*Hour` | One-based hourly index grouped into complete budget periods when a budget formulation is selected. | Hour index; one-hour steps | int | $\mathcal H_b$ in the [hydro budget constraints](../formulation/sdom_math_formulation.md#hydro-budget-constraints). |
+| `LargeHydro` | Run-of-river profile or hourly availability values whose one-hour sums form period energy budgets. | MW; period sums are MWh | float | $\rho_h$ in [fixed generation injections](../formulation/sdom_math_formulation.md#fixed-generation-injections) or $\epsilon_b$ in the [hydro budget constraints](../formulation/sdom_math_formulation.md#hydro-budget-constraints). |
 
 **Budget Formulation Files** (if using Monthly/Daily budgets):
 - These files determine the lower and upper bounds for hydropower dispatch when Budget Formulations are used.
@@ -296,8 +296,8 @@ blank-cell default.
 
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `*Hour` | One-based hourly index covering the effective budget-adjusted horizon. | Hour index; one-hour steps | int | Index $h$ in [hydro hourly bounds](sdom_math_formulation.md#hourly-bounds). |
-| `LargeHydro` | Minimum dispatch in `lahy_min_hourly.csv`, or maximum dispatch in `lahy_max_hourly.csv`, before `AlphaLargHy` scaling. | MW | float | $\underline g^{hyd}_h$ or $\overline g^{hyd}_h$ in [hydro hourly bounds](sdom_math_formulation.md#hourly-bounds). |
+| `*Hour` | One-based hourly index covering the effective budget-adjusted horizon. | Hour index; one-hour steps | int | Index $h$ in [hydro hourly bounds](../formulation/sdom_math_formulation.md#hourly-bounds). |
+| `LargeHydro` | Minimum dispatch in `lahy_min_hourly.csv`, or maximum dispatch in `lahy_max_hourly.csv`, before `AlphaLargHy` scaling. | MW | float | $\underline g^{hyd}_h$ or $\overline g^{hyd}_h$ in [hydro hourly bounds](../formulation/sdom_math_formulation.md#hourly-bounds). |
 
 #### Other Renewables
 **File**: `otre_hourly.csv`
@@ -305,8 +305,8 @@ blank-cell default.
 
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `*Hour` | One-based hourly index. | Hour index; one-hour steps | int | Index $h$ in [energy supply balance](sdom_math_formulation.md#energy-supply-balance). |
-| `OtherRenewables` | Fixed other-renewable generation profile before `AlphaOtheRe` scaling. | MW | float | $\omega_h$ in [fixed generation injections](sdom_math_formulation.md#fixed-generation-injections), [supply balance](sdom_math_formulation.md#energy-supply-balance), and [capacity margin](sdom_math_formulation.md#optional-hourly-capacity-margin). |
+| `*Hour` | One-based hourly index. | Hour index; one-hour steps | int | Index $h$ in [energy supply balance](../formulation/sdom_math_formulation.md#energy-supply-balance). |
+| `OtherRenewables` | Fixed other-renewable generation profile before `AlphaOtheRe` scaling. | MW | float | $\omega_h$ in [fixed generation injections](../formulation/sdom_math_formulation.md#fixed-generation-injections), [supply balance](../formulation/sdom_math_formulation.md#energy-supply-balance), and [capacity margin](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin). |
 
 ### 5. Storage Technology Data
 
@@ -322,18 +322,18 @@ and {ref}`storage cost <planning-storage-cost>`.
 
 | Field | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `P_Capex` | Power capital expenditure; converted to USD/MW for the objective. | USD/kW | float | $\kappa^P_j$ in [storage cost](sdom_math_formulation.md#storage-cost). |
-| `E_Capex` | Energy capital expenditure; converted to USD/MWh for the objective. | USD/kWh | float | $\kappa^E_j$ in [storage cost](sdom_math_formulation.md#storage-cost). |
-| `Eff` | Round-trip efficiency; charging and discharging each use its square root. | Dimensionless fraction | float | $\eta_j$ in [SOC balance](sdom_math_formulation.md#state-of-charge-balance) and [storage capacity-margin energy bound](sdom_math_formulation.md#optional-hourly-capacity-margin). |
-| `Min_Duration` | Minimum energy-to-discharge-power duration. | hours | float | $\underline\delta_j$ in [duration limits](sdom_math_formulation.md#duration-limits). |
-| `Max_Duration` | Maximum energy-to-discharge-power duration. | hours | float | $\overline\delta_j$ in [duration limits](sdom_math_formulation.md#duration-limits). |
-| `Max_P` | Upper bound on installed charging and discharging power. | MW | float | $\bar p^{stor}_j$ in [power capacity bounds](sdom_math_formulation.md#power-capacity-bounds). |
-| `MaxCycles` | Allowed equivalent cycles over the technology lifetime. | Equivalent cycle count | float | $\kappa^{cyc}_j$ in [cycle limits](sdom_math_formulation.md#cycle-limits); not prorated for a shortened run. |
-| `Coupled` | `1` forces equal installed charging/discharging power; `0` permits separate ratings. | Dimensionless flag | int, `0` or `1` | Membership of $\mathcal J^c$ in [coupled power equality](sdom_math_formulation.md#coupled-power-equality). |
-| `FOM` | Annual fixed O&M for installed power; converted to USD/MW/year. | USD/kW/year | float | $\phi^{stor}_j$ in [storage cost](sdom_math_formulation.md#storage-cost). |
-| `VOM` | Variable O&M charged on discharged energy only. | USD/MWh | float | $\psi^{stor}_j$ in [storage cost](sdom_math_formulation.md#storage-cost). |
-| `Lifetime` | Storage lifetime used to calculate its annualization factor. | years | float | [Capital recovery factor](sdom_math_formulation.md#derived-quantities) in [storage cost](sdom_math_formulation.md#storage-cost). |
-| `CostRatio` | Fraction of power CAPEX and FOM assigned to charging; `0.5` splits costs equally. | Dimensionless fraction | float | $\alpha_j$ in [storage cost](sdom_math_formulation.md#storage-cost). |
+| `P_Capex` | Power capital expenditure; converted to USD/MW for the objective. | USD/kW | float | $\kappa^P_j$ in [storage cost](../formulation/sdom_math_formulation.md#storage-cost). |
+| `E_Capex` | Energy capital expenditure; converted to USD/MWh for the objective. | USD/kWh | float | $\kappa^E_j$ in [storage cost](../formulation/sdom_math_formulation.md#storage-cost). |
+| `Eff` | Round-trip efficiency; charging and discharging each use its square root. | Dimensionless fraction | float | $\eta_j$ in [SOC balance](../formulation/sdom_math_formulation.md#state-of-charge-balance) and [storage capacity-margin energy bound](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin). |
+| `Min_Duration` | Minimum energy-to-discharge-power duration. | hours | float | $\underline\delta_j$ in [duration limits](../formulation/sdom_math_formulation.md#duration-limits). |
+| `Max_Duration` | Maximum energy-to-discharge-power duration. | hours | float | $\overline\delta_j$ in [duration limits](../formulation/sdom_math_formulation.md#duration-limits). |
+| `Max_P` | Upper bound on installed charging and discharging power. | MW | float | $\bar p^{stor}_j$ in [power capacity bounds](../formulation/sdom_math_formulation.md#power-capacity-bounds). |
+| `MaxCycles` | Allowed equivalent cycles over the technology lifetime. | Equivalent cycle count | float | $\kappa^{cyc}_j$ in [cycle limits](../formulation/sdom_math_formulation.md#cycle-limits); not prorated for a shortened run. |
+| `Coupled` | `1` forces equal installed charging/discharging power; `0` permits separate ratings. | Dimensionless flag | int, `0` or `1` | Membership of $\mathcal J^c$ in [coupled power equality](../formulation/sdom_math_formulation.md#coupled-power-equality). |
+| `FOM` | Annual fixed O&M for installed power; converted to USD/MW/year. | USD/kW/year | float | $\phi^{stor}_j$ in [storage cost](../formulation/sdom_math_formulation.md#storage-cost). |
+| `VOM` | Variable O&M charged on discharged energy only. | USD/MWh | float | $\psi^{stor}_j$ in [storage cost](../formulation/sdom_math_formulation.md#storage-cost). |
+| `Lifetime` | Storage lifetime used to calculate its annualization factor. | years | float | [Capital recovery factor](../formulation/sdom_math_formulation.md#derived-quantities) in [storage cost](../formulation/sdom_math_formulation.md#storage-cost). |
+| `CostRatio` | Fraction of power CAPEX and FOM assigned to charging; `0.5` splits costs equally. | Dimensionless fraction | float | $\alpha_j$ in [storage cost](../formulation/sdom_math_formulation.md#storage-cost). |
 
 **Key considerations:**
 - If you dont have energy CAPEX for the technology, and you only have power CAPEX for a particular duration, enforce ```Min_Duration==Max_Duration```.
@@ -375,15 +375,15 @@ from the {ref}`thermal cost equations <planning-thermal-cost>`.
 **CSV file columns:**
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `Plant_id` | Unique exact plant identifier, also used by thermal-profile headers. | Not applicable; identifier | string | Selects index $k$ in the [balancing-unit set](sdom_math_formulation.md#sets) and [hourly minimum dispatch](sdom_math_formulation.md#hourly-minimum-dispatch). |
-| `MinCapacity` | Minimum installed plant capacity, not an hourly dispatch floor. | MW | float | $\underline p^{bal}_k$ in [thermal capacity bounds](sdom_math_formulation.md#capacity-bounds). |
-| `MaxCapacity` | Maximum installed plant capacity. | MW | float | $\bar p^{bal}_k$ in [thermal capacity bounds](sdom_math_formulation.md#capacity-bounds). |
-| `Lifetime` | Plant lifetime used for its annualization factor. | years | float | [Capital recovery factor](sdom_math_formulation.md#derived-quantities) in [balancing-unit cost](sdom_math_formulation.md#balancing-unit-cost). |
-| `Capex` | Plant capital expenditure; converted to USD/MW. | USD/kW | float | $\kappa^{bal}_k$ in [balancing-unit cost](sdom_math_formulation.md#balancing-unit-cost). |
-| `HeatRate` | Fuel energy input per unit of electricity output; multiplied by fuel price. | MMBtu/MWh | float | $\gamma_k = HeatRate_k\,FuelCost_k$ in [balancing-unit cost](sdom_math_formulation.md#balancing-unit-cost). |
-| `FuelCost` | Fuel price multiplied by the plant heat rate. | USD/MMBtu | float | $\gamma_k$ in [balancing-unit cost](sdom_math_formulation.md#balancing-unit-cost). |
-| `VOM` | Variable O&M on generated energy. | USD/MWh | float | $\psi^{bal}_k$ in [balancing-unit cost](sdom_math_formulation.md#balancing-unit-cost). |
-| `FOM` | Annual fixed O&M on installed capacity; converted to USD/MW/year. | USD/kW/year | float | $\phi^{bal}_k$ in [balancing-unit cost](sdom_math_formulation.md#balancing-unit-cost). |
+| `Plant_id` | Unique exact plant identifier, also used by thermal-profile headers. | Not applicable; identifier | string | Selects index $k$ in the [balancing-unit set](../formulation/sdom_math_formulation.md#sets) and [hourly minimum dispatch](../formulation/sdom_math_formulation.md#hourly-minimum-dispatch). |
+| `MinCapacity` | Minimum installed plant capacity, not an hourly dispatch floor. | MW | float | $\underline p^{bal}_k$ in [thermal capacity bounds](../formulation/sdom_math_formulation.md#capacity-bounds). |
+| `MaxCapacity` | Maximum installed plant capacity. | MW | float | $\bar p^{bal}_k$ in [thermal capacity bounds](../formulation/sdom_math_formulation.md#capacity-bounds). |
+| `Lifetime` | Plant lifetime used for its annualization factor. | years | float | [Capital recovery factor](../formulation/sdom_math_formulation.md#derived-quantities) in [balancing-unit cost](../formulation/sdom_math_formulation.md#balancing-unit-cost). |
+| `Capex` | Plant capital expenditure; converted to USD/MW. | USD/kW | float | $\kappa^{bal}_k$ in [balancing-unit cost](../formulation/sdom_math_formulation.md#balancing-unit-cost). |
+| `HeatRate` | Fuel energy input per unit of electricity output; multiplied by fuel price. | MMBtu/MWh | float | $\gamma_k = HeatRate_k\,FuelCost_k$ in [balancing-unit cost](../formulation/sdom_math_formulation.md#balancing-unit-cost). |
+| `FuelCost` | Fuel price multiplied by the plant heat rate. | USD/MMBtu | float | $\gamma_k$ in [balancing-unit cost](../formulation/sdom_math_formulation.md#balancing-unit-cost). |
+| `VOM` | Variable O&M on generated energy. | USD/MWh | float | $\psi^{bal}_k$ in [balancing-unit cost](../formulation/sdom_math_formulation.md#balancing-unit-cost). |
+| `FOM` | Annual fixed O&M on installed capacity; converted to USD/MW/year. | USD/kW/year | float | $\phi^{bal}_k$ in [balancing-unit cost](../formulation/sdom_math_formulation.md#balancing-unit-cost). |
 
 #### Optional hourly thermal minimum dispatch
 
@@ -395,8 +395,8 @@ Select `Thermal,NoRampsMinDispatchFormulation` in `formulations.csv` and supply
 
 | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `Hour` | Unique positive one-based hourly index covering the effective model horizon. | Hour index; one-hour steps | int | Index $h$ in the [hourly minimum-dispatch constraint](sdom_math_formulation.md#hourly-minimum-dispatch). |
-| `<Plant_id>` | One column per exact thermal `Plant_id`; each value is the minimum dispatch fraction for that plant and hour, including candidate plants. | Dimensionless fraction, `[0,1]` | float | $q^{bal}_{kh}$ in [minimum dispatch](sdom_math_formulation.md#hourly-minimum-dispatch): $G^{bal}_{kh} \ge q^{bal}_{kh}P^{bal}_k$. |
+| `Hour` | Unique positive one-based hourly index covering the effective model horizon. | Hour index; one-hour steps | int | Index $h$ in the [hourly minimum-dispatch constraint](../formulation/sdom_math_formulation.md#hourly-minimum-dispatch). |
+| `<Plant_id>` | One column per exact thermal `Plant_id`; each value is the minimum dispatch fraction for that plant and hour, including candidate plants. | Dimensionless fraction, `[0,1]` | float | $q^{bal}_{kh}$ in [minimum dispatch](../formulation/sdom_math_formulation.md#hourly-minimum-dispatch): $G^{bal}_{kh} \ge q^{bal}_{kh}P^{bal}_k$. |
 
 `<Plant_id>` denotes a plant-specific header such as `GasCC_existing`, not a
 literal column name. A value of `0.40` means at least 40% of installed MW;
@@ -467,17 +467,17 @@ Use positive lifetimes and a positive discount rate: the
 
 | Parameter | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- |
-| `LifeTimeVRE` | Shared operational lifetime of PV and wind used to calculate their annualization factor. | years | float | [Capital recovery factor](sdom_math_formulation.md#derived-quantities), [PV cost](sdom_math_formulation.md#pv-cost), and [wind cost](sdom_math_formulation.md#wind-cost). |
-| `GenMix_Target` | Minimum clean-energy share, entered as a fraction between 0 and 1. | Dimensionless fraction | float | $\tau$ in the [carbon-free generation target](sdom_math_formulation.md#carbon-free-generation-target). |
-| `AlphaNuclear` | Multiplier for the fixed nuclear profile; typically 0 disables and 1 preserves the input profile. | Dimensionless multiplier | float | $\alpha^{nuc}\nu_h$ in [energy supply balance](sdom_math_formulation.md#energy-supply-balance) and [capacity margin](sdom_math_formulation.md#optional-hourly-capacity-margin). |
-| `AlphaLargHy` | Multiplier for run-of-river generation or hourly hydro dispatch bounds; does not scale the energy budget. | Dimensionless multiplier | float | [Fixed generation injections](sdom_math_formulation.md#fixed-generation-injections) and [hydro hourly bounds](sdom_math_formulation.md#hourly-bounds). |
-| `AlphaOtheRe` | Multiplier for the fixed other-renewables profile; typically 0 disables and 1 preserves the input profile. | Dimensionless multiplier | float | $\alpha^{oth}\omega_h$ in [energy supply balance](sdom_math_formulation.md#energy-supply-balance) and [capacity margin](sdom_math_formulation.md#optional-hourly-capacity-margin). |
-| `r` | Discount rate for annualized capital costs; `0.06` means 6%. | Dimensionless annual rate | float | [Capital recovery factor](sdom_math_formulation.md#derived-quantities), used in the [cost objective](sdom_math_formulation.md#objective-function). |
-| `EUE_max` | Aggregate load-shedding energy limit in the legacy planning resiliency constraints, enabled by `with_resilience_constraints=True`; not an outage-evaluator probability input. | MWh | float | $EUE^{max}$ in the [legacy aggregate planning resiliency limit](sdom_math_formulation.md#legacy-aggregate-planning-resiliency). |
-| `capacity_marging_fraction` | Optional nonnegative capacity-margin fraction; default `0.0`. `0.04` requires generation capacity of at least 104% of gross hourly demand. Consumed only by `CapacityMarginFormulation`; applies separately in each zone. | Dimensionless fraction | float | $m$ in the [hourly capacity-margin requirement](sdom_math_formulation.md#optional-hourly-capacity-margin). |
-| `SolarCurtailmentCost` | Optional solar PV curtailment rate; default `0.0` when absent. | USD/MWh | finite float | $c^{solar}$ in [curtailment costs](sdom_math_formulation.md#curtailment-costs). |
-| `WindCurtailmentCost` | Optional wind curtailment rate; default `0.0` when absent. | USD/MWh | finite float | $c^{wind}$ in [curtailment costs](sdom_math_formulation.md#curtailment-costs). |
-| `HydroCurtailmentCost` | Optional unused upper-bound hydro budget rate; default `0.0` when absent. | USD/MWh | finite float | $c^{hydro}$ in [curtailment costs](sdom_math_formulation.md#curtailment-costs). |
+| `LifeTimeVRE` | Shared operational lifetime of PV and wind used to calculate their annualization factor. | years | float | [Capital recovery factor](../formulation/sdom_math_formulation.md#derived-quantities), [PV cost](../formulation/sdom_math_formulation.md#pv-cost), and [wind cost](../formulation/sdom_math_formulation.md#wind-cost). |
+| `GenMix_Target` | Minimum clean-energy share, entered as a fraction between 0 and 1. | Dimensionless fraction | float | $\tau$ in the [carbon-free generation target](../formulation/sdom_math_formulation.md#carbon-free-generation-target). |
+| `AlphaNuclear` | Multiplier for the fixed nuclear profile; typically 0 disables and 1 preserves the input profile. | Dimensionless multiplier | float | $\alpha^{nuc}\nu_h$ in [energy supply balance](../formulation/sdom_math_formulation.md#energy-supply-balance) and [capacity margin](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin). |
+| `AlphaLargHy` | Multiplier for run-of-river generation or hourly hydro dispatch bounds; does not scale the energy budget. | Dimensionless multiplier | float | [Fixed generation injections](../formulation/sdom_math_formulation.md#fixed-generation-injections) and [hydro hourly bounds](../formulation/sdom_math_formulation.md#hourly-bounds). |
+| `AlphaOtheRe` | Multiplier for the fixed other-renewables profile; typically 0 disables and 1 preserves the input profile. | Dimensionless multiplier | float | $\alpha^{oth}\omega_h$ in [energy supply balance](../formulation/sdom_math_formulation.md#energy-supply-balance) and [capacity margin](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin). |
+| `r` | Discount rate for annualized capital costs; `0.06` means 6%. | Dimensionless annual rate | float | [Capital recovery factor](../formulation/sdom_math_formulation.md#derived-quantities), used in the [cost objective](../formulation/sdom_math_formulation.md#objective-function). |
+| `EUE_max` | Aggregate load-shedding energy limit in the legacy planning resiliency constraints, enabled by `with_resilience_constraints=True`; not an outage-evaluator probability input. | MWh | float | $EUE^{max}$ in the [legacy aggregate planning resiliency limit](../formulation/sdom_math_formulation.md#legacy-aggregate-planning-resiliency). |
+| `capacity_marging_fraction` | Optional nonnegative capacity-margin fraction; default `0.0`. `0.04` requires generation capacity of at least 104% of gross hourly demand. Consumed only by `CapacityMarginFormulation`; applies separately in each zone. | Dimensionless fraction | float | $m$ in the [hourly capacity-margin requirement](../formulation/sdom_math_formulation.md#optional-hourly-capacity-margin). |
+| `SolarCurtailmentCost` | Optional solar PV curtailment rate; default `0.0` when absent. | USD/MWh | finite float | $c^{solar}$ in [curtailment costs](../formulation/sdom_math_formulation.md#curtailment-costs). |
+| `WindCurtailmentCost` | Optional wind curtailment rate; default `0.0` when absent. | USD/MWh | finite float | $c^{wind}$ in [curtailment costs](../formulation/sdom_math_formulation.md#curtailment-costs). |
+| `HydroCurtailmentCost` | Optional unused upper-bound hydro budget rate; default `0.0` when absent. | USD/MWh | finite float | $c^{hydro}$ in [curtailment costs](../formulation/sdom_math_formulation.md#curtailment-costs). |
 
 **Note:** Adjust parameter values as needed to reflect the specific scenario or assumptions for your energy system analysis.
 
@@ -521,8 +521,8 @@ equality-budget choices have zero hydro cost. Zero dispatch capability does
 not erase a positive available budget. Costs cover the effective modeled
 horizon, rounded to complete 24-hour or fixed 730-hour hydro periods;
 there is no extra annualization or kW conversion. See the
-[objective equations](sdom_math_formulation.md#curtailment-costs) and
-[individual output cost rows](running_and_outputs.md#curtailment-cost-totals).
+[objective equations](../formulation/sdom_math_formulation.md#curtailment-costs) and
+[individual output cost rows](../how_to/running_and_outputs.md#curtailment-cost-totals).
 The optimization terms are {eq}`planning-vre-curtailment-cost` and
 {eq}`planning-hydro-curtailment-cost`.
 
@@ -594,11 +594,11 @@ system imports/exports, not the inter-area flows of zonal mode.
 
 | File | Field/Column | Description | Units | Expected type | Main use (math) |
 | --- | --- | --- | --- | --- | --- |
-| All four trade files | `*Hour` | One-based hourly index. | Hour index; one-hour steps | int | Index $h$ in [trade constraints](sdom_math_formulation.md#import-and-export-constraints) and [trade cost](sdom_math_formulation.md#trade-cost). |
-| `Import_Cap.csv` | `Imports` | Hourly maximum external import power. | MW | float | $\bar\iota_h$ in [capacity limits](sdom_math_formulation.md#capacity-limits) and the [import net-load gate](sdom_math_formulation.md#import-allowed-only-when-net-load-is-positive). |
-| `Import_Prices.csv` | `Imports_price` | Price paid per imported MWh. | USD/MWh | float | $c^{imp}_h$ in [trade cost](sdom_math_formulation.md#trade-cost). |
-| `Export_Cap.csv` | `Exports` | Hourly maximum external export power. | MW | float | $\bar\xi_h$ in [capacity limits](sdom_math_formulation.md#capacity-limits) and the [export net-load gate](sdom_math_formulation.md#export-allowed-only-when-net-load-is-negative). |
-| `Export_Prices.csv` | `Exports_price` | Revenue per exported MWh. | USD/MWh | float | $c^{exp}_h$ in [trade cost](sdom_math_formulation.md#trade-cost). |
+| All four trade files | `*Hour` | One-based hourly index. | Hour index; one-hour steps | int | Index $h$ in [trade constraints](../formulation/sdom_math_formulation.md#import-and-export-constraints) and [trade cost](../formulation/sdom_math_formulation.md#trade-cost). |
+| `Import_Cap.csv` | `Imports` | Hourly maximum external import power. | MW | float | $\bar\iota_h$ in [capacity limits](../formulation/sdom_math_formulation.md#capacity-limits) and the [import net-load gate](../formulation/sdom_math_formulation.md#import-allowed-only-when-net-load-is-positive). |
+| `Import_Prices.csv` | `Imports_price` | Price paid per imported MWh. | USD/MWh | float | $c^{imp}_h$ in [trade cost](../formulation/sdom_math_formulation.md#trade-cost). |
+| `Export_Cap.csv` | `Exports` | Hourly maximum external export power. | MW | float | $\bar\xi_h$ in [capacity limits](../formulation/sdom_math_formulation.md#capacity-limits) and the [export net-load gate](../formulation/sdom_math_formulation.md#export-allowed-only-when-net-load-is-negative). |
+| `Export_Prices.csv` | `Exports_price` | Revenue per exported MWh. | USD/MWh | float | $c^{exp}_h$ in [trade cost](../formulation/sdom_math_formulation.md#trade-cost). |
 
 ## Data Validation
 
@@ -625,5 +625,5 @@ load and build. For the return dictionary and loading API, see
 
 ## Next Steps
 
-- [Run SDOM optimization](running_and_outputs.md)
-- [Explore model structure](exploring_model.md)
+- [Run SDOM optimization](../how_to/running_and_outputs.md)
+- [Explore model structure](../how_to/exploring_model.md)

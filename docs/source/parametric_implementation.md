@@ -3,7 +3,7 @@
 This page describes the internal design of the `sdom.parametric` sub-package
 for contributors who need to maintain, extend, or debug it.
 
-For end-user usage see [Parametric & Sensitivity Analysis](user_guide/parametric_analysis.md).
+For end-user usage see [Parametric & Sensitivity Analysis](tutorials/parametric_analysis.md).
 
 ---
 
@@ -209,7 +209,7 @@ with `_`. Leading/trailing underscores are stripped.
 4. Add a new `elif mut[0] == "<type>"` branch in `_build_case_dicts`.
 5. Apply the mutation in `_run_single_case` before `initialize_model`.
 6. Add unit tests in `tests/test_parametric.py`.
-7. Update `docs/source/user_guide/parametric_analysis.md` — add new sweep
+7. Update `docs/source/tutorials/parametric_analysis.md` — add new sweep
    type to the sweep-types section and the ts_key table if applicable.
 
 ### Adding a new time-series key

@@ -4,8 +4,9 @@ Captured on 2026-12-06 against [published SDOM v0.2.15](https://natlabrockies.gi
 The old Home toctrees (`User Guide`, `API Reference`, `Development`) listed the
 user pages in one group and listed most API pages a second time outside the API
 index. The API index also owned the parametric reference and generated summaries.
-In Slice 0, only the navigation and cross-links change: **each URL below remains
-the canonical URL**. Paths are relative to the published site root; fragments
+In Slice 0, only navigation and cross-links changed. The former `user_guide/`
+URLs below now redirect to the corresponding sections, preserving fragments.
+Paths are relative to the published site root; fragments
 are sampled from the published HTML, not inferred from source headings.
 
 ## Page ownership and compatibility

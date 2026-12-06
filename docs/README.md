@@ -4,60 +4,16 @@ This directory contains the Sphinx documentation for SDOM (Storage Deployment Op
 
 ## Quick Start
 
-### 1. Install Documentation Dependencies
+Follow the [Developer Guide](source/sdom_Developers_guide.md#build-the-documentation-locally)
+to install the docs group and Infrasys, test the examples, and build and open
+the site. No virtual environment activation is needed.
+
+### Live Preview with Auto-Reload
+
+From the repository root:
 
 ```bash
-# Activate your uv virtual environment (if not already activated)
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-
-# Unix/MacOS:
-source .venv/bin/activate
-
-# Install documentation dependencies (PEP 735 group from pyproject.toml)
-uv sync --group docs
-```
-
-### 2. Build Documentation Locally
-
-```bash
-# Navigate to docs directory
-cd docs
-
-# Build HTML documentation
-make html
-
-# Or on Windows:
-make.bat html
-
-# Or using sphinx-build directly:
-sphinx-build -b html source build/html
-```
-
-### 3. View Documentation
-
-```bash
-# Open in browser (Windows)
-start build/html/index.html
-
-# Open in browser (MacOS)
-open build/html/index.html
-
-# Open in browser (Linux)
-xdg-open build/html/index.html
-```
-
-### 4. Live Preview with Auto-Reload
-
-```bash
-# Install sphinx-autobuild (included in requirements.txt)
-uv pip install sphinx-autobuild
-
-# Start live server
-sphinx-autobuild source build/html --open-browser
-
-# Or specify port:
-sphinx-autobuild source build/html --port 8080 --open-browser
+uv run --group docs --extra infrasys sphinx-autobuild docs/source docs/build/html --open-browser
 ```
 
 ## Directory Structure
@@ -69,11 +25,13 @@ docs/
 │   ├── index.md              # Main documentation index
 │   ├── _static/              # Static files (CSS, images, etc.)
 │   ├── _templates/           # Custom templates
-│   ├── user_guide/           # User guide pages
-│   │   ├── introduction.md
-│   │   ├── inputs.md
-│   │   ├── running_and_outputs.md
-│   │   └── exploring_model.md
+│   ├── concepts/             # Model overview and choices
+│   ├── data_inputs/          # Scenario CSV schemas
+│   ├── developer_guide/      # Implementation and contributor reference
+│   ├── formulation/          # Mathematical formulation
+│   ├── getting_started/      # Installation and first solve
+│   ├── how_to/               # Task-oriented workflows
+│   ├── tutorials/            # Worked examples
 │   └── api/                  # API reference pages
 │       ├── index.md
 │       ├── core.md
@@ -82,7 +40,6 @@ docs/
 │       └── utilities.md
 ├── build/                    # Built documentation (gitignored)
 │   └── html/                 # HTML output
-├── requirements.txt          # Documentation dependencies
 ├── Makefile                  # Unix build commands
 └── make.bat                  # Windows build commands
 ```
@@ -130,17 +87,18 @@ make html
 
 ## Updating Documentation
 
-### Adding New User Guide Pages
+### Adding New Documentation Pages
 
-1. Create new `.md` file in `source/user_guide/`
-2. Add to table of contents in `source/index.md`:
+1. Create the `.md` file in the corresponding section under `source/`.
+2. Add it to the `toctree` in that section's `index.md`. For example, in
+   `source/how_to/index.md`:
 
-```markdown
+````markdown
 ```{toctree}
-user_guide/introduction
-user_guide/new_page
+prepare_scenario
+new_page
 ```
-```
+````
 
 ### Adding New API Documentation
 
@@ -163,7 +121,7 @@ user_guide/new_page
 
 ```markdown
 # Cross-references
-See {doc}`user_guide/introduction` for details.
+See {doc}`concepts/introduction` for details.
 See {func}`sdom.load_data` for the function.
 
 # Admonitions
