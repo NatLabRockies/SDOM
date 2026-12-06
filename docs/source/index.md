@@ -22,7 +22,7 @@ At its core, SDOM models the gap between electricity demand and fixed generation
 
 An illustrative figure below shows the flow from inputs to optimization results, enabling exploration of storage needs under varying renewable integration levels.
 
-![SDOM illustrative flow](sdom_illustration.png)
+![SDOM illustrative flow](concepts/sdom_illustration.png)
 
 ## Key Features
 
