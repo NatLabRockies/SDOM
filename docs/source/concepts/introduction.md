@@ -11,8 +11,11 @@ SDOM (Storage Deployment Optimization Model) is an open-source, high-resolution 
 At its core, SDOM models the gap between electricity demand and fixed generation by optimizing:
 
 - **Variable Renewable Energy (VRE)**: Solar PV and wind capacity deployment
-- **Energy Storage**: Multiple storage technologies (Li-Ion, CAES, PHS, H2, etc)
-- **Thermal Generation**: Balancing thermal units capacity deployment
+- **Energy Storage**: Multiple storage technologies (Li-Ion Battery, Pumped Hydro storage-PHS, Compressed-air Energy Storage-CAES, Hydrogen - H2, etc)
+- **Transmission Network Granularity**: User can choose either 
+   - **Copperplate model** (Neglect transmission contraints) with one system balance, or
+   - **Zonal transportation model** with per-area balances and signed interregional flows constrained by hourly directional line capacities.
+- **Thermal Generation**: Balancing thermal units capacity deployment and minimum dispatch constraints.
 - **Fixed Generation**: Nuclear, hydropower, biomass, geothermal, and other fixed-profile resources. Hydropower can be configured as a fixed profile or operated flexibly with hydro-budget formulations.
 - **Grid Exchange**: Optional import and export capacity and price inputs
 - **System Operation**: Hourly dispatch over 8760 hours (1 year)
@@ -29,12 +32,12 @@ An illustrative figure below shows the flow from inputs to optimization results,
 
 
 ### Input Data
-
 - Load profiles (hourly demand)
 - Fixed generation profiles (nuclear, hydro, biomass, geothermal, and other fixed-profile resources). Hydropower can use flexible daily- or monthly-budget formulations.
 - VRE capacity factors and cost data
 - Storage technology characteristics
 - Thermal generator parameters
+- Areas and inter-regional transmission interfaces topology and limits
 - Optional import/export capacity and price data
 - System scalars (discount rate, carbon targets, etc.)
 - [Click here for detailed input files description](../data_inputs/inputs.md)
@@ -50,9 +53,15 @@ An illustrative figure below shows the flow from inputs to optimization results,
 
 SDOM is formulated as a **Mixed-Integer Linear Programming (MILP)** problem that minimizes total system cost:
 
-$$
-\min \text{Total Cost} = \text{CAPEX} + \text{Fixed O&M} + \text{Variable O&M} + \text{Fuel Costs} + \text{Optional Grid-Exchange and Demand-Charge Costs}
-$$
+```{math}
+\begin{aligned}
+\min\ \text{Total Cost}
+    &= \text{CAPEX} + \text{Fixed O\&M} + \text{Variable O\&M} \\
+    &\quad + \text{Fuel Costs} \\
+    &\quad + \text{Optional Grid-Exchange Costs} \\
+    &\quad + \text{Optional Demand-Charge Costs}.
+\end{aligned}
+```
 
 Grid-exchange costs apply when import/export formulations are enabled. Demand
 charges apply only when the applicable demand-charge formulation is selected.
@@ -79,7 +88,7 @@ inventory, or [Exploring the Pyomo Model](../how_to/exploring_model.md) to inspe
 - `n_hours` can select a shorter simulation horizon for testing or sensitivity analysis; the time step remains hourly.
 
 ### Storage Representation
-- Multiple storage technologies simultaneously
+- Optimize multiple storage technologies simultaneously
 - Separate power (MW) and energy (MWh) capacity optimization
 - Round-trip efficiency modeling
 - Coupled vs. decoupled charge/discharge power
@@ -90,9 +99,24 @@ inventory, or [Exploring the Pyomo Model](../how_to/exploring_model.md) to inspe
 - Geographic diversity captured in capacity factors
 
 ### Flexibility
-- Multiple hydropower formulations (run-of-river, monthly budget, daily budget)
+- Multiple hydropower formulations (run-of-river, monthly budget, daily budget). Daily and monthly hydro budgets can require full use of available energy (equality) or allow unused energy (upper bound) to represent spillage.
+- Multiple thermal generation formulations to represent or neglect minimum dispatch requirements expressed as an hourly fraction of installed capacity.
+- An optional hourly capacity margin imposes a minimum available capacity
+  requirement, applied separately in each area in zonal mode.
 - Optional import/export modeling
 - Configurable carbon-free generation targets
+
+### Transmission Network Representation
+User can choose either:
+   -  **Copperplate:** Use a single hourly system balance when internal transmission
+  limits are outside the study scope. This mode supports optional external
+  imports and exports.
+   - **Zonal transportation:** Use separate hourly area balances when transfer
+  limits matter. Signed interregional flows are bounded by hourly capacities
+  in each direction, and optional hurdle rates charge for transfers.
+  This is not an AC power-flow or transmission-expansion model, and external
+  imports and exports are not supported in this mode. See the
+  [zonal model guide](../tutorials/zonal_model.md) for current limits.
 
 ## Computational Considerations
 
