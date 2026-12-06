@@ -19,7 +19,7 @@
 - **Uses cases in the "Renewables in Latin America and the Caribbean" or RELAC initiative** (Uruguay, Peru, El Salvador):
   - [Guerra, O. J., et al. (2023). Accelerated Energy Storage Deployment in RELAC Countries. *National Laboratory of the Rockies (NLR)*.](https://research-hub.nlr.gov/en/publications/accelerated-energy-storage-deployment-in-relac-countries/)
 
-- Design of Back-up systems based on energy storage systems. Comming soon!
+- Design of Back-up systems based on energy storage systems. Coming soon!
 
 - **Webinar video**:
   - [Guerra, O. J., et al. (2022). Optimizing Energy Storage for Ultra High Renewable Electricity Systems. Conference for Colorado Renewable Energy society.](https://www.youtube.com/watch?v=SYTnN6Z65kI)
