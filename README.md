@@ -4,7 +4,7 @@
 [![Documentation](https://github.com/NatLabRockies/SDOM/actions/workflows/docs.yml/badge.svg)](https://natlabrockies.github.io/SDOM/)
 [![OSTI Code 111266](https://img.shields.io/badge/OSTI%20Code-111266-blue)](https://www.osti.gov/biblio/code-111266)
 
-SDOM is an open-source electricity capacity-expansion model developed by the National Laboratory of the Rockies (NLR). It finds a least-cost mix of storage, solar PV, wind, and balancing thermal capacity and schedules hourly operation to meet demand and a specified carbon-free generation target. Use it to determine the optimal portfolio of storage technologies (short-, long-duration, and seasonal), Variable Renewables Energy (VRE) and thermal generation sources required to meet future energy demand and observe how location and transmission limits affect dispatch and curtailment.
+SDOM is an open-source electricity capacity-expansion model developed by the National Laboratory of the Rockies (NLR). It finds a least-cost mix of storage, solar PV, wind, and balancing thermal capacity and schedules hourly operation to meet demand and a specified carbon-free generation target. Use it to determine the optimal portfolio of storage technologies (short-, long-duration, and seasonal), Variable Renewable Energy (VRE) and thermal generation sources required to meet future energy demand and observe how location and transmission limits affect dispatch and curtailment.
 
 ## How SDOM Works
 
