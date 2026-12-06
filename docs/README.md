@@ -119,6 +119,9 @@ new_page
 
 ### Using MyST Markdown Features
 
+Use standard `mermaid` fences for diagrams. The published site renders them
+in the browser with Mermaid's neutral theme.
+
 ```markdown
 # Cross-references
 See {doc}`concepts/introduction` for details.

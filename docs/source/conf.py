@@ -56,6 +56,8 @@ myst_enable_extensions = [
 # Route standard Markdown Mermaid fences to sphinxcontrib-mermaid. This keeps
 # the source compatible with both the VS Code Markdown preview and Sphinx HTML.
 myst_fence_as_directive = ["mermaid"]
+mermaid_light_theme = "neutral"
+mermaid_dark_theme = "neutral"
 
 # Autodoc configuration
 autodoc_default_options = {
