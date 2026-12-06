@@ -223,6 +223,7 @@ Xpress installation directory or specified via environment variables.
 | Xpress | `miprelstop` | `maxtime` | Uses `xpress_direct` interface |
 
 
+(sdom-outputs)=
 ## Outputs/Results
 
 In the path specified by "output_dir", sdom will writhe the following output csv files:

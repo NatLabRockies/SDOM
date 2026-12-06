@@ -119,14 +119,10 @@ def test_infrasys_documentation_is_linked_and_mermaid_is_enabled():
     source_dir = repo_root / "docs" / "source"
     user_guide_path = source_dir / "user_guide" / "infrasys_integration.md"
     api_path = source_dir / "api" / "infrasys_integration.md"
-    index_text = (source_dir / "index.md").read_text(encoding="utf-8")
-    api_index_text = (source_dir / "api" / "index.md").read_text(encoding="utf-8")
     conf_text = (source_dir / "conf.py").read_text(encoding="utf-8")
 
     assert user_guide_path.is_file(), "Infrasys user-guide page not found"
     assert api_path.is_file(), "Infrasys API page not found"
-    assert "user_guide/infrasys_integration" in index_text
-    assert "infrasys_integration" in api_index_text
     assert "sphinxcontrib.mermaid" in conf_text
     user_guide_text = user_guide_path.read_text(encoding="utf-8")
     assert "```mermaid" in user_guide_text
@@ -275,8 +271,8 @@ def test_pyomo_block_reference_covers_constructed_fields(scenario):
             assert set(block.properties_set) <= entries
 
 
-def test_docs_build_html():
-    """Test that documentation builds successfully.
+def test_docs_build_html(tmp_path):
+    """Build the site and check its navigation and public deep links.
     
     This test runs sphinx-build to build the HTML documentation.
     Mark as slow since it takes time to build.
@@ -293,12 +289,7 @@ def test_docs_build_html():
     repo_root = Path(__file__).parent.parent
     docs_dir = repo_root / "docs"
     source_dir = docs_dir / "source"
-    build_dir = docs_dir / "build" / "html"
-    
-    # Clean build directory
-    if build_dir.exists():
-        import shutil
-        shutil.rmtree(build_dir)
+    build_dir = tmp_path / "html"
     
     # Build documentation
     # Note: We don't use -W (warnings as errors) because there are expected
@@ -336,7 +327,75 @@ def test_docs_build_html():
     for anchor in ["composition-and-conventions", "host", "pv-and-wind", "storage", "resiliency", "zonal-root"]:
         assert f'id="{anchor}"' in structure_html
     assert len(re.findall(r'<pre\s+class="mermaid"', structure_html)) == 15
-    assert 'href="user_guide/pyomo_model_structure.html"' in index_html.read_text(encoding="utf-8")
+
+    navigation = {
+        "index.html": [
+            "getting_started/index.html", "tutorials/index.html", "how_to/index.html",
+            "concepts/index.html", "formulation/index.html", "data_inputs/index.html",
+            "api/index.html", "developer_guide/index.html", "sdom_publications.html",
+        ],
+        "tutorials/index.html": [
+            "../user_guide/zonal_model.html", "../user_guide/parametric_analysis.html",
+            "../user_guide/resiliency.html",
+        ],
+        "how_to/index.html": [
+            "../user_guide/running_and_outputs.html", "../user_guide/infrasys_integration.html",
+            "../user_guide/exploring_model.html",
+        ],
+        "concepts/index.html": ["../user_guide/introduction.html"],
+        "formulation/index.html": [
+            "../user_guide/sdom_math_formulation.html", "../user_guide/zonal_math_formulation.html",
+            "../user_guide/resiliency_math.html",
+        ],
+        "data_inputs/index.html": ["../user_guide/inputs.html", "../user_guide/zonal_inputs.html"],
+        "api/index.html": [
+            "core.html", "results.html", "models.html", "io_manager.html", "utilities.html",
+            "parametric.html", "resiliency.html", "infrasys_integration.html",
+        ],
+        "developer_guide/index.html": [
+            "../sdom_Developers_guide.html", "../user_guide/pyomo_model_structure.html",
+            "../parametric_implementation.html",
+        ],
+    }
+    for page, targets in navigation.items():
+        html = (build_dir / page).read_text(encoding="utf-8")
+        body = html.split('role="main"', 1)[1].split("<footer", 1)[0]
+        entries = re.findall(r'<li class="toctree-l1"><a[^>]*href="([^"#]+\.html)"', body)
+        if page == "api/index.html":
+            entries = [entry for entry in entries if not entry.startswith("_autosummary/")]
+        assert entries == targets, f"Wrong navigation order or targets on {page}: {entries}"
+        for target in targets:
+            assert (build_dir / page).parent.joinpath(target).is_file(), f"{page} links to missing {target}"
+
+    legacy_fragments = {
+        "index.html": ["installation", "quick-start", "system-first-quick-start"],
+        "user_guide/inputs.html": ["required-files", "optional-curtailment-cost-scalars"],
+        "user_guide/zonal_inputs.html": ["interconnections-csv", "network-selector"],
+        "user_guide/zonal_math_formulation.html": ["network-constraints", "directional-hurdle-costs"],
+        "user_guide/running_and_outputs.html": ["outputs-results", "marginal-prices", "visualising-results"],
+        "user_guide/parametric_analysis.html": ["sample-results-of-this-example"],
+        "user_guide/infrasys_integration.html": ["data-model", "copperplate-workflow", "zonal-workflow"],
+        "api/infrasys_integration.html": ["system-loading-and-source-data"],
+    }
+    for page, anchors in legacy_fragments.items():
+        html = (build_dir / page).read_text(encoding="utf-8")
+        for anchor in anchors:
+            assert f'id="{anchor}"' in html, f"Missing public target {page}#{anchor}"
+
+    section_links = {
+        "getting_started/index.html": [
+            "../index.html#sdom-installation",
+            "../index.html#sdom-quick-start",
+        ],
+        "data_inputs/index.html": ["../user_guide/running_and_outputs.html#sdom-outputs"],
+    }
+    for page, links in section_links.items():
+        html = (build_dir / page).read_text(encoding="utf-8")
+        for link in links:
+            target, anchor = link.split("#")
+            assert f'href="{link}"' in html, f"Missing link on {page}: {link}"
+            target_html = (build_dir / page).parent.joinpath(target).read_text(encoding="utf-8")
+            assert f'id="{anchor}"' in target_html, f"Missing target for {link}"
 
 
 #@pytest.mark.slow

@@ -4,6 +4,11 @@ This file stores learnings, patterns, and decisions from code implementation tas
 
 ---
 
+## Documentation Navigation Scaffold (2026-12-06)
+
+- Assign each existing Sphinx page one toctree parent; use cross-links for secondary entry points. Compare rendered page paths and IDs against published HTML before changing headings or filenames.
+- Use named MyST targets with `{ref}` for new cross-page fragment links; keep existing section IDs for public URLs. The Slice 0 ownership and warning baseline is in `docs/navigation-baseline.md`.
+
 ## Hydropower Duration Curves (2026-11-17)
 
 - Register `Hydro Generation (MW)` once in `_GENERATION_METRICS`, reusing the existing MW renderer for copperplate, system and zonal scopes. Filenames end in `hydro_generation.png`; zonal outputs use `system_` and `zonal_` prefixes.

@@ -14,6 +14,23 @@ SDOM is an open-source, high-resolution grid capacity-expansion framework develo
 - 💰 **Cost Minimization**: Optimizes total system cost (CAPEX + OPEX)
 - 🐍 **Open Source**: Fully Python-based using Pyomo
 
+## Documentation Contents
+
+```{toctree}
+:maxdepth: 2
+
+getting_started/index
+tutorials/index
+how_to/index
+concepts/index
+formulation/index
+data_inputs/index
+api/index
+developer_guide/index
+Publications <sdom_publications>
+```
+
+(sdom-installation)=
 ## Installation
 
 ### System Setup and Prerequisites 
@@ -85,6 +102,7 @@ If either command prints `INFO: Could not find files for the given pattern(s).`,
 
 3. **Close and reopen your terminal** (and VS Code) so the new PATH is picked up, then re-run `where.exe python` and `where.exe uv` to confirm both now resolve.
 
+(sdom-quick-start)=
 ## Quick Start
 
 ```{important}
@@ -145,51 +163,6 @@ if results.is_optimal:
     
     # Export results to CSV files
     export_results(results, case="scenario_1", output_dir="./results/")
-```
-
-## Documentation Contents
-
-```{toctree}
-:maxdepth: 2
-:caption: User Guide
-
-user_guide/introduction
-user_guide/inputs
-user_guide/zonal_inputs
-user_guide/running_and_outputs
-user_guide/zonal_model
-user_guide/parametric_analysis
-user_guide/infrasys_integration
-user_guide/resiliency
-user_guide/resiliency_math
-user_guide/exploring_model
-user_guide/pyomo_model_structure
-user_guide/sdom_math_formulation
-user_guide/zonal_math_formulation
-```
-
-```{toctree}
-:maxdepth: 2
-:caption: API Reference
-
-api/index
-api/core
-api/results
-api/models
-api/io_manager
-api/utilities
-api/resiliency
-api/infrasys_integration
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: Development
-
-sdom_Developers_guide
-parametric_implementation
-sdom_publications
-GitHub Repository <https://github.com/NatLabRockies/SDOM>
 ```
 
 ## Publications and Use Cases
