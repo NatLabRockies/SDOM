@@ -35,7 +35,7 @@ This agent file keeps optimization-modeling-specific dimensions and domain const
 3. **NEVER WRITE OR MODIFY EQUATIONS WITHOUT USER CONFIRMATION** when confidence is below the proceed threshold defined by the shared skill.
 4. **DO NOT** edit Python code files (`.py`) — only document formulations.
 5. **DO NOT** run terminal commands.
-6. **ONLY** create/edit Markdown files (`.md`) for formulations, in `docs/source/developer_guide/` or `docs/source/user_guide/`.
+6. **ONLY** create/edit Markdown files (`.md`) for formulations, in `docs/source/formulation/` or `docs/source/developer_guide/`.
 7. **ALWAYS LOAD AND UPDATE MEMORY** at `.github/agents/agent-memory/optimization-modeler-memory.md` (see Memory Protocol).
 8. **ALWAYS use SDOM notation standards** (see §"SDOM mathematical notation standards").
 9. **ALWAYS return a summary to the orchestrator** using the template at the end of this file.
@@ -47,7 +47,7 @@ This agent file keeps optimization-modeling-specific dimensions and domain const
 ### Step 1 — Load context
 
 1. Read `.github/agents/agent-memory/optimization-modeler-memory.md` fully. If it does not exist, create it using the template in §"Memory file template" below, populated with `(empty)` placeholders.
-2. Review existing models in `src/sdom/models/` and existing formulation docs in `docs/source/developer_guide/` and `docs/source/user_guide/`.
+2. Review existing models in `src/sdom/models/` and existing formulation docs in `docs/source/formulation/` and `docs/source/developer_guide/`.
 3. Read the user's task / request carefully. If the user attached files, read them too.
 4. If the task references workspace files (Pyomo model, sample CSVs, an existing `.md` formulation), read them before reasoning.
 

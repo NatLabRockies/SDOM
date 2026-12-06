@@ -4,6 +4,12 @@ This file stores learnings, patterns, and decisions from code implementation tas
 
 ---
 
+## Documentation Release Audit (2026-12-06)
+
+- Guide sources now live under the section that owns them. Sphinx additional HTML pages preserve the legacy `user_guide/` URLs and forward fragments without keeping duplicate Markdown pages.
+- Generated Sphinx source pages can link to re-exported API names while autodoc emits implementation-module IDs. Keep both anchors and check relative targets across the built HTML, including `_modules`, rather than relying on `linkcheck` for internal fragments.
+- The ordinary Sphinx warning count understates the warnings from `-n -W`; report the strict build separately and do not treat an inherited count as a publication pass.
+
 ## Executable Documentation Pilot (2026-12-06)
 
 - Publish runnable scripts from `docs/examples/` with an exact `literalinclude` and a `download` reference. The build test compares highlighted code to the script and downloads byte-for-byte; the runtime test runs the same CLI with a temporary output directory.

@@ -42,9 +42,14 @@ docs/
 ├── source/                    # Sphinx source files
 │   ├── conf.py                # Sphinx configuration
 │   ├── index.md               # Main index
-│   ├── user_guide/            # End-user documentation
-│   ├── api/                   # Auto-generated API docs
-│   └── sdom_Developers_guide.md  # Developer documentation
+│   ├── concepts/             # Model overview
+│   ├── data_inputs/          # Input schemas
+│   ├── formulation/          # Equations
+│   ├── how_to/               # Task guides
+│   ├── tutorials/            # Worked examples
+│   ├── developer_guide/      # Contributor guide and implementation reference
+│   ├── publications/         # Research and use cases
+│   └── api/                   # Auto-generated API docs
 ├── Makefile
 └── requirements.txt
 ```
