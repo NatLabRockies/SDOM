@@ -11,20 +11,15 @@ SDOM (Storage Deployment Optimization Model) is an open-source, high-resolution 
 At its core, SDOM models the gap between electricity demand and fixed generation by optimizing:
 
 - **Variable Renewable Energy (VRE)**: Solar PV and wind capacity deployment
-- **Energy Storage**: Multiple storage technologies (Li-Ion Battery, Pumped Hydro storage-PHS, Compressed-air Energy Storage-CAES, Hydrogen - H2, etc)
+- **Energy Storage**: Installed capacity and operation ofmultiple storage technologies (Li-Ion Battery, Pumped Hydro storage-PHS, Compressed-air Energy Storage-CAES, Hydrogen - H2, etc)
 - **Transmission Network Granularity**: User can choose either 
    - **Copperplate model** (Neglect transmission contraints) with one system balance, or
    - **Zonal transportation model** with per-area balances and signed interregional flows constrained by hourly directional line capacities.
 - **Thermal Generation**: Balancing thermal units capacity deployment and minimum dispatch constraints.
-- **Fixed Generation**: Nuclear, hydropower, biomass, geothermal, and other fixed-profile resources. Hydropower can be configured as a fixed profile or operated flexibly with hydro-budget formulations.
+- **Hydropower**: can be configured as a fixed profile (Run-of-River) or operated flexibly with hydro-budget formulations.
 - **Grid Exchange**: Optional import and export capacity and price inputs
 - **System Operation**: Hourly dispatch over 8760 hours (1 year)
-
-
-SDOM estimates technology portfolios required to meet a specified carbon-free generation mix target by:
-- 📆 Evaluating required optimal short, long-duration and seasonal storage portfolios
-- 🌦 Analyzing complementarity and synergies among diverse VRE resources and load profiles
-- 📉 Assessing curtailment and operational strategies under various grid scenarios
+- **Fixed Generation**: Nuclear, biomass, geothermal, and other fixed-profile resources. 
 
 An illustrative figure below shows the flow from inputs to optimization results, enabling exploration of storage needs under varying renewable integration levels.
 
