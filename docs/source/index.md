@@ -10,14 +10,14 @@ At its core, SDOM models the gap between electricity demand and fixed generation
 
 - **Variable Renewable Energy (VRE)**: Solar PV and wind capacity deployment
 - **Energy Storage**: Installed capacity and operation ofmultiple storage technologies (Li-Ion Battery, Pumped Hydro storage-PHS, Compressed-air Energy Storage-CAES, Hydrogen - H2, etc)
-- **Transmission Network Granularity**: User can choose either 
+- **Transmission Network Granularity**: User can choose either
    - **Copperplate model** (Neglect transmission contraints) with one system balance, or
    - **Zonal transportation model** with per-area balances and signed interregional flows constrained by hourly directional line capacities.
 - **Thermal Generation**: Balancing thermal units capacity deployment and minimum dispatch constraints.
 - **Hydropower**: can be configured as a fixed profile (Run-of-River) or operated flexibly with hydro-budget formulations.
 - **Grid Exchange**: Optional import and export capacity and price inputs
 - **System Operation**: Hourly dispatch over 8760 hours (1 year)
-- **Fixed Generation**: Nuclear, biomass, geothermal, and other fixed-profile resources. 
+- **Fixed Generation**: Nuclear, biomass, geothermal, and other fixed-profile resources.
 
 
 An illustrative figure below shows the flow from inputs to optimization results, enabling exploration of storage needs under varying renewable integration levels.
@@ -67,7 +67,7 @@ Publications <publications/sdom_publications>
 
 ### System Setup and Prerequisites
 
-See the [supported Python versions and setup](getting_started/index.md#install-from-a-checkout).
+See [Getting Started](getting_started/index.md) for supported Python versions and setup.
 
 ### Installing SDOM python package
 

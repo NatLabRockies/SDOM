@@ -4,7 +4,7 @@
 
 Use these steps to install the published SDOM package in a new virtual
 environment. The package does not include the input fixtures used by the
-tutorials. For those, follow [Install from a checkout](#install-from-a-checkout).
+tutorials. Run the tutorials from a repository checkout to access those fixtures.
 
 ### 1. Check the requirements
 
