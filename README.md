@@ -7,6 +7,7 @@
 [![Development documentation](https://img.shields.io/badge/docs-dev-blue.svg)](https://natlabrockies.github.io/SDOM/)
 [![NLR SDOM Users Group on LinkedIn](https://img.shields.io/badge/LinkedIn-SDOM%20Users%20Group-0A66C2.svg)](https://www.linkedin.com/groups/40141002/)
 [![OSTI Code 111266](https://img.shields.io/badge/OSTI%20Code-111266-blue)](https://www.osti.gov/biblio/code-111266)
+[![Monthly PyPI downloads](https://img.shields.io/pypi/dm/sdom?label=PyPI%20downloads)](https://pypistats.org/packages/sdom)
 
 SDOM is an open-source electricity capacity-expansion model developed by the National Laboratory of the Rockies (NLR). It finds a least-cost mix of storage, solar PV, wind, and balancing thermal capacity and schedules hourly operation to meet demand and a specified carbon-free generation target. Use it to determine the optimal portfolio of storage technologies (short-, long-duration, and seasonal), Variable Renewable Energy (VRE) and thermal generation sources required to meet future energy demand and observe how location and transmission limits affect dispatch and curtailment.
 
@@ -49,5 +50,3 @@ The [development documentation](https://natlabrockies.github.io/SDOM/) and the l
 - [publications](https://natlabrockies.github.io/SDOM/publications/sdom_publications.html).
 
 SDOM is released under the [MIT License](LICENSE.txt).
-
-[![Monthly PyPI downloads](https://img.shields.io/pypi/dm/sdom?label=PyPI%20downloads)](https://pypistats.org/packages/sdom)
