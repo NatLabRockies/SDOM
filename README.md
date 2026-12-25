@@ -1,7 +1,11 @@
 # Storage Deployment Optimization Model (SDOM)
 
 [![Tests](https://github.com/NatLabRockies/SDOM/workflows/Run%20Python%20Tests/badge.svg)](https://github.com/NatLabRockies/SDOM/actions/workflows/test.yaml)
-[![Documentation](https://github.com/NatLabRockies/SDOM/actions/workflows/docs.yml/badge.svg)](https://natlabrockies.github.io/SDOM/)
+[![Codecov coverage on main](https://codecov.io/gh/NatLabRockies/SDOM/branch/main/graph/badge.svg)](https://app.codecov.io/gh/NatLabRockies/SDOM)
+[![Documentation build](https://github.com/NatLabRockies/SDOM/actions/workflows/docs.yml/badge.svg)](https://github.com/NatLabRockies/SDOM/actions/workflows/docs.yml)
+[![Stable documentation](https://img.shields.io/badge/docs-stable-blue.svg)](https://natlabrockies.github.io/SDOM/stable/)
+[![Development documentation](https://img.shields.io/badge/docs-dev-blue.svg)](https://natlabrockies.github.io/SDOM/)
+[![NLR SDOM Users Group on LinkedIn](https://img.shields.io/badge/LinkedIn-SDOM%20Users%20Group-0A66C2.svg)](https://www.linkedin.com/groups/40141002/)
 [![OSTI Code 111266](https://img.shields.io/badge/OSTI%20Code-111266-blue)](https://www.osti.gov/biblio/code-111266)
 
 SDOM is an open-source electricity capacity-expansion model developed by the National Laboratory of the Rockies (NLR). It finds a least-cost mix of storage, solar PV, wind, and balancing thermal capacity and schedules hourly operation to meet demand and a specified carbon-free generation target. Use it to determine the optimal portfolio of storage technologies (short-, long-duration, and seasonal), Variable Renewable Energy (VRE) and thermal generation sources required to meet future energy demand and observe how location and transmission limits affect dispatch and curtailment.
@@ -28,8 +32,8 @@ An illustrative figure below shows the flow from inputs to optimization results,
 
 ## Documentation
 
-Visit the [SDOM documentation](https://natlabrockies.github.io/SDOM/) for the
-full model description and worked examples.
+Visit the [stable documentation](https://natlabrockies.github.io/SDOM/stable/) for the latest release.
+The [development documentation](https://natlabrockies.github.io/SDOM/) and the links below track `main`.
 
 - [Getting Started](https://natlabrockies.github.io/SDOM/getting_started/index.html):
   install SDOM and verify a 24-hour HiGHS solve using a repository fixture.

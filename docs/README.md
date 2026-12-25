@@ -183,19 +183,18 @@ python -c "import sdom; print(sdom.__version__)"
 
 ## Continuous Integration
 
-Documentation is automatically built and deployed via GitHub Actions on every push to `main`.
+The [documentation workflow](../.github/workflows/docs.yml) tests examples and builds
+the site on pull requests. Pushes to `main` and successful runs of the `Release`
+workflow publish both versions together:
 
-The workflow (`.github/workflows/docs.yml`):
-1. Installs Python and `uv`
-2. Creates virtual environment
-3. Installs package and doc dependencies
-4. Builds HTML documentation
-5. Deploys to GitHub Pages
+- [Development](https://natlabrockies.github.io/SDOM/) uses `main`.
+- [Stable](https://natlabrockies.github.io/SDOM/stable/) uses the source and dependencies
+  from the latest published GitHub release, as selected by `gh release view`.
 
 ### Enabling GitHub Pages
 
 1. Go to repository Settings → Pages
-2. Set Source to "GitHub Actions"
+2. Set Source to "Deploy from a branch" and select `gh-pages` and `/ (root)`.
 3. Push to main to trigger deployment
 4. Documentation will be available at: `https://natlabrockies.github.io/SDOM/`
 

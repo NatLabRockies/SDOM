@@ -4,8 +4,9 @@ on:
   push:
     branches:
       - main
-    tags:
-      - "v*.*.*"
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
   pull_request:
     branches:
       - main
@@ -14,6 +15,7 @@ on:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -39,9 +41,31 @@ jobs:
       - name: Build Sphinx documentation
         run: uv run --group docs --extra infrasys sphinx-build docs/source/ docs/build/html/
 
+      - name: Identify the latest published release
+        if: github.event_name == 'push' || github.event_name == 'workflow_run'
+        id: stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Check out release documentation and source
+        if: steps.stable.outputs.tag
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ steps.stable.outputs.tag }}
+          path: stable-release
+          persist-credentials: false
+
+      - name: Build stable documentation with the release dependencies
+        if: steps.stable.outputs.tag
+        working-directory: stable-release
+        run: uv run --group docs --extra infrasys sphinx-build docs/source/ ../docs/build/html/stable/
+
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: steps.stable.outputs.tag
         with:
           publish_branch: gh-pages
           github_token: ${{ secrets.GITHUB_TOKEN }}
