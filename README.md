@@ -49,3 +49,5 @@ The [development documentation](https://natlabrockies.github.io/SDOM/) and the l
 - [publications](https://natlabrockies.github.io/SDOM/publications/sdom_publications.html).
 
 SDOM is released under the [MIT License](LICENSE.txt).
+
+[![Monthly PyPI downloads](https://img.shields.io/pypi/dm/sdom?label=PyPI%20downloads)](https://pypistats.org/packages/sdom)
