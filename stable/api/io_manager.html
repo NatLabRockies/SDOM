@@ -1,0 +1,682 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data I/O Manager &mdash; SDOM v0.2.15</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=d5b904a0"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Utility Functions" href="utilities.html" />
+    <link rel="prev" title="Model Formulations" href="models.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            SDOM
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/index.html">Getting Started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#install-the-package">Install the package</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#check-the-requirements">1. Check the requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#install-uv-for-your-user-account">2. Install uv for your user account</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#create-and-activate-a-virtual-environment">3. Create and activate a virtual environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#install-and-verify-sdom">4. Install and verify SDOM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#run-and-verify-your-first-solve">Run and verify your first solve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#next-steps">Next steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#documentation-migration-notes">Documentation migration notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/copperplate.html">Copperplate storage planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/two_area_zonal.html">Two-area Zonal planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/zonal_model.html">Zonal model guide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#when-to-use-zonal-mode">When to Use Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#minimal-setup">Minimal Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#run-example">Run Example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#pyomo-object-access">Pyomo Object Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#results-and-outputs">Results and Outputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#known-limits-current-scope">Known Limits (Current Scope)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/parametric_analysis.html">Sensitivity studies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#when-to-use-parametric-analysis">When to use parametric analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#quick-start-example">Quick-start example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#sample-results-of-this-example">Sample results of this example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#sweep-types">Sweep types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#cartesian-product-and-case-naming">Cartesian product and case naming</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#output-structure">Output structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#performance-guidance">Performance guidance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#visualising-parametric-results">Visualising parametric results</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/resiliency.html">Resiliency assessment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#two-optimization-problems">Two Optimization Problems</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#inputs">Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#outage-specification">Outage Specification</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#quickstart">Quickstart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#results">Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#plotting">Plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#logging">Logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/index.html">How-To Guides</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/prepare_scenario.html">Prepare a scenario</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/running_and_outputs.html">Diagnose solves, export results, and plot outputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#running-an-optimization">Running an Optimization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#solver-configuration">Solver Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#outputs-results">Outputs/Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#zonal-results-access">Zonal Results Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#visualising-results">Visualising Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#running-parametric-sensitivity-studies">Running Parametric &amp; Sensitivity Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/infrasys_integration.html">Integrate with Infrasys</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#hourly-thermal-minimum-dispatch-profiles">Hourly thermal minimum-dispatch profiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#data-model">Data Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#compatibility-policy">Compatibility policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#first-workflow">First workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#copperplate-workflow">Copperplate workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#zonal-workflow">Zonal workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#system-persistence-and-builder-lifecycle">System persistence and builder lifecycle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#system-parametric-studies">System parametric studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#migrating-a-dict-workflow">Migrating a dict workflow</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/exploring_model.html">Inspect a Pyomo model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-architecture">Model Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#zonal-model-structure-areatransportationmodelnetwork">Zonal Model Structure (<code class="docutils literal notranslate"><span class="pre">AreaTransportationModelNetwork</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#inspecting-the-model">Inspecting the Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-modifications">Model Modifications</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#debugging-model-issues">Debugging Model Issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#advanced-direct-pyomo-operations">Advanced: Direct Pyomo Operations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-formulation-files">Model Formulation Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">Concepts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/introduction.html">Introduction to SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#overview">Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#how-sdom-works">How SDOM Works</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#simplified-mathematical-formulation">Simplified Mathematical Formulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#key-features">Key Features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#computational-considerations">Computational Considerations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../formulation/index.html">Mathematical Formulation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/sdom_math_formulation.html">Copperplate formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#objective-function">Objective Function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#constraints">Constraints</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/zonal_math_formulation.html">Zonal formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#network-constraints">Network Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#per-area-supply-balance">Per-Area Supply Balance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-thermal-minimum-dispatch">Optional Thermal Minimum Dispatch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#system-wide-clean-share-constraint">System-Wide Clean Share Constraint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#objective">Objective</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/resiliency_math.html">Resiliency formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#sets">1. Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#parameters">2. Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#variables">3. Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#objective-functions">4. Objective Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#constraints">5. Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#outage-modeling-formalism">6. Outage Modeling Formalism</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#resiliency-metrics">7. Resiliency Metrics</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../data_inputs/index.html">Data Inputs Specification</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../data_inputs/inputs.html">Shared scenario inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#input-data-structure">Input Data Structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#zonal-mode-inputs">Zonal Mode Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#required-files">Required Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#data-validation">Data Validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#example-data-loading">Example Data Loading</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#tips-for-data-preparation">Tips for Data Preparation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../data_inputs/zonal_inputs.html">Zonal inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#zonal-conventions">Zonal Conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#network-selector">Network Selector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#optional-curtailment-rates">Optional Curtailment Rates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#new-zonal-files">New Zonal Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#modified-existing-files-in-zonal-mode">Modified Existing Files in Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#zonal-support-boundaries">Zonal Support Boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#copperplate-aggregation-fallback">CopperPlate Aggregation Fallback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#validation-summary">Validation Summary</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#core-modules">Core Modules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="core.html">Core Optimization Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="results.html">Results Package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="models.html">Model Formulations</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Data I/O Manager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="utilities.html">Utility Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parametric.html"><code class="docutils literal notranslate"><span class="pre">sdom.parametric</span></code> — Parametric Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="resiliency.html">Resiliency Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="infrasys_integration.html"><code class="docutils literal notranslate"><span class="pre">sdom.infrasys_integration</span></code> - System Adapters</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#quick-links">Quick Links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#main-functions">Main Functions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.load_data.html">sdom.load_data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.initialize_model.html">sdom.initialize_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.run_solver.html">sdom.run_solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.export_results.html">sdom.export_results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.get_default_solver_config_dict.html">sdom.get_default_solver_config_dict</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sdom.configure_logging.html">sdom.configure_logging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#package-structure">Package Structure</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer_guide/index.html">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html">Guidelines For Developing SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#general-guidelines">General Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#clone-fork-sdom-repo">clone/fork SDOM repo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#setting-up-your-enviroment">Setting up your enviroment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#install-uv">Install uv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#install-your-local-sdom-python-module-and-pytest">Install your local SDOM python module and pytest</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#running-tests-locally">Running tests locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#build-the-documentation-locally">Build the documentation locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#repository-structure-and-responsibilities">Repository Structure and Responsibilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#execution-architecture">Execution Architecture</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#results-package-responsibilities">Results Package Responsibilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#csv-and-dictionary-workflow">CSV and Dictionary Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#i-o-architecture-and-extension-points">I/O Architecture and Extension Points</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#network-formulation-selection">Network Formulation Selection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#infrasys-integration-workflow">Infrasys Integration Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#infrasys-data-model">Infrasys Data Model</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#model-algorithms">Model Algorithms</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#copper-plate-network">Copper Plate Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#zonal-transportation-network">Zonal Transportation Network</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#supporting-workflows">Supporting Workflows</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#parametric-studies">Parametric Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#resiliency-evaluation">Resiliency Evaluation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#testing-and-documentation">Testing and Documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#regenerate-published-figures">Regenerate published figures</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html">Pyomo Model Blocks and Input Provenance</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#composition-and-conventions">Composition and conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#host">Host</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#pv-and-wind">PV and wind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#thermal">Thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#storage">Storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#hydro">Hydro</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#demand">Demand</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#nuclear">Nuclear</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#other-renewables">Other renewables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#imports">Imports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#exports">Exports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#reserves">Reserves</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#resiliency">Resiliency</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#zonal-root">Zonal root</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer_guide/pyomo_model_structure.html#inspecting-actual-ownership">Inspecting actual ownership</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../parametric_implementation.html">Parametric implementation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#sub-package-layout">Sub-package layout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#data-flow">Data flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#key-design-decisions">Key design decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#mutations-py-ts-key-to-column-mapping"><code class="docutils literal notranslate"><span class="pre">mutations.py</span></code> — TS_KEY_TO_COLUMN mapping</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#case-naming-format">Case naming format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#summary-csv-columns">Summary CSV columns</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#how-to-extend">How to extend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#testing-strategy">Testing strategy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#known-limitations-deferred-items">Known limitations &amp; deferred items</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../publications/sdom_publications.html">Publications</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../publications/sdom_publications.html#external-entities">External Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../publications/sdom_publications.html#nlr-studies">NLR Studies</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">SDOM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">API Reference</a></li>
+      <li class="breadcrumb-item active">Data I/O Manager</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/NatLabRockies/SDOM/blob/main/docs/source/api/io_manager.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="data-i-o-manager">
+<h1>Data I/O Manager<a class="headerlink" href="#data-i-o-manager" title="Link to this heading"></a></h1>
+<p>Functions for loading input data and exporting results.</p>
+<p><code class="docutils literal notranslate"><span class="pre">sdom.io_manager</span></code> is a compatibility facade over the implementation modules in
+<code class="docutils literal notranslate"><span class="pre">sdom.io</span></code>. Existing public imports and call signatures are unchanged; new
+internal callers should use the owning module. See
+<a class="reference internal" href="../developer_guide/sdom_Developers_guide.html#io-architecture"><span class="std std-ref">I/O Architecture and Extension Points</span></a> for module ownership, validation contracts, and extension
+points.</p>
+<section id="data-loading">
+<h2>Data Loading<a class="headerlink" href="#data-loading" title="Link to this heading"></a></h2>
+<p><span id="sdom.load_data"></span></p>
+<dl class="py function">
+<dt class="sig sig-object py" id="sdom.io_manager.load_data">
+<span class="sig-prename descclassname"><span class="pre">sdom.io_manager.</span></span><span class="sig-name descname"><span class="pre">load_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_data_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'.\\Data\\'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="reference internal" href="../_modules/sdom/io/loader.html#load_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.io_manager.load_data" title="Link to this definition"></a></dt>
+<dd><p>Load scenario CSVs and construct the canonical SDOM input dictionary.</p>
+<p>Read base and formulation-dependent inputs, validate their contents, create
+per-area views, and prepare topology or copper-plate aggregation as needed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>input_data_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>pathlib.Path</em></a><em>, </em><em>optional</em>) – Scenario directory containing the required files from
+<code class="docutils literal notranslate"><span class="pre">sdom.constants.INPUT_CSV_NAMES</span></code>. Defaults to <code class="docutils literal notranslate"><span class="pre">'.\\Data\\'</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>Base tables include <code class="docutils literal notranslate"><span class="pre">formulations</span></code>, <code class="docutils literal notranslate"><span class="pre">scalars</span></code>, <code class="docutils literal notranslate"><span class="pre">load_data</span></code>,
+<code class="docutils literal notranslate"><span class="pre">nuclear_data</span></code>, <code class="docutils literal notranslate"><span class="pre">large_hydro_data</span></code>, <code class="docutils literal notranslate"><span class="pre">other_renewables_data</span></code>,
+<code class="docutils literal notranslate"><span class="pre">thermal_data</span></code>, <code class="docutils literal notranslate"><span class="pre">storage_data</span></code>, <code class="docutils literal notranslate"><span class="pre">cf_solar</span></code>, <code class="docutils literal notranslate"><span class="pre">cf_wind</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cap_solar</span></code>, and <code class="docutils literal notranslate"><span class="pre">cap_wind</span></code>. Plant lists are <code class="docutils literal notranslate"><span class="pre">solar_plants</span></code> and
+<code class="docutils literal notranslate"><span class="pre">wind_plants</span></code>; storage lists are <code class="docutils literal notranslate"><span class="pre">STORAGE_SET_J_TECHS</span></code> and
+<code class="docutils literal notranslate"><span class="pre">STORAGE_SET_B_TECHS</span></code>.</p>
+<p>Conditional tables are <code class="docutils literal notranslate"><span class="pre">large_hydro_max</span></code>, <code class="docutils literal notranslate"><span class="pre">large_hydro_min</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cap_imports</span></code>, <code class="docutils literal notranslate"><span class="pre">price_imports</span></code>, <code class="docutils literal notranslate"><span class="pre">cap_exports</span></code>, <code class="docutils literal notranslate"><span class="pre">price_exports</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">thermal_min_dispatch_fraction</span></code>. Area descriptors, <code class="docutils literal notranslate"><span class="pre">per_area_*</span></code>
+views, <code class="docutils literal notranslate"><span class="pre">lines</span></code>, <code class="docutils literal notranslate"><span class="pre">line_cap_ft</span></code>, and <code class="docutils literal notranslate"><span class="pre">line_cap_tf</span></code> are also included;
+topology and capacity tables are empty for legacy single-area inputs.</p>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(in Python v3.15)"><strong>FileNotFoundError</strong></a> – If a required input file is missing.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a supplied formulation, area encoding, thermal profile, or network
+    input violates its validation rules.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#IndexError" title="(in Python v3.15)"><strong>IndexError</strong></a> – If a required formulation row has no registered or explicit default.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Most numeric input tables are rounded to five decimal places. Scalars
+retain their input precision. Under <code class="docutils literal notranslate"><span class="pre">NoRampsMinDispatchFormulation</span></code>,
+thermal capacity bounds and hourly fractions retain full precision and
+plant identifiers are read as exact strings.</p>
+<p>Missing Network selections default to <code class="docutils literal notranslate"><span class="pre">CopperPlateNetwork</span></code>. Multi-area
+inputs selected for copper-plate modeling are aggregated before topology
+loading, with transmission files ignored and logged. Legacy single-area
+inputs also receive per-area views.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><code class="xref py py-obj docutils literal notranslate"><span class="pre">sdom.io.validation.validate_thermal_min_dispatch</span></code></dt><dd><p>Validate thermal profiles.</p>
+</dd>
+<dt><code class="xref py py-obj docutils literal notranslate"><span class="pre">sdom.io.formulations.get_formulation</span></code></dt><dd><p>Resolve a component selection.</p>
+</dd>
+</dl>
+</div>
+</dd></dl>
+
+</section>
+<section id="formulation-management">
+<h2>Formulation Management<a class="headerlink" href="#formulation-management" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="sdom.io_manager.get_formulation">
+<span class="sig-prename descclassname"><span class="pre">sdom.io_manager.</span></span><span class="sig-name descname"><span class="pre">get_formulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">component</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'hydro'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdom/io/formulations.html#get_formulation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.io_manager.get_formulation" title="Link to this definition"></a></dt>
+<dd><p>Retrieve the selected formulation for a specific model component.</p>
+<p>Extracts the formulation name from the loaded formulations DataFrame for a
+given component (e.g., hydro, imports, exports, network). Used throughout
+model initialization to conditionally add constraints based on formulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – Dictionary containing the ‘formulations’ DataFrame loaded from
+<code class="docutils literal notranslate"><span class="pre">formulations.csv</span></code>.</p></li>
+<li><p><strong>component</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Component name to look up (case-insensitive). Examples: <code class="docutils literal notranslate"><span class="pre">'hydro'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'Imports'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Exports'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Network'</span></code>. Defaults to <code class="docutils literal notranslate"><span class="pre">'hydro'</span></code>.</p></li>
+<li><p><strong>default</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em><em>, </em><em>optional</em>) – Value returned (and logged at INFO level) when the requested component
+row is absent. Takes precedence over registered component defaults.
+If omitted, Thermal, Network, and Reserves use their central defaults;
+other missing components retain the existing <code class="docutils literal notranslate"><span class="pre">IndexError</span></code> behavior.
+Explicit <code class="docutils literal notranslate"><span class="pre">None</span></code> remains a valid caller-supplied default.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The selected formulation or missing-row default.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or None</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a component registered in
+    <code class="docutils literal notranslate"><span class="pre">FORMULATION_VALIDATION_BY_COMPONENT</span></code> has duplicate rows or an
+    unsupported, blank, or null selection. Currently only Thermal is
+    registered; defaults never replace invalid supplied selections.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#IndexError" title="(in Python v3.15)"><strong>IndexError</strong></a> – If no row, explicit default, or registered default exists.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>Performs case-insensitive matching on component name.</p></li>
+<li><p>Unregistered components retain first-match lookup behavior.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">default</span></code> keyword is keyword-only to keep the function’s mandatory
+positional surface unchanged.</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sdom.io_manager.get_network_formulation">
+<span class="sig-prename descclassname"><span class="pre">sdom.io_manager.</span></span><span class="sig-name descname"><span class="pre">get_network_formulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../_modules/sdom/io/formulations.html#get_network_formulation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.io_manager.get_network_formulation" title="Link to this definition"></a></dt>
+<dd><p>Return the active Network formulation for a loaded data dict.</p>
+<p>Thin accessor on top of <a class="reference internal" href="#sdom.io_manager.get_formulation" title="sdom.io_manager.get_formulation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_formulation()</span></code></a> that hides the storage
+detail of how the Network row is exposed in <code class="docutils literal notranslate"><span class="pre">data</span></code>. Production code
+(and downstream callers) should use this helper instead of indexing
+<code class="docutils literal notranslate"><span class="pre">data</span></code> directly so the underlying representation can evolve without
+breaking consumers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – Data dictionary as returned by <a class="reference internal" href="#sdom.io_manager.load_data" title="sdom.io_manager.load_data"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_data()</span></code></a> (or any partial
+dict that already contains the <code class="docutils literal notranslate"><span class="pre">&quot;formulations&quot;</span></code> DataFrame).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One of the keys of
+<code class="xref py py-data docutils literal notranslate"><span class="pre">VALID_NETWORK_FORMULATIONS_TO_DESCRIPTION_MAP</span></code>,
+defaulting to <code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_NETWORK_FORMULATION</span></code>
+when the <code class="docutils literal notranslate"><span class="pre">Network</span></code> row is absent.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sdom.io_manager.check_formulation">
+<span class="sig-prename descclassname"><span class="pre">sdom.io_manager.</span></span><span class="sig-name descname"><span class="pre">check_formulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">formulation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_formulations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Collection" title="(in Python v3.15)"><span class="pre">Collection</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/sdom/io/validation.html#check_formulation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.io_manager.check_formulation" title="Link to this definition"></a></dt>
+<dd><p>Validate a formulation against the supported selections.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>formulation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Selection supplied in <code class="docutils literal notranslate"><span class="pre">formulations.csv</span></code>.</p></li>
+<li><p><strong>valid_formulations</strong> (<em>collection</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Supported selections for the component.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the selection is unsupported.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="thermal-profile-validation">
+<h2>Thermal Profile Validation<a class="headerlink" href="#thermal-profile-validation" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="sdom.io_manager.validate_thermal_min_dispatch">
+<span class="sig-prename descclassname"><span class="pre">sdom.io_manager.</span></span><span class="sig-name descname"><span class="pre">validate_thermal_min_dispatch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_hours</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataFrame</span></span></span><a class="reference internal" href="../_modules/sdom/io/validation.html#validate_thermal_min_dispatch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.io_manager.validate_thermal_min_dispatch" title="Link to this definition"></a></dt>
+<dd><p>Validate and canonicalize an enabled hourly thermal fraction table.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – Static <code class="docutils literal notranslate"><span class="pre">thermal_data</span></code> and <code class="docutils literal notranslate"><span class="pre">thermal_min_dispatch_fraction</span></code> inputs.
+IDs use exact string identity; fractions are dimensionless.</p></li>
+<li><p><strong>n_hours</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Effective modeled horizon, including hydro-budget rounding.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Full-precision fractions sorted by Hour, with columns in thermal
+plant order. Extra supplied hours are validated and retained.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)">pandas.DataFrame</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If identity, bounds, headers, hours, values, or coverage are invalid.
+    An empty thermal fleet still requires an hour-only profile.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p><code class="docutils literal notranslate"><span class="pre">NoRampsMinDispatchFormulation</span></code> conditionally requires
+<code class="docutils literal notranslate"><span class="pre">Thermal_MinDispatchFraction.csv</span></code>. Raw headers are checked before parsing;
+fractions and enabled thermal capacity bounds retain full precision.
+Validation can also be called on an in-memory dictionary without reading files.</p>
+</section>
+<section id="results-export">
+<h2>Results Export<a class="headerlink" href="#results-export" title="Link to this heading"></a></h2>
+<p><span id="sdom.export_results"></span></p>
+<dl class="py function">
+<dt class="sig sig-object py" id="sdom.io_manager.export_results">
+<span class="sig-prename descclassname"><span class="pre">sdom.io_manager.</span></span><span class="sig-name descname"><span class="pre">export_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="results.html#sdom.results.OptimizationResults" title="sdom.results.OptimizationResults"><span class="pre">OptimizationResults</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">case</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'./results_pyomo/'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/sdom/io/export.html#export_results"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdom.io_manager.export_results" title="Link to this definition"></a></dt>
+<dd><p>Export optimization results to CSV files.</p>
+<p>Writes the results from an OptimizationResults object to CSV files in the
+specified directory. Creates output directory if it doesn’t exist.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>results</strong> (<a class="reference internal" href="results.html#sdom.results.OptimizationResults" title="sdom.results.OptimizationResults"><em>OptimizationResults</em></a>) – Structured optimization results returned by run_solver() or
+reconstructed from an Infrasys System.</p></li>
+<li><p><strong>case</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Case identifier used in output filenames to distinguish between
+different scenarios or runs.</p></li>
+<li><p><strong>output_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Directory path for output files. Defaults to ‘./results_pyomo/’.
+Directory will be created if it doesn’t exist.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If results is not an OptimizationResults instance. Legacy exports
+    directly from Pyomo models were deprecated and are no longer supported.
+    Invalid inputs are rejected before creating directories or writing files.</p></li>
+<li><p><strong>Output Files</strong> – </p></li>
+<li><p><strong>------------</strong> – </p></li>
+<li><p><strong>OutputGeneration_{case}.csv</strong> – Hourly dispatch results containing: Scenario, Hour, Solar PV/Wind
+    generation and curtailment, Thermal, hydro, nuclear, other renewables
+    generation, Storage net charge/discharge, imports, exports, Load.
+    Zonal runs contain one system aggregate row per hour.</p></li>
+<li><p><strong>OutputGenerationPerArea_{case}.csv</strong> – Zonal-only hourly dispatch results with one row per <code class="docutils literal notranslate"><span class="pre">Area</span></code> and hour.</p></li>
+<li><p><strong>OutputStorage_{case}.csv</strong> – Hourly storage operation for each technology: Hour, Technology,
+    Charging power (MW), Discharging power (MW), State of charge (MWh).</p></li>
+<li><p><strong>OutputSummary_{case}.csv</strong> – Summary metrics including: Total costs, Installed capacities by
+    technology, Total generation by technology, Demand statistics,
+    Cost breakdowns (VRE, storage, thermal CAPEX/FOM/VOM), and system-wide
+    unused hydro budget energy (TWh and percentage, technology <code class="docutils literal notranslate"><span class="pre">Hydro</span></code>).
+    Includes individual Solar PV, Wind, and Hydro curtailment costs in
+    USD, including signed and inactive zero values, already in Total cost.</p></li>
+<li><p><strong>OutputThermalGeneration_{case}.csv</strong> – Long individual dispatch with Hour, Area, Plant ID, and Generation
+    (MW) columns. Includes single-plant fleets and zero dispatch.
+    Copperplate uses area <code class="docutils literal notranslate"><span class="pre">copperplate</span></code>; zonal rows use owning areas.</p></li>
+<li><p><strong>OutputInterregionalExchanges_{case}.csv</strong> – Hourly per-line interregional exchanges (PRD §2.4 schema). Emitted
+    only for zonal runs (<code class="docutils literal notranslate"><span class="pre">Network</span> <span class="pre">=</span> <span class="pre">AreaTransportationModelNetwork</span></code>)
+    when <code class="docutils literal notranslate"><span class="pre">results.interregional_exchanges_df</span></code> is non-empty. Columns:
+    <code class="docutils literal notranslate"><span class="pre">line_id,</span> <span class="pre">from_area,</span> <span class="pre">to_area,</span> <span class="pre">hour,</span> <span class="pre">flow_signed_MW,</span> <span class="pre">flow_FT_MW,</span>
+&#160;&#160;&#160; <span class="pre">flow_TF_MW,</span> <span class="pre">cap_FT_MW,</span> <span class="pre">cap_TF_MW,</span> <span class="pre">utilization_FT,</span> <span class="pre">utilization_TF,</span>
+&#160;&#160;&#160; <span class="pre">hurdle_costFT_USD,</span> <span class="pre">hurdle_costTF_USD</span></code>.
+    Costs are system-only and already included once in total cost.
+    Row count is <code class="docutils literal notranslate"><span class="pre">|L|</span> <span class="pre">*</span> <span class="pre">n_hours</span></code>.</p></li>
+<li><p><strong>OutputMarginalPrices_{case}.csv</strong> – Fixed-decision LP marginal prices for successful solves. Columns:
+    <code class="docutils literal notranslate"><span class="pre">hour,</span> <span class="pre">area_id,</span> <span class="pre">marginal_price_USD_per_MWh,</span>
+&#160;&#160;&#160; <span class="pre">generation_component_USD_per_MWh,</span> <span class="pre">congestion_component_USD_per_MWh,</span>
+&#160;&#160;&#160; <span class="pre">supply_balance_dual,</span> <span class="pre">line_congestion_dual_sum,</span> <span class="pre">pricing_method,</span>
+&#160;&#160;&#160; <span class="pre">pricing_status</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Export the result of <code class="docutils literal notranslate"><span class="pre">run_solver(model,</span> <span class="pre">solver_config)</span></code>, not the raw model.
+Marginal prices use a case-specific filename so exporting another case into
+the same directory does not overwrite previously exported prices.</p>
+</dd></dl>
+
+</section>
+<section id="example-loading-data">
+<h2>Example: Loading Data<a class="headerlink" href="#example-loading-data" title="Link to this heading"></a></h2>
+<p>The <a class="reference internal" href="../how_to/running_and_outputs.html#full-workflow-example"><span class="std std-ref">tested export and plot workflow</span></a>
+loads a scenario directory with <code class="docutils literal notranslate"><span class="pre">load_data</span></code>. See
+<a class="reference internal" href="#data-dictionary-structure">Data Dictionary Structure</a> for the returned keys.</p>
+</section>
+<section id="example-exporting-results">
+<h2>Example: Exporting Results<a class="headerlink" href="#example-exporting-results" title="Link to this heading"></a></h2>
+<p>The same workflow checks optimal termination before calling <code class="docutils literal notranslate"><span class="pre">export_results</span></code>.
+For CSV names and interpretation, see
+<a class="reference internal" href="../how_to/running_and_outputs.html#sdom-outputs"><span class="std std-ref">Outputs/Results</span></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">export_results</span></code> function now accepts an <code class="docutils literal notranslate"><span class="pre">OptimizationResults</span></code> object as the first argument.
+See <a class="reference internal" href="results.html"><span class="doc">Results Package</span></a> for details on the <code class="docutils literal notranslate"><span class="pre">OptimizationResults</span></code> class.</p>
+</div>
+</section>
+<section id="data-dictionary-structure">
+<h2>Data Dictionary Structure<a class="headerlink" href="#data-dictionary-structure" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">load_data()</span></code> function returns a dictionary with these keys:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">formulations</span></code>: Component formulation specifications</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">solar_plants</span></code>, <code class="docutils literal notranslate"><span class="pre">wind_plants</span></code>: Lists of plant IDs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cf_solar</span></code>, <code class="docutils literal notranslate"><span class="pre">cf_wind</span></code>: DataFrames with capacity factors</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cap_solar</span></code>, <code class="docutils literal notranslate"><span class="pre">cap_wind</span></code>: DataFrames with CAPEX and capacity data</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">load_data</span></code>: Hourly demand DataFrame</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nuclear_data</span></code>: Hourly nuclear generation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">large_hydro_data</span></code>: Hourly hydro generation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">other_renewables_data</span></code>: Hourly other renewables</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">storage_data</span></code>: Storage technology parameters</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">STORAGE_SET_J_TECHS</span></code>: List of all storage technologies</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">STORAGE_SET_B_TECHS</span></code>: List of coupled storage technologies</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thermal_data</span></code>: Thermal unit parameters</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scalars</span></code>: System-level parameters</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">large_hydro_max</span></code>, <code class="docutils literal notranslate"><span class="pre">large_hydro_min</span></code> (optional): Hydro bounds for budget formulations</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thermal_min_dispatch_fraction</span></code> (optional): Hourly fractions for <code class="docutils literal notranslate"><span class="pre">NoRampsMinDispatchFormulation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cap_imports</span></code>, <code class="docutils literal notranslate"><span class="pre">cap_exports</span></code> (optional): Trade capacity limits</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">price_imports</span></code>, <code class="docutils literal notranslate"><span class="pre">price_exports</span></code> (optional): Trade prices</p></li>
+</ul>
+<p>Area and network keys are also present for legacy single-area inputs, using
+default-area views and empty topology/capacity tables where appropriate:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">areas</span></code>: list of area descriptors</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lines</span></code>: list of line descriptors (<code class="docutils literal notranslate"><span class="pre">line_id</span></code>, <code class="docutils literal notranslate"><span class="pre">from_area</span></code>, <code class="docutils literal notranslate"><span class="pre">to_area</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">line_cap_ft</span></code>, <code class="docutils literal notranslate"><span class="pre">line_cap_tf</span></code>: directional line-capacity DataFrames</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">per_area_demand</span></code>, <code class="docutils literal notranslate"><span class="pre">per_area_pv_plants</span></code>, <code class="docutils literal notranslate"><span class="pre">per_area_wind_plants</span></code>, <code class="docutils literal notranslate"><span class="pre">per_area_balancing_units</span></code>, <code class="docutils literal notranslate"><span class="pre">per_area_storage</span></code>, <code class="docutils literal notranslate"><span class="pre">per_area_hydro</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">per_area_nuclear</span></code>, <code class="docutils literal notranslate"><span class="pre">per_area_other_renewables</span></code>, <code class="docutils literal notranslate"><span class="pre">per_area_imports</span></code>, <code class="docutils literal notranslate"><span class="pre">per_area_exports</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">per_area_capacity_factors_pv</span></code>, <code class="docutils literal notranslate"><span class="pre">per_area_capacity_factors_wind</span></code></p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">load_data()</span></code> behavior by network formulation:</p>
+<ul class="simple">
+<li><p>If <code class="docutils literal notranslate"><span class="pre">Network</span></code> is missing from <code class="docutils literal notranslate"><span class="pre">formulations.csv</span></code>, SDOM defaults to <code class="docutils literal notranslate"><span class="pre">CopperPlateNetwork</span></code>.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">Network=AreaTransportationModelNetwork</span></code>, SDOM validates and requires <code class="docutils literal notranslate"><span class="pre">interconnections.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">LineCap_FT.csv</span></code>, and <code class="docutils literal notranslate"><span class="pre">LineCap_TF.csv</span></code>.</p></li>
+<li><p>If zonal data is present but <code class="docutils literal notranslate"><span class="pre">Network=CopperPlateNetwork</span></code>, SDOM aggregates areas into a single synthetic <code class="docutils literal notranslate"><span class="pre">default</span></code> area and drops transmission topology/capacity files.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="models.html" class="btn btn-neutral float-left" title="Model Formulations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="utilities.html" class="btn btn-neutral float-right" title="Utility Functions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, NLR SDOM Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

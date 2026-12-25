@@ -1,0 +1,1658 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sdom.infrasys_integration.make_system.system_creator &mdash; SDOM v0.2.15</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=d5b904a0"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "neutral" : "neutral", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "neutral" : "neutral" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "neutral" : "neutral", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "neutral" : "neutral" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            SDOM
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/index.html">Getting Started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../getting_started/index.html#install-the-package">Install the package</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../getting_started/index.html#check-the-requirements">1. Check the requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../getting_started/index.html#install-uv-for-your-user-account">2. Install uv for your user account</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../getting_started/index.html#create-and-activate-a-virtual-environment">3. Create and activate a virtual environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../getting_started/index.html#install-and-verify-sdom">4. Install and verify SDOM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../getting_started/index.html#run-and-verify-your-first-solve">Run and verify your first solve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../getting_started/index.html#next-steps">Next steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../getting_started/index.html#documentation-migration-notes">Documentation migration notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/copperplate.html">Copperplate storage planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/two_area_zonal.html">Two-area Zonal planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/zonal_model.html">Zonal model guide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/zonal_model.html#when-to-use-zonal-mode">When to Use Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/zonal_model.html#minimal-setup">Minimal Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/zonal_model.html#run-example">Run Example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/zonal_model.html#pyomo-object-access">Pyomo Object Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/zonal_model.html#results-and-outputs">Results and Outputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/zonal_model.html#known-limits-current-scope">Known Limits (Current Scope)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/parametric_analysis.html">Sensitivity studies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/parametric_analysis.html#when-to-use-parametric-analysis">When to use parametric analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/parametric_analysis.html#quick-start-example">Quick-start example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/parametric_analysis.html#sample-results-of-this-example">Sample results of this example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/parametric_analysis.html#sweep-types">Sweep types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/parametric_analysis.html#cartesian-product-and-case-naming">Cartesian product and case naming</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/parametric_analysis.html#output-structure">Output structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/parametric_analysis.html#performance-guidance">Performance guidance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/parametric_analysis.html#visualising-parametric-results">Visualising parametric results</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/resiliency.html">Resiliency assessment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/resiliency.html#two-optimization-problems">Two Optimization Problems</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/resiliency.html#inputs">Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/resiliency.html#outage-specification">Outage Specification</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/resiliency.html#quickstart">Quickstart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/resiliency.html#results">Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/resiliency.html#plotting">Plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../tutorials/resiliency.html#logging">Logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../how_to/index.html">How-To Guides</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../how_to/prepare_scenario.html">Prepare a scenario</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../how_to/running_and_outputs.html">Diagnose solves, export results, and plot outputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/running_and_outputs.html#running-an-optimization">Running an Optimization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/running_and_outputs.html#solver-configuration">Solver Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/running_and_outputs.html#outputs-results">Outputs/Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/running_and_outputs.html#zonal-results-access">Zonal Results Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/running_and_outputs.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/running_and_outputs.html#visualising-results">Visualising Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/running_and_outputs.html#running-parametric-sensitivity-studies">Running Parametric &amp; Sensitivity Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/running_and_outputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../how_to/infrasys_integration.html">Integrate with Infrasys</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/infrasys_integration.html#hourly-thermal-minimum-dispatch-profiles">Hourly thermal minimum-dispatch profiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/infrasys_integration.html#data-model">Data Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/infrasys_integration.html#compatibility-policy">Compatibility policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/infrasys_integration.html#first-workflow">First workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/infrasys_integration.html#copperplate-workflow">Copperplate workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/infrasys_integration.html#zonal-workflow">Zonal workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/infrasys_integration.html#system-persistence-and-builder-lifecycle">System persistence and builder lifecycle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/infrasys_integration.html#system-parametric-studies">System parametric studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/infrasys_integration.html#migrating-a-dict-workflow">Migrating a dict workflow</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../how_to/exploring_model.html">Inspect a Pyomo model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/exploring_model.html#model-architecture">Model Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/exploring_model.html#zonal-model-structure-areatransportationmodelnetwork">Zonal Model Structure (<code class="docutils literal notranslate"><span class="pre">AreaTransportationModelNetwork</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/exploring_model.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/exploring_model.html#inspecting-the-model">Inspecting the Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/exploring_model.html#model-modifications">Model Modifications</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/exploring_model.html#debugging-model-issues">Debugging Model Issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/exploring_model.html#advanced-direct-pyomo-operations">Advanced: Direct Pyomo Operations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/exploring_model.html#model-formulation-files">Model Formulation Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../how_to/exploring_model.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../concepts/index.html">Concepts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../concepts/introduction.html">Introduction to SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../concepts/introduction.html#overview">Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../concepts/introduction.html#how-sdom-works">How SDOM Works</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../concepts/introduction.html#simplified-mathematical-formulation">Simplified Mathematical Formulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../concepts/introduction.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../concepts/introduction.html#key-features">Key Features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../concepts/introduction.html#computational-considerations">Computational Considerations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../concepts/introduction.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../formulation/index.html">Mathematical Formulation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../formulation/sdom_math_formulation.html">Copperplate formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/sdom_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/sdom_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/sdom_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/sdom_math_formulation.html#objective-function">Objective Function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/sdom_math_formulation.html#constraints">Constraints</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../formulation/zonal_math_formulation.html">Zonal formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/zonal_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/zonal_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/zonal_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/zonal_math_formulation.html#network-constraints">Network Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/zonal_math_formulation.html#per-area-supply-balance">Per-Area Supply Balance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/zonal_math_formulation.html#optional-thermal-minimum-dispatch">Optional Thermal Minimum Dispatch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/zonal_math_formulation.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/zonal_math_formulation.html#system-wide-clean-share-constraint">System-Wide Clean Share Constraint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/zonal_math_formulation.html#objective">Objective</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../formulation/resiliency_math.html">Resiliency formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/resiliency_math.html#sets">1. Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/resiliency_math.html#parameters">2. Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/resiliency_math.html#variables">3. Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/resiliency_math.html#objective-functions">4. Objective Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/resiliency_math.html#constraints">5. Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/resiliency_math.html#outage-modeling-formalism">6. Outage Modeling Formalism</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../formulation/resiliency_math.html#resiliency-metrics">7. Resiliency Metrics</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../data_inputs/index.html">Data Inputs Specification</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../data_inputs/inputs.html">Shared scenario inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/inputs.html#input-data-structure">Input Data Structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/inputs.html#zonal-mode-inputs">Zonal Mode Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/inputs.html#required-files">Required Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/inputs.html#data-validation">Data Validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/inputs.html#example-data-loading">Example Data Loading</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/inputs.html#tips-for-data-preparation">Tips for Data Preparation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/inputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../data_inputs/zonal_inputs.html">Zonal inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/zonal_inputs.html#zonal-conventions">Zonal Conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/zonal_inputs.html#network-selector">Network Selector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/zonal_inputs.html#optional-curtailment-rates">Optional Curtailment Rates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/zonal_inputs.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/zonal_inputs.html#new-zonal-files">New Zonal Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/zonal_inputs.html#modified-existing-files-in-zonal-mode">Modified Existing Files in Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/zonal_inputs.html#zonal-support-boundaries">Zonal Support Boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/zonal_inputs.html#copperplate-aggregation-fallback">CopperPlate Aggregation Fallback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../data_inputs/zonal_inputs.html#validation-summary">Validation Summary</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#core-modules">Core Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/core.html">Core Optimization Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/results.html">Results Package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/models.html">Model Formulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/io_manager.html">Data I/O Manager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/utilities.html">Utility Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/parametric.html"><code class="docutils literal notranslate"><span class="pre">sdom.parametric</span></code> — Parametric Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/resiliency.html">Resiliency Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/infrasys_integration.html"><code class="docutils literal notranslate"><span class="pre">sdom.infrasys_integration</span></code> - System Adapters</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#quick-links">Quick Links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#main-functions">Main Functions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/_autosummary/sdom.load_data.html">sdom.load_data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/_autosummary/sdom.initialize_model.html">sdom.initialize_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/_autosummary/sdom.run_solver.html">sdom.run_solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/_autosummary/sdom.export_results.html">sdom.export_results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/_autosummary/sdom.get_default_solver_config_dict.html">sdom.get_default_solver_config_dict</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/_autosummary/sdom.configure_logging.html">sdom.configure_logging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#package-structure">Package Structure</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../developer_guide/index.html">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html">Guidelines For Developing SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#general-guidelines">General Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#clone-fork-sdom-repo">clone/fork SDOM repo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#setting-up-your-enviroment">Setting up your enviroment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#install-uv">Install uv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#install-your-local-sdom-python-module-and-pytest">Install your local SDOM python module and pytest</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#running-tests-locally">Running tests locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#build-the-documentation-locally">Build the documentation locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#repository-structure-and-responsibilities">Repository Structure and Responsibilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#execution-architecture">Execution Architecture</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#results-package-responsibilities">Results Package Responsibilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#csv-and-dictionary-workflow">CSV and Dictionary Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#i-o-architecture-and-extension-points">I/O Architecture and Extension Points</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#network-formulation-selection">Network Formulation Selection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#infrasys-integration-workflow">Infrasys Integration Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#infrasys-data-model">Infrasys Data Model</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#model-algorithms">Model Algorithms</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#copper-plate-network">Copper Plate Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#zonal-transportation-network">Zonal Transportation Network</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#supporting-workflows">Supporting Workflows</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#parametric-studies">Parametric Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#resiliency-evaluation">Resiliency Evaluation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#testing-and-documentation">Testing and Documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/sdom_Developers_guide.html#regenerate-published-figures">Regenerate published figures</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html">Pyomo Model Blocks and Input Provenance</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#composition-and-conventions">Composition and conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#host">Host</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#pv-and-wind">PV and wind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#thermal">Thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#storage">Storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#hydro">Hydro</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#demand">Demand</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#nuclear">Nuclear</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#other-renewables">Other renewables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#imports">Imports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#exports">Exports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#reserves">Reserves</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#resiliency">Resiliency</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#zonal-root">Zonal root</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../developer_guide/pyomo_model_structure.html#inspecting-actual-ownership">Inspecting actual ownership</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../parametric_implementation.html">Parametric implementation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../parametric_implementation.html#sub-package-layout">Sub-package layout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../parametric_implementation.html#data-flow">Data flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../parametric_implementation.html#key-design-decisions">Key design decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../parametric_implementation.html#mutations-py-ts-key-to-column-mapping"><code class="docutils literal notranslate"><span class="pre">mutations.py</span></code> — TS_KEY_TO_COLUMN mapping</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../parametric_implementation.html#case-naming-format">Case naming format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../parametric_implementation.html#summary-csv-columns">Summary CSV columns</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../parametric_implementation.html#how-to-extend">How to extend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../parametric_implementation.html#testing-strategy">Testing strategy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../parametric_implementation.html#known-limitations-deferred-items">Known limitations &amp; deferred items</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../publications/sdom_publications.html">Publications</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../publications/sdom_publications.html#external-entities">External Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../publications/sdom_publications.html#nlr-studies">NLR Studies</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">SDOM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sdom.infrasys_integration.make_system.system_creator</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sdom.infrasys_integration.make_system.system_creator</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;Create infrasys systems from SDOM input data.&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">infrasys</span><span class="w"> </span><span class="kn">import</span> <span class="n">System</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sdom</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_data</span> <span class="k">as</span> <span class="n">_load_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sdom.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">HYDRO_FORMULATION_METADATA</span><span class="p">,</span> <span class="n">NO_RAMPS_MIN_DISPATCH_FORMULATION</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sdom.initializations</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_vre_capacity_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sdom.io.formulations</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_formulation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sdom.io.validation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">check_formulation</span><span class="p">,</span>
+    <span class="n">validate_hurdle_rates</span><span class="p">,</span>
+    <span class="n">validate_thermal_min_dispatch</span><span class="p">,</span>
+    <span class="n">validate_thermal_ownership</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">SDOMArea</span><span class="p">,</span>
+    <span class="n">SDOMBus</span><span class="p">,</span>
+    <span class="n">SDOMExportInterface</span><span class="p">,</span>
+    <span class="n">SDOMFormulationConfig</span><span class="p">,</span>
+    <span class="n">SDOMHydroGenerator</span><span class="p">,</span>
+    <span class="n">SDOMImportInterface</span><span class="p">,</span>
+    <span class="n">SDOMLoad</span><span class="p">,</span>
+    <span class="n">SDOMNuclearGenerator</span><span class="p">,</span>
+    <span class="n">SDOMOtherRenewableGenerator</span><span class="p">,</span>
+    <span class="n">SDOMScalarParameter</span><span class="p">,</span>
+    <span class="n">SDOMSolarGenerator</span><span class="p">,</span>
+    <span class="n">SDOMStorage</span><span class="p">,</span>
+    <span class="n">SDOMTechnologyType</span><span class="p">,</span>
+    <span class="n">SDOMThermalGenerator</span><span class="p">,</span>
+    <span class="n">SDOMTransmissionInterface</span><span class="p">,</span>
+    <span class="n">SDOMWindGenerator</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..validation</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_vre_capacity_bounds</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_DEFAULT_INITIAL_TIMESTAMP</span><span class="p">,</span>
+    <span class="n">_DEFAULT_RESOLUTION</span><span class="p">,</span>
+    <span class="n">_attach_bus_geographic_info</span><span class="p">,</span>
+    <span class="n">_attach_column_series</span><span class="p">,</span>
+    <span class="n">_attach_first_numeric_series</span><span class="p">,</span>
+    <span class="n">_attach_geographic_info</span><span class="p">,</span>
+    <span class="n">_first_matching_column</span><span class="p">,</span>
+    <span class="n">_geographic_info_by_area</span><span class="p">,</span>
+    <span class="n">_has_column</span><span class="p">,</span>
+    <span class="n">_iter_area_frames</span><span class="p">,</span>
+    <span class="n">_mapping_get</span><span class="p">,</span>
+    <span class="n">_optional_float</span><span class="p">,</span>
+    <span class="n">_optional_str</span><span class="p">,</span>
+    <span class="n">_peak_from_frame</span><span class="p">,</span>
+    <span class="n">_required_nonnegative_float</span><span class="p">,</span>
+    <span class="n">_row_ext</span><span class="p">,</span>
+    <span class="n">_series_mean</span><span class="p">,</span>
+    <span class="n">_series_peak</span><span class="p">,</span>
+    <span class="n">_table_bool</span><span class="p">,</span>
+    <span class="n">_table_float</span><span class="p">,</span>
+    <span class="n">_table_int</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">_SOURCE_DATA_ATTR</span> <span class="o">=</span> <span class="s2">&quot;_sdom_source_data_dict&quot;</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_vre_source_data</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Validate global and per-area VRE capacity tables before conversion.&quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">technology</span><span class="p">,</span> <span class="n">global_key</span><span class="p">,</span> <span class="n">per_area_key</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">&quot;solar&quot;</span><span class="p">,</span> <span class="s2">&quot;cap_solar&quot;</span><span class="p">,</span> <span class="s2">&quot;per_area_pv_plants&quot;</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">&quot;wind&quot;</span><span class="p">,</span> <span class="s2">&quot;cap_wind&quot;</span><span class="p">,</span> <span class="s2">&quot;per_area_wind_plants&quot;</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">frame</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">global_key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
+            <span class="n">validate_vre_capacity_data</span><span class="p">(</span>
+                <span class="n">frame</span><span class="p">,</span>
+                <span class="n">source_table</span><span class="o">=</span><span class="n">global_key</span><span class="p">,</span>
+                <span class="n">vre_type</span><span class="o">=</span><span class="n">technology</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">for</span> <span class="n">area_id</span><span class="p">,</span> <span class="n">area_frame</span> <span class="ow">in</span> <span class="n">_iter_area_frames</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">per_area_key</span><span class="p">)):</span>
+            <span class="n">validate_vre_capacity_data</span><span class="p">(</span>
+                <span class="n">area_frame</span><span class="p">,</span>
+                <span class="n">source_table</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">per_area_key</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">area_id</span><span class="si">}</span><span class="s2">]&quot;</span><span class="p">,</span>
+                <span class="n">vre_type</span><span class="o">=</span><span class="n">technology</span><span class="p">,</span>
+            <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_project_vre_capacity_bounds</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Project VRE component capacity bounds into copied VRE tables only.&quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">global_key</span><span class="p">,</span> <span class="n">per_area_key</span><span class="p">,</span> <span class="n">component_type</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">&quot;cap_solar&quot;</span><span class="p">,</span> <span class="s2">&quot;per_area_pv_plants&quot;</span><span class="p">,</span> <span class="n">SDOMSolarGenerator</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">&quot;cap_wind&quot;</span><span class="p">,</span> <span class="s2">&quot;per_area_wind_plants&quot;</span><span class="p">,</span> <span class="n">SDOMWindGenerator</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">components</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">get_components</span><span class="p">(</span><span class="n">component_type</span><span class="p">))</span>
+        <span class="n">bounds_by_plant</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">component</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">]:</span> <span class="p">(</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">min_active_power</span> <span class="ow">or</span> <span class="mf">0.0</span><span class="p">),</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">max_active_power</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">components</span>
+        <span class="p">}</span>
+        <span class="n">bounds_by_area_plant</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">bus</span><span class="o">.</span><span class="n">area</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">component</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">]):</span> <span class="p">(</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">min_active_power</span> <span class="ow">or</span> <span class="mf">0.0</span><span class="p">),</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">max_active_power</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">components</span>
+        <span class="p">}</span>
+        <span class="n">frame</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">global_key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="ow">and</span> <span class="n">bounds_by_plant</span><span class="p">:</span>
+            <span class="n">data</span><span class="p">[</span><span class="n">global_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_project_vre_capacity_bounds_to_frame</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">bounds_by_plant</span><span class="p">)</span>
+
+        <span class="n">per_area_frames</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">per_area_key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">per_area_frames</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="ow">and</span> <span class="n">bounds_by_area_plant</span><span class="p">:</span>
+            <span class="n">projected_frames</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">per_area_frames</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">area_id</span><span class="p">,</span> <span class="n">area_frame</span> <span class="ow">in</span> <span class="n">_iter_area_frames</span><span class="p">(</span><span class="n">per_area_frames</span><span class="p">):</span>
+                <span class="n">bounds</span> <span class="o">=</span> <span class="p">{</span>
+                    <span class="n">plant_id</span><span class="p">:</span> <span class="n">values</span>
+                    <span class="k">for</span> <span class="p">(</span><span class="n">component_area</span><span class="p">,</span> <span class="n">plant_id</span><span class="p">),</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">bounds_by_area_plant</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                    <span class="k">if</span> <span class="n">component_area</span> <span class="o">==</span> <span class="n">area_id</span>
+                <span class="p">}</span>
+                <span class="k">if</span> <span class="n">bounds</span><span class="p">:</span>
+                    <span class="n">projected_frames</span><span class="p">[</span><span class="n">area_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">_project_vre_capacity_bounds_to_frame</span><span class="p">(</span><span class="n">area_frame</span><span class="p">,</span> <span class="n">bounds</span><span class="p">)</span>
+            <span class="n">data</span><span class="p">[</span><span class="n">per_area_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">projected_frames</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_project_vre_capacity_bounds_to_frame</span><span class="p">(</span>
+    <span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">bounds_by_plant</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Copy one VRE capacity table and update matching capacity-bound rows.&quot;&quot;&quot;</span>
+    <span class="n">projected</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="k">if</span> <span class="s2">&quot;MinCapacity&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">projected</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="n">projected</span><span class="p">[</span><span class="s2">&quot;MinCapacity&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">plant_ids</span> <span class="o">=</span> <span class="n">projected</span><span class="p">[</span><span class="s2">&quot;sc_gid&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">plant_id</span><span class="p">,</span> <span class="p">(</span><span class="n">minimum</span><span class="p">,</span> <span class="n">maximum</span><span class="p">)</span> <span class="ow">in</span> <span class="n">bounds_by_plant</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">projected</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">plant_ids</span> <span class="o">==</span> <span class="n">plant_id</span><span class="p">,</span> <span class="s2">&quot;MinCapacity&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">minimum</span>
+        <span class="n">projected</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">plant_ids</span> <span class="o">==</span> <span class="n">plant_id</span><span class="p">,</span> <span class="s2">&quot;capacity&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">maximum</span>
+    <span class="k">return</span> <span class="n">projected</span>
+
+
+<div class="viewcode-block" id="drop_system_source_data">
+<a class="viewcode-back" href="../../../../api/infrasys_integration.html#sdom.infrasys_integration.drop_system_source_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">drop_system_source_data</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove compatibility source data retained on an SDOM System.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System previously created by :func:`load_system` or</span>
+<span class="sd">        :func:`load_system_from_data`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        The system is mutated in place. Calling the function on a system with</span>
+<span class="sd">        no retained source data is a no-op.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from sdom.infrasys_integration.make_system import load_system, system_to_data_dict</span>
+<span class="sd">    &gt;&gt;&gt; system = load_system(&quot;Data/no_exchange_run_of_river&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; drop_system_source_data(system)</span>
+<span class="sd">    &gt;&gt;&gt; system_to_data_dict(system)</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">    ...</span>
+<span class="sd">    ValueError: system does not include SDOM source data; use load_system() or load_system_from_data().</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">_SOURCE_DATA_ATTR</span><span class="p">):</span>
+        <span class="nb">delattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">_SOURCE_DATA_ATTR</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="load_system">
+<a class="viewcode-back" href="../../../../api/infrasys_integration.html#sdom.infrasys_integration.load_system">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_system</span><span class="p">(</span><span class="n">input_data_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;SDOM&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">System</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Load SDOM CSV inputs into an infrasys system.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    input_data_dir : str or pathlib.Path</span>
+<span class="sd">        Directory containing SDOM CSV input files accepted by</span>
+<span class="sd">        :func:`sdom.load_data`.</span>
+<span class="sd">    name : str, default=&quot;SDOM&quot;</span>
+<span class="sd">        Name assigned to the returned infrasys system.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    infrasys.System</span>
+<span class="sd">        System containing typed SDOM components and attached time series.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    FileNotFoundError</span>
+<span class="sd">        If required SDOM CSV files are missing.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If SDOM CSV validation or component construction fails.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from sdom.infrasys_integration.make_system import load_system</span>
+<span class="sd">    &gt;&gt;&gt; system = load_system(&quot;Data/no_exchange_run_of_river&quot;, name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; system.name</span>
+<span class="sd">    &#39;example&#39;</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">load_system_from_data</span><span class="p">(</span><span class="n">_load_data</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">input_data_dir</span><span class="p">)),</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="load_system_from_data">
+<a class="viewcode-back" href="../../../../api/infrasys_integration.html#sdom.infrasys_integration.load_system_from_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_system_from_data</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;SDOM&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">System</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert an SDOM data dictionary into an infrasys system.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : dict[str, Any]</span>
+<span class="sd">        SDOM data dictionary returned by :func:`sdom.load_data`.</span>
+<span class="sd">    name : str, default=&quot;SDOM&quot;</span>
+<span class="sd">        Name assigned to the returned infrasys system.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    infrasys.System</span>
+<span class="sd">        System containing typed SDOM components, with the original data</span>
+<span class="sd">        dictionary retained by reference for compatibility conversion.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If required area information is missing or component values fail</span>
+<span class="sd">        validation. Enabled thermal profiles require at least two hourly</span>
+<span class="sd">        values because Infrasys storage does not represent one-point series.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from sdom import load_data</span>
+<span class="sd">    &gt;&gt;&gt; from sdom.infrasys_integration.make_system import load_system_from_data</span>
+<span class="sd">    &gt;&gt;&gt; data = load_data(&quot;Data/no_exchange_run_of_river&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; system = load_system_from_data(data, name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; bool(list(system.get_components(SDOMArea)))</span>
+<span class="sd">    True</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">_validate_vre_source_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">get_formulation</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">&quot;Thermal&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="n">NO_RAMPS_MIN_DISPATCH_FORMULATION</span><span class="p">:</span>
+        <span class="n">fractions</span> <span class="o">=</span> <span class="n">validate_thermal_min_dispatch</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">fractions</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;min_dispatch_fraction System conversion requires at least two hourly values (Infrasys storage).&quot;</span><span class="p">)</span>
+    <span class="n">system</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">buses</span> <span class="o">=</span> <span class="n">_add_areas_and_buses</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="n">_add_loads</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">buses</span><span class="p">)</span>
+    <span class="n">_add_vre_generators</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">buses</span><span class="p">,</span> <span class="n">technology</span><span class="o">=</span><span class="s2">&quot;solar&quot;</span><span class="p">)</span>
+    <span class="n">_add_vre_generators</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">buses</span><span class="p">,</span> <span class="n">technology</span><span class="o">=</span><span class="s2">&quot;wind&quot;</span><span class="p">)</span>
+    <span class="n">_add_thermal_generators</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">buses</span><span class="p">)</span>
+    <span class="n">_add_profile_generators</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">buses</span><span class="p">)</span>
+    <span class="n">_add_storage</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">buses</span><span class="p">)</span>
+    <span class="n">_add_trade_interfaces</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">buses</span><span class="p">)</span>
+    <span class="n">_add_transmission_interfaces</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">buses</span><span class="p">)</span>
+    <span class="n">_add_scalars</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="n">_add_formulations</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="nb">setattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">_SOURCE_DATA_ATTR</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">system</span></div>
+
+
+
+<div class="viewcode-block" id="system_to_data_dict">
+<a class="viewcode-back" href="../../../../api/infrasys_integration.html#sdom.infrasys_integration.system_to_data_dict">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">system_to_data_dict</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the SDOM data dictionary backing a loaded system.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System produced by :func:`load_system` or</span>
+<span class="sd">        :func:`load_system_from_data`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict[str, Any]</span>
+<span class="sd">        Shallow copy of the original SDOM data dictionary. DataFrame values</span>
+<span class="sd">        other than VRE capacity and thermal fraction tables are shared with the</span>
+<span class="sd">        source dictionary to avoid unnecessary memory growth during the</span>
+<span class="sd">        compatibility phase. Global and per-area VRE capacity tables are</span>
+<span class="sd">        copied so component ``min_active_power`` and ``max_active_power``</span>
+<span class="sd">        values can be projected to their ``MinCapacity`` and ``capacity``</span>
+<span class="sd">        columns.</span>
+<span class="sd">        Enabled thermal fractions are copied and projected from authoritative</span>
+<span class="sd">        generator-owned ``min_dispatch_fraction`` time series. Series must be</span>
+<span class="sd">        unique, hourly, start at 2000-01-01, and cover the retained profile.</span>
+<span class="sd">        Interface records are copied and authoritative component hurdle rates</span>
+<span class="sd">        are projected without changing retained source data.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``system`` was not produced by this compatibility loader, or an</span>
+<span class="sd">        enabled thermal series is missing, ambiguous, misaligned, invalid,</span>
+<span class="sd">        short, or owned by a different area than its static thermal input.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from sdom import load_data</span>
+<span class="sd">    &gt;&gt;&gt; from sdom.infrasys_integration.make_system import load_system_from_data, system_to_data_dict</span>
+<span class="sd">    &gt;&gt;&gt; data = load_data(&quot;Data/no_exchange_run_of_river&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; restored = system_to_data_dict(load_system_from_data(data))</span>
+<span class="sd">    &gt;&gt;&gt; restored[&quot;load_data&quot;] is data[&quot;load_data&quot;]</span>
+<span class="sd">    True</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">_SOURCE_DATA_ATTR</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;system does not include SDOM source data; use load_system() or load_system_from_data().&quot;</span><span class="p">)</span>
+    <span class="n">validate_vre_capacity_bounds</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+    <span class="n">restored</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">restored</span><span class="p">[</span><span class="s2">&quot;lines&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;lines&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>
+        <span class="n">component</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">get_component</span><span class="p">(</span><span class="n">SDOMTransmissionInterface</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;line:</span><span class="si">{</span><span class="n">line</span><span class="p">[</span><span class="s1">&#39;line_id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">rate</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">&quot;hurdle_rateFT&quot;</span><span class="p">,</span> <span class="n">component</span><span class="o">.</span><span class="n">hurdle_rate_ft</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;hurdle_rateTF&quot;</span><span class="p">,</span> <span class="n">component</span><span class="o">.</span><span class="n">hurdle_rate_tf</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">rate</span> <span class="ow">or</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">record</span><span class="p">:</span>
+                <span class="n">record</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">rate</span>
+        <span class="n">restored</span><span class="p">[</span><span class="s2">&quot;lines&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+    <span class="n">_project_vre_capacity_bounds</span><span class="p">(</span><span class="n">restored</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">get_formulation</span><span class="p">(</span><span class="n">restored</span><span class="p">,</span> <span class="s2">&quot;Thermal&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="n">NO_RAMPS_MIN_DISPATCH_FORMULATION</span><span class="p">:</span>
+        <span class="n">frame</span> <span class="o">=</span> <span class="n">validate_thermal_min_dispatch</span><span class="p">(</span><span class="n">restored</span><span class="p">)</span>
+        <span class="n">validate_thermal_ownership</span><span class="p">(</span><span class="n">restored</span><span class="p">)</span>
+        <span class="n">areas_by_plant</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">plant</span><span class="p">):</span> <span class="nb">str</span><span class="p">(</span><span class="n">area</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">area</span><span class="p">,</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">restored</span><span class="p">[</span><span class="s2">&quot;per_area_balancing_units&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">plant</span> <span class="ow">in</span> <span class="n">table</span><span class="p">[</span><span class="s2">&quot;Plant_id&quot;</span><span class="p">]</span>
+        <span class="p">}</span>
+        <span class="k">for</span> <span class="n">plant</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+            <span class="n">owner</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">get_component</span><span class="p">(</span><span class="n">SDOMThermalGenerator</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;thermal:</span><span class="si">{</span><span class="n">plant</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">owner</span><span class="o">.</span><span class="n">bus</span><span class="o">.</span><span class="n">area</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="n">areas_by_plant</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">plant</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;min_dispatch_fraction: Plant_id=</span><span class="si">{</span><span class="n">plant</span><span class="si">!r}</span><span class="s2"> ownership differs from the static thermal table.&quot;</span><span class="p">)</span>
+            <span class="n">keys</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">list_time_series_keys</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;min_dispatch_fraction&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;min_dispatch_fraction: Plant_id=</span><span class="si">{</span><span class="n">plant</span><span class="si">!r}</span><span class="s2"> requires exactly one series; got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
+            <span class="n">series</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">get_time_series_by_key</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span> <span class="n">keys</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">series</span><span class="o">.</span><span class="n">resolution</span> <span class="o">!=</span> <span class="n">_DEFAULT_RESOLUTION</span> <span class="ow">or</span> <span class="n">series</span><span class="o">.</span><span class="n">initial_timestamp</span> <span class="o">!=</span> <span class="n">_DEFAULT_INITIAL_TIMESTAMP</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;min_dispatch_fraction: Plant_id=</span><span class="si">{</span><span class="n">plant</span><span class="si">!r}</span><span class="s2"> requires hourly resolution starting 2000-01-01.&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">data</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;min_dispatch_fraction: Plant_id=</span><span class="si">{</span><span class="n">plant</span><span class="si">!r}</span><span class="s2"> has insufficient profile coverage.&quot;</span><span class="p">)</span>
+            <span class="c1"># Validate extra series values too, even though only retained hours</span>
+            <span class="c1"># can be projected into the canonical compatibility frame.</span>
+            <span class="n">check</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="s2">&quot;thermal_data&quot;</span><span class="p">:</span> <span class="n">restored</span><span class="p">[</span><span class="s2">&quot;thermal_data&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+                    <span class="n">restored</span><span class="p">[</span><span class="s2">&quot;thermal_data&quot;</span><span class="p">][</span><span class="s2">&quot;Plant_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span> <span class="o">==</span> <span class="n">plant</span>
+                <span class="p">],</span>
+                <span class="s2">&quot;thermal_min_dispatch_fraction&quot;</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+                    <span class="s2">&quot;Hour&quot;</span><span class="p">:</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">data</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">plant</span><span class="p">:</span> <span class="n">series</span><span class="o">.</span><span class="n">data</span><span class="p">,</span>
+                <span class="p">}),</span>
+            <span class="p">}</span>
+            <span class="n">validated</span> <span class="o">=</span> <span class="n">validate_thermal_min_dispatch</span><span class="p">(</span><span class="n">check</span><span class="p">)</span>
+            <span class="n">frame</span><span class="p">[</span><span class="n">plant</span><span class="p">]</span> <span class="o">=</span> <span class="n">validated</span><span class="p">[</span><span class="n">plant</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[:</span><span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)]</span>
+        <span class="n">restored</span><span class="p">[</span><span class="s2">&quot;thermal_min_dispatch_fraction&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span>
+    <span class="k">return</span> <span class="n">restored</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_areas_and_buses</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMArea</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMBus</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add SDOM areas and one default bus per area.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System to mutate.</span>
+<span class="sd">    data : mapping of str to Any</span>
+<span class="sd">        SDOM data dictionary containing an ``areas`` list.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[dict[str, SDOMArea], dict[str, SDOMBus]]</span>
+<span class="sd">        Area and bus lookups keyed by SDOM ``area_id``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the data dictionary has no area records.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; system = System(name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; areas, buses = _add_areas_and_buses(system, {&quot;areas&quot;: [{&quot;area_id&quot;: &quot;A&quot;, &quot;description&quot;: &quot;Area A&quot;}]})</span>
+<span class="sd">    &gt;&gt;&gt; buses[&quot;A&quot;].area is areas[&quot;A&quot;]</span>
+<span class="sd">    True</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">area_records</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;areas&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">area_records</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;SDOM data dictionary must include at least one area record.&quot;</span><span class="p">)</span>
+
+    <span class="n">geographic_info_by_area</span> <span class="o">=</span> <span class="n">_geographic_info_by_area</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">areas</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMArea</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">buses</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMBus</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">area_records</span><span class="p">:</span>
+        <span class="n">area_id</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">&quot;area_id&quot;</span><span class="p">])</span>
+        <span class="n">area</span> <span class="o">=</span> <span class="n">SDOMArea</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">area_id</span><span class="p">,</span>
+            <span class="n">country</span><span class="o">=</span><span class="n">_optional_str</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;country&quot;</span><span class="p">)),</span>
+            <span class="n">max_active_power</span><span class="o">=</span><span class="n">_peak_from_frame</span><span class="p">(</span><span class="n">_mapping_get</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;per_area_demand&quot;</span><span class="p">),</span> <span class="n">area_id</span><span class="p">)),</span>
+            <span class="n">timezone</span><span class="o">=</span><span class="n">_optional_str</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;timezone&quot;</span><span class="p">)),</span>
+            <span class="n">ext</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="n">_optional_str</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;description&quot;</span><span class="p">))},</span>
+        <span class="p">)</span>
+        <span class="n">bus</span> <span class="o">=</span> <span class="n">SDOMBus</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">area_id</span><span class="p">,</span> <span class="n">area</span><span class="o">=</span><span class="n">area</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="s2">&quot;bus&quot;</span><span class="p">)</span>
+        <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">area</span><span class="p">)</span>
+        <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">bus</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">area_id</span> <span class="ow">in</span> <span class="n">geographic_info_by_area</span><span class="p">:</span>
+            <span class="n">system</span><span class="o">.</span><span class="n">add_supplemental_attribute</span><span class="p">(</span><span class="n">bus</span><span class="p">,</span> <span class="n">geographic_info_by_area</span><span class="p">[</span><span class="n">area_id</span><span class="p">])</span>
+        <span class="n">areas</span><span class="p">[</span><span class="n">area_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">area</span>
+        <span class="n">buses</span><span class="p">[</span><span class="n">area_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">bus</span>
+    <span class="k">return</span> <span class="n">areas</span><span class="p">,</span> <span class="n">buses</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_loads</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">buses</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMBus</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add area load components and demand time series.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System to mutate.</span>
+<span class="sd">    data : mapping of str to Any</span>
+<span class="sd">        SDOM data dictionary containing ``per_area_demand``.</span>
+<span class="sd">    buses : mapping of str to SDOMBus</span>
+<span class="sd">        Bus lookup keyed by area id.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        Components are added to ``system`` in place.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; system = System(name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; _, buses = _add_areas_and_buses(system, {&quot;areas&quot;: [{&quot;area_id&quot;: &quot;A&quot;}]})</span>
+<span class="sd">    &gt;&gt;&gt; _add_loads(system, {&quot;per_area_demand&quot;: {&quot;A&quot;: pd.DataFrame({&quot;Hour&quot;: [1, 2], &quot;Load&quot;: [3.0, 4.0]})}}, buses)</span>
+<span class="sd">    &gt;&gt;&gt; system.get_component(SDOMLoad, &quot;load:A&quot;).peak_active_power</span>
+<span class="sd">    4.0</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">area_id</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">_iter_area_frames</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;per_area_demand&quot;</span><span class="p">)):</span>
+        <span class="n">load</span> <span class="o">=</span> <span class="n">SDOMLoad</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;load:</span><span class="si">{</span><span class="n">area_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="n">bus</span><span class="o">=</span><span class="n">buses</span><span class="p">[</span><span class="n">area_id</span><span class="p">],</span>
+            <span class="n">category</span><span class="o">=</span><span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">LOAD</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+            <span class="n">peak_active_power</span><span class="o">=</span><span class="n">_peak_from_frame</span><span class="p">(</span><span class="n">frame</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">load</span><span class="p">)</span>
+        <span class="n">_attach_first_numeric_series</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">frame</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;active_power&quot;</span><span class="p">,</span> <span class="n">source_key</span><span class="o">=</span><span class="s2">&quot;per_area_demand&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_vre_generators</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">buses</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMBus</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">technology</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add solar or wind generator components and capacity-factor series.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System to mutate.</span>
+<span class="sd">    data : mapping of str to Any</span>
+<span class="sd">        SDOM data dictionary containing VRE plant and profile views.</span>
+<span class="sd">    buses : mapping of str to SDOMBus</span>
+<span class="sd">        Bus lookup keyed by area id.</span>
+<span class="sd">    technology : {&quot;solar&quot;, &quot;wind&quot;}</span>
+<span class="sd">        VRE technology to convert.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        Components are added to ``system`` in place.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``technology`` is not ``&quot;solar&quot;`` or ``&quot;wind&quot;``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; system = System(name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; _, buses = _add_areas_and_buses(system, {&quot;areas&quot;: [{&quot;area_id&quot;: &quot;A&quot;}]})</span>
+<span class="sd">    &gt;&gt;&gt; data = {&quot;per_area_pv_plants&quot;: {&quot;A&quot;: pd.DataFrame({&quot;sc_gid&quot;: [&quot;g1&quot;], &quot;capacity&quot;: [1.0]})}}</span>
+<span class="sd">    &gt;&gt;&gt; _add_vre_generators(system, data, buses, technology=&quot;solar&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; system.get_component(SDOMSolarGenerator, &quot;solar:g1&quot;).technology</span>
+<span class="sd">    &#39;Solar PV&#39;</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">technology</span> <span class="o">==</span> <span class="s2">&quot;solar&quot;</span><span class="p">:</span>
+        <span class="n">plant_key</span> <span class="o">=</span> <span class="s2">&quot;per_area_pv_plants&quot;</span>
+        <span class="n">cf_key</span> <span class="o">=</span> <span class="s2">&quot;per_area_capacity_factors_pv&quot;</span>
+        <span class="n">component_type</span> <span class="o">=</span> <span class="n">SDOMSolarGenerator</span>
+        <span class="n">name_prefix</span> <span class="o">=</span> <span class="s2">&quot;solar&quot;</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="s2">&quot;Solar PV&quot;</span>
+        <span class="n">category</span> <span class="o">=</span> <span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">SOLAR</span><span class="o">.</span><span class="n">value</span>
+    <span class="k">elif</span> <span class="n">technology</span> <span class="o">==</span> <span class="s2">&quot;wind&quot;</span><span class="p">:</span>
+        <span class="n">plant_key</span> <span class="o">=</span> <span class="s2">&quot;per_area_wind_plants&quot;</span>
+        <span class="n">cf_key</span> <span class="o">=</span> <span class="s2">&quot;per_area_capacity_factors_wind&quot;</span>
+        <span class="n">component_type</span> <span class="o">=</span> <span class="n">SDOMWindGenerator</span>
+        <span class="n">name_prefix</span> <span class="o">=</span> <span class="s2">&quot;wind&quot;</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="s2">&quot;Wind&quot;</span>
+        <span class="n">category</span> <span class="o">=</span> <span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">WIND</span><span class="o">.</span><span class="n">value</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;technology must be &#39;solar&#39; or &#39;wind&#39;.&quot;</span><span class="p">)</span>
+
+    <span class="n">profiles</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">cf_key</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">area_id</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">_iter_area_frames</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">plant_key</span><span class="p">)):</span>
+        <span class="n">profile_frame</span> <span class="o">=</span> <span class="n">_mapping_get</span><span class="p">(</span><span class="n">profiles</span><span class="p">,</span> <span class="n">area_id</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">itertuples</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+            <span class="n">row_data</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">_asdict</span><span class="p">()</span>
+            <span class="n">plant_id</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">row_data</span><span class="p">[</span><span class="s2">&quot;sc_gid&quot;</span><span class="p">])</span>
+            <span class="n">generator</span> <span class="o">=</span> <span class="n">component_type</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name_prefix</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">plant_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="n">bus</span><span class="o">=</span><span class="n">buses</span><span class="p">[</span><span class="n">area_id</span><span class="p">],</span>
+                <span class="n">category</span><span class="o">=</span><span class="n">category</span><span class="p">,</span>
+                <span class="n">technology</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
+                <span class="n">min_active_power</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;MinCapacity&quot;</span><span class="p">))</span> <span class="ow">or</span> <span class="mf">0.0</span><span class="p">,</span>
+                <span class="n">max_active_power</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;capacity&quot;</span><span class="p">)),</span>
+                <span class="n">capex</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;CAPEX_M&quot;</span><span class="p">)),</span>
+                <span class="n">fom</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;FOM_M&quot;</span><span class="p">)),</span>
+                <span class="n">trans_cap_cost</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;trans_cap_cost&quot;</span><span class="p">)),</span>
+                <span class="n">ext</span><span class="o">=</span><span class="n">_row_ext</span><span class="p">(</span><span class="n">row_data</span><span class="p">,</span> <span class="n">exclude</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;area_id&quot;</span><span class="p">,</span> <span class="s2">&quot;sc_gid&quot;</span><span class="p">,</span> <span class="s2">&quot;capacity&quot;</span><span class="p">,</span> <span class="s2">&quot;MinCapacity&quot;</span><span class="p">,</span> <span class="s2">&quot;CAPEX_M&quot;</span><span class="p">,</span> <span class="s2">&quot;FOM_M&quot;</span><span class="p">,</span> <span class="s2">&quot;trans_cap_cost&quot;</span><span class="p">}),</span>
+            <span class="p">)</span>
+            <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">generator</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">_attach_geographic_info</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">generator</span><span class="p">,</span> <span class="n">row_data</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">plant_key</span><span class="p">):</span>
+                <span class="n">_attach_bus_geographic_info</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">generator</span><span class="p">,</span> <span class="n">buses</span><span class="p">[</span><span class="n">area_id</span><span class="p">])</span>
+            <span class="n">_attach_column_series</span><span class="p">(</span>
+                <span class="n">system</span><span class="p">,</span>
+                <span class="n">generator</span><span class="p">,</span>
+                <span class="n">profile_frame</span><span class="p">,</span>
+                <span class="n">column</span><span class="o">=</span><span class="n">plant_id</span><span class="p">,</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">&quot;capacity_factor&quot;</span><span class="p">,</span>
+                <span class="n">source_key</span><span class="o">=</span><span class="n">cf_key</span><span class="p">,</span>
+            <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_thermal_generators</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">buses</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMBus</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add thermal generator components from balancing-unit data.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System to mutate.</span>
+<span class="sd">    data : dict of str to Any</span>
+<span class="sd">        SDOM data dictionary containing ``per_area_balancing_units``.</span>
+<span class="sd">    buses : mapping of str to SDOMBus</span>
+<span class="sd">        Bus lookup keyed by area id.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        Components are added to ``system`` in place, including validated</span>
+<span class="sd">        hourly ``min_dispatch_fraction`` time series only under</span>
+<span class="sd">        ``NoRampsMinDispatchFormulation``. Empty fleets add no series.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If enabled thermal profiles, ownership, or capacity views are invalid,</span>
+<span class="sd">        including when the System has only one area.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; system = System(name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; _, buses = _add_areas_and_buses(system, {&quot;areas&quot;: [{&quot;area_id&quot;: &quot;A&quot;}]})</span>
+<span class="sd">    &gt;&gt;&gt; frame = pd.DataFrame({&quot;Plant_id&quot;: [&quot;p1&quot;], &quot;MinCapacity&quot;: [0], &quot;MaxCapacity&quot;: [1], &quot;HeatRate&quot;: [7], &quot;FuelCost&quot;: [2]})</span>
+<span class="sd">    &gt;&gt;&gt; _add_thermal_generators(system, {&quot;per_area_balancing_units&quot;: {&quot;A&quot;: frame}}, buses)</span>
+<span class="sd">    &gt;&gt;&gt; system.get_component(SDOMThermalGenerator, &quot;thermal:p1&quot;).fuel_cost</span>
+<span class="sd">    2.0</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">fractions</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">validate_thermal_min_dispatch</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">&quot;formulations&quot;</span> <span class="ow">in</span> <span class="n">data</span> <span class="ow">and</span> <span class="n">get_formulation</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">&quot;Thermal&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="n">NO_RAMPS_MIN_DISPATCH_FORMULATION</span>
+        <span class="k">else</span> <span class="kc">None</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">fractions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">validate_thermal_ownership</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">area_id</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">_iter_area_frames</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;per_area_balancing_units&quot;</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">itertuples</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+            <span class="n">row_data</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">_asdict</span><span class="p">()</span>
+            <span class="n">plant_id</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">row_data</span><span class="p">[</span><span class="s2">&quot;Plant_id&quot;</span><span class="p">])</span>
+            <span class="n">generator</span> <span class="o">=</span> <span class="n">SDOMThermalGenerator</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;thermal:</span><span class="si">{</span><span class="n">plant_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="n">bus</span><span class="o">=</span><span class="n">buses</span><span class="p">[</span><span class="n">area_id</span><span class="p">],</span>
+                <span class="n">category</span><span class="o">=</span><span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">THERMAL</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+                <span class="n">technology</span><span class="o">=</span><span class="s2">&quot;Thermal&quot;</span><span class="p">,</span>
+                <span class="n">min_active_power</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;MinCapacity&quot;</span><span class="p">)),</span>
+                <span class="n">max_active_power</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;MaxCapacity&quot;</span><span class="p">)),</span>
+                <span class="n">capex</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;Capex&quot;</span><span class="p">)),</span>
+                <span class="n">fom</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;FOM&quot;</span><span class="p">)),</span>
+                <span class="n">vom</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;VOM&quot;</span><span class="p">)),</span>
+                <span class="n">heat_rate</span><span class="o">=</span><span class="n">_required_nonnegative_float</span><span class="p">(</span>
+                    <span class="n">row_data</span><span class="p">,</span>
+                    <span class="s2">&quot;HeatRate&quot;</span><span class="p">,</span>
+                    <span class="n">source</span><span class="o">=</span><span class="s2">&quot;per_area_balancing_units&quot;</span><span class="p">,</span>
+                    <span class="n">technology</span><span class="o">=</span><span class="s2">&quot;thermal&quot;</span><span class="p">,</span>
+                    <span class="n">component_name</span><span class="o">=</span><span class="n">plant_id</span><span class="p">,</span>
+                    <span class="n">area_id</span><span class="o">=</span><span class="n">area_id</span><span class="p">,</span>
+                <span class="p">),</span>
+                <span class="n">fuel_cost</span><span class="o">=</span><span class="n">_required_nonnegative_float</span><span class="p">(</span>
+                    <span class="n">row_data</span><span class="p">,</span>
+                    <span class="s2">&quot;FuelCost&quot;</span><span class="p">,</span>
+                    <span class="n">source</span><span class="o">=</span><span class="s2">&quot;per_area_balancing_units&quot;</span><span class="p">,</span>
+                    <span class="n">technology</span><span class="o">=</span><span class="s2">&quot;thermal&quot;</span><span class="p">,</span>
+                    <span class="n">component_name</span><span class="o">=</span><span class="n">plant_id</span><span class="p">,</span>
+                    <span class="n">area_id</span><span class="o">=</span><span class="n">area_id</span><span class="p">,</span>
+                <span class="p">),</span>
+                <span class="n">ext</span><span class="o">=</span><span class="p">{</span>
+                    <span class="o">**</span><span class="n">_row_ext</span><span class="p">(</span>
+                        <span class="n">row_data</span><span class="p">,</span>
+                        <span class="n">exclude</span><span class="o">=</span><span class="p">{</span>
+                            <span class="s2">&quot;area_id&quot;</span><span class="p">,</span>
+                            <span class="s2">&quot;Plant_id&quot;</span><span class="p">,</span>
+                            <span class="s2">&quot;MinCapacity&quot;</span><span class="p">,</span>
+                            <span class="s2">&quot;MaxCapacity&quot;</span><span class="p">,</span>
+                            <span class="s2">&quot;Capex&quot;</span><span class="p">,</span>
+                            <span class="s2">&quot;FOM&quot;</span><span class="p">,</span>
+                            <span class="s2">&quot;VOM&quot;</span><span class="p">,</span>
+                            <span class="s2">&quot;HeatRate&quot;</span><span class="p">,</span>
+                            <span class="s2">&quot;FuelCost&quot;</span><span class="p">,</span>
+                        <span class="p">},</span>
+                    <span class="p">),</span>
+                    <span class="s2">&quot;asset_status&quot;</span><span class="p">:</span> <span class="s2">&quot;candidate&quot;</span><span class="p">,</span>
+                    <span class="s2">&quot;location_status&quot;</span><span class="p">:</span> <span class="s2">&quot;allowed_area&quot;</span><span class="p">,</span>
+                    <span class="s2">&quot;allowed_area&quot;</span><span class="p">:</span> <span class="n">area_id</span><span class="p">,</span>
+                <span class="p">},</span>
+            <span class="p">)</span>
+            <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">generator</span><span class="p">)</span>
+            <span class="n">_attach_bus_geographic_info</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">generator</span><span class="p">,</span> <span class="n">buses</span><span class="p">[</span><span class="n">area_id</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">fractions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">_attach_column_series</span><span class="p">(</span>
+                    <span class="n">system</span><span class="p">,</span> <span class="n">generator</span><span class="p">,</span> <span class="n">fractions</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="n">plant_id</span><span class="p">,</span>
+                    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;min_dispatch_fraction&quot;</span><span class="p">,</span> <span class="n">source_key</span><span class="o">=</span><span class="s2">&quot;thermal_min_dispatch_fraction&quot;</span><span class="p">,</span>
+                <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_profile_generators</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">buses</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMBus</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add hydro, nuclear, and other-renewable profile generators.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System to mutate.</span>
+<span class="sd">    data : mapping of str to Any</span>
+<span class="sd">        SDOM data dictionary containing per-area fixed-generation profiles.</span>
+<span class="sd">    buses : mapping of str to SDOMBus</span>
+<span class="sd">        Bus lookup keyed by area id.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        Components and time series are added to ``system`` in place.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; system = System(name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; _, buses = _add_areas_and_buses(system, {&quot;areas&quot;: [{&quot;area_id&quot;: &quot;A&quot;}]})</span>
+<span class="sd">    &gt;&gt;&gt; data = {&quot;per_area_nuclear&quot;: {&quot;A&quot;: pd.DataFrame({&quot;Hour&quot;: [1, 2], &quot;Nuclear&quot;: [5.0, 6.0]})}}</span>
+<span class="sd">    &gt;&gt;&gt; _add_profile_generators(system, data, buses)</span>
+<span class="sd">    &gt;&gt;&gt; system.get_component(SDOMNuclearGenerator, &quot;nuclear:A&quot;).max_active_power</span>
+<span class="sd">    6.0</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">hydro_budget_period</span> <span class="o">=</span> <span class="n">_hydro_budget_period</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">specs</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">&quot;per_area_hydro&quot;</span><span class="p">,</span> <span class="n">SDOMHydroGenerator</span><span class="p">,</span> <span class="s2">&quot;hydro&quot;</span><span class="p">,</span> <span class="s2">&quot;Hydro&quot;</span><span class="p">,</span> <span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">HYDRO</span><span class="o">.</span><span class="n">value</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">&quot;per_area_nuclear&quot;</span><span class="p">,</span> <span class="n">SDOMNuclearGenerator</span><span class="p">,</span> <span class="s2">&quot;nuclear&quot;</span><span class="p">,</span> <span class="s2">&quot;Nuclear&quot;</span><span class="p">,</span> <span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">NUCLEAR</span><span class="o">.</span><span class="n">value</span><span class="p">),</span>
+        <span class="p">(</span>
+            <span class="s2">&quot;per_area_other_renewables&quot;</span><span class="p">,</span>
+            <span class="n">SDOMOtherRenewableGenerator</span><span class="p">,</span>
+            <span class="s2">&quot;other_renewable&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;OtherRenewables&quot;</span><span class="p">,</span>
+            <span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">OTHER_RENEWABLE</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span>
+    <span class="k">for</span> <span class="n">data_key</span><span class="p">,</span> <span class="n">component_type</span><span class="p">,</span> <span class="n">name_prefix</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">category</span> <span class="ow">in</span> <span class="n">specs</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">area_id</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">_iter_area_frames</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">data_key</span><span class="p">)):</span>
+            <span class="n">generator_kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name_prefix</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">area_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;bus&quot;</span><span class="p">:</span> <span class="n">buses</span><span class="p">[</span><span class="n">area_id</span><span class="p">],</span>
+                <span class="s2">&quot;category&quot;</span><span class="p">:</span> <span class="n">category</span><span class="p">,</span>
+                <span class="s2">&quot;technology&quot;</span><span class="p">:</span> <span class="n">label</span><span class="p">,</span>
+                <span class="s2">&quot;max_active_power&quot;</span><span class="p">:</span> <span class="n">_peak_from_frame</span><span class="p">(</span><span class="n">frame</span><span class="p">),</span>
+            <span class="p">}</span>
+            <span class="k">if</span> <span class="n">component_type</span> <span class="ow">is</span> <span class="n">SDOMHydroGenerator</span><span class="p">:</span>
+                <span class="n">generator_kwargs</span><span class="p">[</span><span class="s2">&quot;budget_period&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">hydro_budget_period</span>
+            <span class="n">generator</span> <span class="o">=</span> <span class="n">component_type</span><span class="p">(</span><span class="o">**</span><span class="n">generator_kwargs</span><span class="p">)</span>
+            <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">generator</span><span class="p">)</span>
+            <span class="n">_attach_bus_geographic_info</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">generator</span><span class="p">,</span> <span class="n">buses</span><span class="p">[</span><span class="n">area_id</span><span class="p">])</span>
+            <span class="n">_attach_first_numeric_series</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">generator</span><span class="p">,</span> <span class="n">frame</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;active_power&quot;</span><span class="p">,</span> <span class="n">source_key</span><span class="o">=</span><span class="n">data_key</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_hydro_budget_period</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the typed budget period selected by the hydro formulation.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : mapping of str to Any</span>
+<span class="sd">        SDOM data dictionary containing the optional formulations table.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    str or None</span>
+<span class="sd">        ``&quot;daily&quot;`` or ``&quot;monthly&quot;`` for budget formulations, otherwise</span>
+<span class="sd">        ``None``.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">formulations</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;formulations&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">formulations</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">required_columns</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;Component&quot;</span><span class="p">,</span> <span class="s2">&quot;Formulation&quot;</span><span class="p">}</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">required_columns</span><span class="o">.</span><span class="n">issubset</span><span class="p">(</span><span class="n">formulations</span><span class="o">.</span><span class="n">columns</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="n">hydro_formulations</span> <span class="o">=</span> <span class="n">formulations</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+        <span class="n">formulations</span><span class="p">[</span><span class="s2">&quot;Component&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;hydro&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;Formulation&quot;</span><span class="p">,</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="n">hydro_formulations</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">formulation</span> <span class="o">=</span> <span class="n">get_formulation</span><span class="p">({</span><span class="s2">&quot;formulations&quot;</span><span class="p">:</span> <span class="n">formulations</span><span class="p">},</span> <span class="n">component</span><span class="o">=</span><span class="s2">&quot;hydro&quot;</span><span class="p">)</span>
+    <span class="n">check_formulation</span><span class="p">(</span><span class="n">formulation</span><span class="p">,</span> <span class="n">HYDRO_FORMULATION_METADATA</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">HYDRO_FORMULATION_METADATA</span><span class="p">[</span><span class="n">formulation</span><span class="p">]</span><span class="o">.</span><span class="n">budget_period</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_storage</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">buses</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMBus</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add storage components from per-area storage tables.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System to mutate.</span>
+<span class="sd">    data : mapping of str to Any</span>
+<span class="sd">        SDOM data dictionary containing ``per_area_storage``.</span>
+<span class="sd">    buses : mapping of str to SDOMBus</span>
+<span class="sd">        Bus lookup keyed by area id.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        Components are added to ``system`` in place.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; system = System(name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; _, buses = _add_areas_and_buses(system, {&quot;areas&quot;: [{&quot;area_id&quot;: &quot;A&quot;}]})</span>
+<span class="sd">    &gt;&gt;&gt; frame = pd.DataFrame({&quot;Battery&quot;: [1, 2, 0.9]}, index=[&quot;P_Capex&quot;, &quot;E_Capex&quot;, &quot;Eff&quot;])</span>
+<span class="sd">    &gt;&gt;&gt; _add_storage(system, {&quot;per_area_storage&quot;: {&quot;A&quot;: frame}}, buses)</span>
+<span class="sd">    &gt;&gt;&gt; system.get_component(SDOMStorage, &quot;storage:A:Battery&quot;).round_trip_efficiency</span>
+<span class="sd">    0.9</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">area_id</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">_iter_area_frames</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;per_area_storage&quot;</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">technology</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">):</span>
+            <span class="n">storage</span> <span class="o">=</span> <span class="n">SDOMStorage</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;storage:</span><span class="si">{</span><span class="n">area_id</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">technology</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="n">bus</span><span class="o">=</span><span class="n">buses</span><span class="p">[</span><span class="n">area_id</span><span class="p">],</span>
+                <span class="n">category</span><span class="o">=</span><span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">STORAGE</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+                <span class="n">technology</span><span class="o">=</span><span class="n">technology</span><span class="p">,</span>
+                <span class="n">max_power_capacity</span><span class="o">=</span><span class="n">_table_float</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;Max_P&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">max_energy_capacity</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                <span class="n">power_capex</span><span class="o">=</span><span class="n">_table_float</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;P_Capex&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">energy_capex</span><span class="o">=</span><span class="n">_table_float</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;E_Capex&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">fom</span><span class="o">=</span><span class="n">_table_float</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;FOM&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">vom</span><span class="o">=</span><span class="n">_table_float</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;VOM&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">round_trip_efficiency</span><span class="o">=</span><span class="n">_table_float</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;Eff&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">min_duration</span><span class="o">=</span><span class="n">_table_float</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;Min_Duration&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">max_duration</span><span class="o">=</span><span class="n">_table_float</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;Max_Duration&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">max_cycles</span><span class="o">=</span><span class="n">_table_int</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;MaxCycles&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">coupled</span><span class="o">=</span><span class="n">_table_bool</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;Coupled&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">lifetime</span><span class="o">=</span><span class="n">_table_int</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;Lifetime&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">cost_ratio</span><span class="o">=</span><span class="n">_table_float</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">&quot;CostRatio&quot;</span><span class="p">,</span> <span class="n">technology</span><span class="p">),</span>
+                <span class="n">ext</span><span class="o">=</span><span class="p">{</span>
+                    <span class="s2">&quot;asset_status&quot;</span><span class="p">:</span> <span class="s2">&quot;candidate&quot;</span><span class="p">,</span>
+                    <span class="s2">&quot;location_status&quot;</span><span class="p">:</span> <span class="s2">&quot;allowed_area&quot;</span><span class="p">,</span>
+                    <span class="s2">&quot;allowed_area&quot;</span><span class="p">:</span> <span class="n">area_id</span><span class="p">,</span>
+                <span class="p">},</span>
+            <span class="p">)</span>
+            <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">storage</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_trade_interfaces</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">buses</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMBus</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add import and export interfaces with capacity and price series.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System to mutate.</span>
+<span class="sd">    data : mapping of str to Any</span>
+<span class="sd">        SDOM data dictionary containing per-area import/export views.</span>
+<span class="sd">    buses : mapping of str to SDOMBus</span>
+<span class="sd">        Bus lookup keyed by area id.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        Components and time series are added to ``system`` in place.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; system = System(name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; _, buses = _add_areas_and_buses(system, {&quot;areas&quot;: [{&quot;area_id&quot;: &quot;A&quot;}]})</span>
+<span class="sd">    &gt;&gt;&gt; frame = pd.DataFrame({&quot;Hour&quot;: [1, 2], &quot;Imports&quot;: [3.0, 4.0], &quot;Imports_price&quot;: [5.0, 6.0]})</span>
+<span class="sd">    &gt;&gt;&gt; _add_trade_interfaces(system, {&quot;per_area_imports&quot;: {&quot;A&quot;: frame}}, buses)</span>
+<span class="sd">    &gt;&gt;&gt; system.get_component(SDOMImportInterface, &quot;import:A&quot;).max_active_power</span>
+<span class="sd">    4.0</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">specs</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">&quot;per_area_imports&quot;</span><span class="p">,</span> <span class="n">SDOMImportInterface</span><span class="p">,</span> <span class="s2">&quot;import&quot;</span><span class="p">,</span> <span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">IMPORT</span><span class="o">.</span><span class="n">value</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">&quot;per_area_exports&quot;</span><span class="p">,</span> <span class="n">SDOMExportInterface</span><span class="p">,</span> <span class="s2">&quot;export&quot;</span><span class="p">,</span> <span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">EXPORT</span><span class="o">.</span><span class="n">value</span><span class="p">),</span>
+    <span class="p">]</span>
+    <span class="k">for</span> <span class="n">data_key</span><span class="p">,</span> <span class="n">component_type</span><span class="p">,</span> <span class="n">name_prefix</span><span class="p">,</span> <span class="n">category</span> <span class="ow">in</span> <span class="n">specs</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">area_id</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">_iter_area_frames</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">data_key</span><span class="p">)):</span>
+            <span class="n">cap_col</span> <span class="o">=</span> <span class="n">_first_matching_column</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">suffixes</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;cap&quot;</span><span class="p">,</span> <span class="s2">&quot;imports&quot;</span><span class="p">,</span> <span class="s2">&quot;exports&quot;</span><span class="p">),</span> <span class="n">exclude_suffixes</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;price&quot;</span><span class="p">,))</span>
+            <span class="n">price_col</span> <span class="o">=</span> <span class="n">_first_matching_column</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">suffixes</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;price&quot;</span><span class="p">,),</span> <span class="n">exclude_suffixes</span><span class="o">=</span><span class="p">())</span>
+            <span class="n">component</span> <span class="o">=</span> <span class="n">component_type</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name_prefix</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">area_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="n">bus</span><span class="o">=</span><span class="n">buses</span><span class="p">[</span><span class="n">area_id</span><span class="p">],</span>
+                <span class="n">category</span><span class="o">=</span><span class="n">category</span><span class="p">,</span>
+                <span class="n">max_active_power</span><span class="o">=</span><span class="n">_series_peak</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">cap_col</span><span class="p">])</span> <span class="k">if</span> <span class="n">cap_col</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="n">price</span><span class="o">=</span><span class="n">_series_mean</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">price_col</span><span class="p">])</span> <span class="k">if</span> <span class="n">price_col</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">component</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">cap_col</span><span class="p">:</span>
+                <span class="n">_attach_column_series</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">component</span><span class="p">,</span> <span class="n">frame</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="n">cap_col</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;max_active_power&quot;</span><span class="p">,</span> <span class="n">source_key</span><span class="o">=</span><span class="n">data_key</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">price_col</span><span class="p">:</span>
+                <span class="n">_attach_column_series</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">component</span><span class="p">,</span> <span class="n">frame</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="n">price_col</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;price&quot;</span><span class="p">,</span> <span class="n">source_key</span><span class="o">=</span><span class="n">data_key</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_transmission_interfaces</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">buses</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SDOMBus</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add zonal transmission interfaces and line-capacity series.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System to mutate.</span>
+<span class="sd">    data : mapping of str to Any</span>
+<span class="sd">        SDOM data dictionary containing ``lines`` and line-capacity tables.</span>
+<span class="sd">    buses : mapping of str to SDOMBus</span>
+<span class="sd">        Bus lookup keyed by area id.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        Components and time series are added to ``system`` in place.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; system = System(name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; _, buses = _add_areas_and_buses(system, {&quot;areas&quot;: [{&quot;area_id&quot;: &quot;A&quot;}, {&quot;area_id&quot;: &quot;B&quot;}]})</span>
+<span class="sd">    &gt;&gt;&gt; data = {&quot;lines&quot;: [{&quot;line_id&quot;: &quot;L&quot;, &quot;from_area&quot;: &quot;A&quot;, &quot;to_area&quot;: &quot;B&quot;}]}</span>
+<span class="sd">    &gt;&gt;&gt; _add_transmission_interfaces(system, data, buses)</span>
+<span class="sd">    &gt;&gt;&gt; system.get_component(SDOMTransmissionInterface, &quot;line:L&quot;).to_bus.name</span>
+<span class="sd">    &#39;B&#39;</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">cap_ft</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;line_cap_ft&quot;</span><span class="p">)</span>
+    <span class="n">cap_tf</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;line_cap_tf&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">validate_hurdle_rates</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;lines&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]):</span>
+        <span class="n">line_id</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="s2">&quot;line_id&quot;</span><span class="p">])</span>
+        <span class="n">component</span> <span class="o">=</span> <span class="n">SDOMTransmissionInterface</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;line:</span><span class="si">{</span><span class="n">line_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="n">from_bus</span><span class="o">=</span><span class="n">buses</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="s2">&quot;from_area&quot;</span><span class="p">])],</span>
+            <span class="n">to_bus</span><span class="o">=</span><span class="n">buses</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="s2">&quot;to_area&quot;</span><span class="p">])],</span>
+            <span class="n">category</span><span class="o">=</span><span class="n">SDOMTechnologyType</span><span class="o">.</span><span class="n">TRANSMISSION</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+            <span class="n">forward_capacity</span><span class="o">=</span><span class="n">_series_peak</span><span class="p">(</span><span class="n">cap_ft</span><span class="p">[</span><span class="n">line_id</span><span class="p">])</span> <span class="k">if</span> <span class="n">_has_column</span><span class="p">(</span><span class="n">cap_ft</span><span class="p">,</span> <span class="n">line_id</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">reverse_capacity</span><span class="o">=</span><span class="n">_series_peak</span><span class="p">(</span><span class="n">cap_tf</span><span class="p">[</span><span class="n">line_id</span><span class="p">])</span> <span class="k">if</span> <span class="n">_has_column</span><span class="p">(</span><span class="n">cap_tf</span><span class="p">,</span> <span class="n">line_id</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">hurdle_rate_ft</span><span class="o">=</span><span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hurdle_rateFT&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+            <span class="n">hurdle_rate_tf</span><span class="o">=</span><span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hurdle_rateTF&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">component</span><span class="p">)</span>
+        <span class="n">_attach_column_series</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">component</span><span class="p">,</span> <span class="n">cap_ft</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="n">line_id</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;forward_capacity&quot;</span><span class="p">,</span> <span class="n">source_key</span><span class="o">=</span><span class="s2">&quot;line_cap_ft&quot;</span><span class="p">)</span>
+        <span class="n">_attach_column_series</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">component</span><span class="p">,</span> <span class="n">cap_tf</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="n">line_id</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;reverse_capacity&quot;</span><span class="p">,</span> <span class="n">source_key</span><span class="o">=</span><span class="s2">&quot;line_cap_tf&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_scalars</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add scalar parameter components.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System to mutate.</span>
+<span class="sd">    data : mapping of str to Any</span>
+<span class="sd">        SDOM data dictionary containing the ``scalars`` DataFrame.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        Components are added to ``system`` in place.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; system = System(name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; _add_scalars(system, {&quot;scalars&quot;: pd.DataFrame({&quot;Value&quot;: [1.0]}, index=[&quot;alpha&quot;])})</span>
+<span class="sd">    &gt;&gt;&gt; system.get_component(SDOMScalarParameter, &quot;scalar:alpha&quot;).value</span>
+<span class="sd">    1.0</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">scalars</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;scalars&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scalars</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="ow">or</span> <span class="n">scalars</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">value_col</span> <span class="o">=</span> <span class="s2">&quot;Value&quot;</span> <span class="k">if</span> <span class="s2">&quot;Value&quot;</span> <span class="ow">in</span> <span class="n">scalars</span><span class="o">.</span><span class="n">columns</span> <span class="k">else</span> <span class="n">scalars</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">parameter</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">scalars</span><span class="p">[</span><span class="n">value_col</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">scalar_value</span> <span class="o">=</span> <span class="n">_optional_float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">scalar_value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span>
+            <span class="n">SDOMScalarParameter</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;scalar:</span><span class="si">{</span><span class="n">parameter</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="n">category</span><span class="o">=</span><span class="s2">&quot;scalar&quot;</span><span class="p">,</span>
+                <span class="n">parameter_name</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">parameter</span><span class="p">),</span>
+                <span class="n">value</span><span class="o">=</span><span class="n">scalar_value</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_formulations</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">System</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add formulation selection components.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : infrasys.System</span>
+<span class="sd">        System to mutate.</span>
+<span class="sd">    data : mapping of str to Any</span>
+<span class="sd">        SDOM data dictionary containing the ``formulations`` DataFrame.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        Components are added to ``system`` in place.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; system = System(name=&quot;example&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; frame = pd.DataFrame({&quot;Component&quot;: [&quot;Network&quot;], &quot;Formulation&quot;: [&quot;CopperPlateNetwork&quot;]})</span>
+<span class="sd">    &gt;&gt;&gt; _add_formulations(system, {&quot;formulations&quot;: frame})</span>
+<span class="sd">    &gt;&gt;&gt; system.get_component(SDOMFormulationConfig, &quot;formulation:Network&quot;).formulation</span>
+<span class="sd">    &#39;CopperPlateNetwork&#39;</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">formulations</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;formulations&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">formulations</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="ow">or</span> <span class="n">formulations</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">formulations</span><span class="o">.</span><span class="n">itertuples</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="n">row_data</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">_asdict</span><span class="p">()</span>
+        <span class="n">component</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">row_data</span><span class="p">[</span><span class="s2">&quot;Component&quot;</span><span class="p">])</span>
+        <span class="n">system</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span>
+            <span class="n">SDOMFormulationConfig</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;formulation:</span><span class="si">{</span><span class="n">component</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="n">category</span><span class="o">=</span><span class="s2">&quot;formulation&quot;</span><span class="p">,</span>
+                <span class="n">component</span><span class="o">=</span><span class="n">component</span><span class="p">,</span>
+                <span class="n">formulation</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">row_data</span><span class="p">[</span><span class="s2">&quot;Formulation&quot;</span><span class="p">]),</span>
+                <span class="n">description</span><span class="o">=</span><span class="n">_optional_str</span><span class="p">(</span><span class="n">row_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;Description&quot;</span><span class="p">)),</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, NLR SDOM Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

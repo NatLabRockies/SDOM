@@ -1,0 +1,1491 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guidelines For Developing SDOM &mdash; SDOM v0.2.15</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=d5b904a0"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "neutral" : "neutral", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "neutral" : "neutral" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "neutral" : "neutral", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "neutral" : "neutral" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Pyomo Model Blocks and Input Provenance" href="pyomo_model_structure.html" />
+    <link rel="prev" title="Developer Guide" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            SDOM
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/index.html">Getting Started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#install-the-package">Install the package</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#check-the-requirements">1. Check the requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#install-uv-for-your-user-account">2. Install uv for your user account</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#create-and-activate-a-virtual-environment">3. Create and activate a virtual environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting_started/index.html#install-and-verify-sdom">4. Install and verify SDOM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#run-and-verify-your-first-solve">Run and verify your first solve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#next-steps">Next steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html#documentation-migration-notes">Documentation migration notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/copperplate.html">Copperplate storage planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/two_area_zonal.html">Two-area Zonal planning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/zonal_model.html">Zonal model guide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#when-to-use-zonal-mode">When to Use Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#minimal-setup">Minimal Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#run-example">Run Example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#pyomo-object-access">Pyomo Object Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#results-and-outputs">Results and Outputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/zonal_model.html#known-limits-current-scope">Known Limits (Current Scope)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/parametric_analysis.html">Sensitivity studies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#when-to-use-parametric-analysis">When to use parametric analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#quick-start-example">Quick-start example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#sample-results-of-this-example">Sample results of this example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#sweep-types">Sweep types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#cartesian-product-and-case-naming">Cartesian product and case naming</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#output-structure">Output structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#performance-guidance">Performance guidance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/parametric_analysis.html#visualising-parametric-results">Visualising parametric results</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/resiliency.html">Resiliency assessment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#two-optimization-problems">Two Optimization Problems</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#inputs">Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#outage-specification">Outage Specification</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#quickstart">Quickstart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#results">Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#plotting">Plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/resiliency.html#logging">Logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/index.html">How-To Guides</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/prepare_scenario.html">Prepare a scenario</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/running_and_outputs.html">Diagnose solves, export results, and plot outputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#running-an-optimization">Running an Optimization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#solver-configuration">Solver Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#outputs-results">Outputs/Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#zonal-results-access">Zonal Results Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#visualising-results">Visualising Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#running-parametric-sensitivity-studies">Running Parametric &amp; Sensitivity Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/running_and_outputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/infrasys_integration.html">Integrate with Infrasys</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#hourly-thermal-minimum-dispatch-profiles">Hourly thermal minimum-dispatch profiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#data-model">Data Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#compatibility-policy">Compatibility policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#first-workflow">First workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#copperplate-workflow">Copperplate workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#zonal-workflow">Zonal workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#system-persistence-and-builder-lifecycle">System persistence and builder lifecycle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#system-parametric-studies">System parametric studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/infrasys_integration.html#migrating-a-dict-workflow">Migrating a dict workflow</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../how_to/exploring_model.html">Inspect a Pyomo model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-architecture">Model Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#zonal-model-structure-areatransportationmodelnetwork">Zonal Model Structure (<code class="docutils literal notranslate"><span class="pre">AreaTransportationModelNetwork</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#inspecting-the-model">Inspecting the Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-modifications">Model Modifications</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#debugging-model-issues">Debugging Model Issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#advanced-direct-pyomo-operations">Advanced: Direct Pyomo Operations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#model-formulation-files">Model Formulation Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../how_to/exploring_model.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">Concepts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/introduction.html">Introduction to SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#overview">Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#how-sdom-works">How SDOM Works</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#simplified-mathematical-formulation">Simplified Mathematical Formulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#model-components">Model Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#key-features">Key Features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#computational-considerations">Computational Considerations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../concepts/introduction.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../formulation/index.html">Mathematical Formulation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/sdom_math_formulation.html">Copperplate formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#objective-function">Objective Function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/sdom_math_formulation.html#constraints">Constraints</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/zonal_math_formulation.html">Zonal formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#sets">Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#variables">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#network-constraints">Network Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#per-area-supply-balance">Per-Area Supply Balance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-thermal-minimum-dispatch">Optional Thermal Minimum Dispatch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#system-wide-clean-share-constraint">System-Wide Clean Share Constraint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/zonal_math_formulation.html#objective">Objective</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../formulation/resiliency_math.html">Resiliency formulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#sets">1. Sets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#parameters">2. Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#variables">3. Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#objective-functions">4. Objective Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#constraints">5. Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#outage-modeling-formalism">6. Outage Modeling Formalism</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../formulation/resiliency_math.html#resiliency-metrics">7. Resiliency Metrics</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../data_inputs/index.html">Data Inputs Specification</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../data_inputs/inputs.html">Shared scenario inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#input-data-structure">Input Data Structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#zonal-mode-inputs">Zonal Mode Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#required-files">Required Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#data-validation">Data Validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#example-data-loading">Example Data Loading</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#tips-for-data-preparation">Tips for Data Preparation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/inputs.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../data_inputs/zonal_inputs.html">Zonal inputs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#zonal-conventions">Zonal Conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#network-selector">Network Selector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#optional-curtailment-rates">Optional Curtailment Rates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#optional-local-capacity-margin">Optional Local Capacity Margin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#new-zonal-files">New Zonal Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#modified-existing-files-in-zonal-mode">Modified Existing Files in Zonal Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#zonal-support-boundaries">Zonal Support Boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#copperplate-aggregation-fallback">CopperPlate Aggregation Fallback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../data_inputs/zonal_inputs.html#validation-summary">Validation Summary</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#core-modules">Core Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/core.html">Core Optimization Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/results.html">Results Package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/models.html">Model Formulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/io_manager.html">Data I/O Manager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/utilities.html">Utility Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/parametric.html"><code class="docutils literal notranslate"><span class="pre">sdom.parametric</span></code> — Parametric Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/resiliency.html">Resiliency Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/infrasys_integration.html"><code class="docutils literal notranslate"><span class="pre">sdom.infrasys_integration</span></code> - System Adapters</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#quick-links">Quick Links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#main-functions">Main Functions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.load_data.html">sdom.load_data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.initialize_model.html">sdom.initialize_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.run_solver.html">sdom.run_solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.export_results.html">sdom.export_results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.get_default_solver_config_dict.html">sdom.get_default_solver_config_dict</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/_autosummary/sdom.configure_logging.html">sdom.configure_logging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#package-structure">Package Structure</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Developer Guide</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Guidelines For Developing SDOM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#general-guidelines">General Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#clone-fork-sdom-repo">clone/fork SDOM repo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#setting-up-your-enviroment">Setting up your enviroment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#install-uv">Install uv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#install-your-local-sdom-python-module-and-pytest">Install your local SDOM python module and pytest</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#running-tests-locally">Running tests locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#build-the-documentation-locally">Build the documentation locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#repository-structure-and-responsibilities">Repository Structure and Responsibilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#execution-architecture">Execution Architecture</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#results-package-responsibilities">Results Package Responsibilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#csv-and-dictionary-workflow">CSV and Dictionary Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#i-o-architecture-and-extension-points">I/O Architecture and Extension Points</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#network-formulation-selection">Network Formulation Selection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#infrasys-integration-workflow">Infrasys Integration Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#infrasys-data-model">Infrasys Data Model</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#model-algorithms">Model Algorithms</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#copper-plate-network">Copper Plate Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#zonal-transportation-network">Zonal Transportation Network</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#supporting-workflows">Supporting Workflows</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#parametric-studies">Parametric Studies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#resiliency-evaluation">Resiliency Evaluation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#testing-and-documentation">Testing and Documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#regenerate-published-figures">Regenerate published figures</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pyomo_model_structure.html">Pyomo Model Blocks and Input Provenance</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#composition-and-conventions">Composition and conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#host">Host</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#pv-and-wind">PV and wind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#thermal">Thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#storage">Storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#hydro">Hydro</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#demand">Demand</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#nuclear">Nuclear</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#other-renewables">Other renewables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#imports">Imports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#exports">Exports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#reserves">Reserves</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#resiliency">Resiliency</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#zonal-root">Zonal root</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyomo_model_structure.html#inspecting-actual-ownership">Inspecting actual ownership</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../parametric_implementation.html">Parametric implementation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#sub-package-layout">Sub-package layout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#data-flow">Data flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#key-design-decisions">Key design decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#mutations-py-ts-key-to-column-mapping"><code class="docutils literal notranslate"><span class="pre">mutations.py</span></code> — TS_KEY_TO_COLUMN mapping</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#case-naming-format">Case naming format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#summary-csv-columns">Summary CSV columns</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#how-to-extend">How to extend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#testing-strategy">Testing strategy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parametric_implementation.html#known-limitations-deferred-items">Known limitations &amp; deferred items</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../publications/sdom_publications.html">Publications</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../publications/sdom_publications.html#external-entities">External Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../publications/sdom_publications.html#nlr-studies">NLR Studies</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">SDOM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Developer Guide</a></li>
+      <li class="breadcrumb-item active">Guidelines For Developing SDOM</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/NatLabRockies/SDOM/blob/main/docs/source/developer_guide/sdom_Developers_guide.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="guidelines-for-developing-sdom">
+<h1>Guidelines For Developing SDOM<a class="headerlink" href="#guidelines-for-developing-sdom" title="Link to this heading"></a></h1>
+<section id="general-guidelines">
+<h2>General Guidelines<a class="headerlink" href="#general-guidelines" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Follow <a class="reference external" href="https://www.python.org/dev/peps/pep-0008/">PEP 8</a> for code style and formatting.</p></li>
+<li><p>Write clear, concise, and well-documented code.</p></li>
+<li><p>Add docstrings to all public classes, methods, and functions.</p></li>
+<li><p>Include unit tests for new features and bug fixes.</p></li>
+<li><p>Use descriptive commit messages.</p></li>
+<li><p>Open issues or discussions for significant changes before submitting a pull request.</p></li>
+<li><p>Ensure all tests pass before submitting code.</p></li>
+<li><p>Keep dependencies minimal and document any new requirements.</p></li>
+<li><p>Review and update documentation as needed.</p></li>
+<li><p>Be respectful and collaborative in all communications.</p></li>
+</ul>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="clone-fork-sdom-repo">
+<h1>clone/fork SDOM repo<a class="headerlink" href="#clone-fork-sdom-repo" title="Link to this heading"></a></h1>
+<p>Clone the repository or your fork, then run the remaining commands from its root:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">://</span><span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">NatLabRockies</span><span class="p">/</span><span class="n">SDOM</span><span class="p">.</span><span class="n">git</span>
+<span class="nb">cd </span><span class="n">SDOM</span>
+</pre></div>
+</div>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="setting-up-your-enviroment">
+<h1>Setting up your enviroment<a class="headerlink" href="#setting-up-your-enviroment" title="Link to this heading"></a></h1>
+<section id="install-uv">
+<h2>Install uv<a class="headerlink" href="#install-uv" title="Link to this heading"></a></h2>
+<p>Install <a class="reference external" href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. SDOM
+supports Python 3.11 through 3.13; uv can select or download a compatible
+interpreter.</p>
+</section>
+<section id="install-your-local-sdom-python-module-and-pytest">
+<h2>Install your local SDOM python module and pytest<a class="headerlink" href="#install-your-local-sdom-python-module-and-pytest" title="Link to this heading"></a></h2>
+<p>Install the editable checkout and development dependencies. <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span></code> uses
+this environment without manual activation.</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">sync</span> <span class="p">-</span><span class="n">-group</span> <span class="n">dev</span>
+</pre></div>
+</div>
+<p>HiGHS is included. CBC uses a separate platform executable; Xpress uses
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span> <span class="pre">--extra</span> <span class="pre">xpress</span></code> and requires a license. See
+<a class="reference internal" href="../how_to/running_and_outputs.html#solver-configuration"><span class="std std-ref">solver configuration</span></a>.
+For adapter development, use <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span> <span class="pre">--group</span> <span class="pre">dev</span> <span class="pre">--extra</span> <span class="pre">infrasys</span></code> and keep
+<code class="docutils literal notranslate"><span class="pre">--extra</span> <span class="pre">infrasys</span></code> on the corresponding <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span></code> commands.</p>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="running-tests-locally">
+<h1>Running tests locally<a class="headerlink" href="#running-tests-locally" title="Link to this heading"></a></h1>
+<p>Add function-based tests under <code class="docutils literal notranslate"><span class="pre">tests/</span></code>. Use unit tests for parsing and
+validation and short integration tests for model structure or solved behavior.
+Reuse checked-in <code class="docutils literal notranslate"><span class="pre">Data/</span></code> fixtures, choose a compatible horizon, and isolate
+outputs with pytest’s <code class="docutils literal notranslate"><span class="pre">tmp_path</span></code>. For a solve, assert optimal termination
+and an invariant such as hourly balance or an expected bound.</p>
+<p>Run a focused test first, then the broader suite:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">run</span> <span class="n">pytest</span> <span class="n">tests</span><span class="p">/</span><span class="n">test_no_resiliency_optimization_cases</span><span class="p">.</span><span class="n">py</span> <span class="n">-k</span> <span class="n">highs</span>
+<span class="n">uv</span> <span class="n">run</span> <span class="n">pytest</span>
+</pre></div>
+</div>
+<p>The focused command should report one passing test without a separate solver
+executable. The full suite may skip tests for missing optional backends.</p>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="build-the-documentation-locally">
+<h1>Build the documentation locally<a class="headerlink" href="#build-the-documentation-locally" title="Link to this heading"></a></h1>
+<p>From the repository root, use the same dependencies as the publication job:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">sync</span> <span class="p">-</span><span class="n">-group</span> <span class="n">dev</span> <span class="p">-</span><span class="n">-group</span> <span class="n">docs</span> <span class="p">-</span><span class="n">-extra</span> <span class="n">infrasys</span>
+<span class="n">uv</span> <span class="n">run</span> <span class="p">-</span><span class="n">-group</span> <span class="n">docs</span> <span class="p">-</span><span class="n">-extra</span> <span class="n">infrasys</span> <span class="n">pytest</span> <span class="n">tests</span><span class="p">/</span><span class="n">test_docs_examples</span><span class="p">.</span><span class="n">py</span> <span class="n">tests</span><span class="p">/</span><span class="n">test_docs_build</span><span class="p">.</span><span class="n">py</span> <span class="n">-q</span>
+<span class="n">uv</span> <span class="n">run</span> <span class="p">-</span><span class="n">-group</span> <span class="n">docs</span> <span class="p">-</span><span class="n">-extra</span> <span class="n">infrasys</span> <span class="n">sphinx-build</span> <span class="n">-E</span> <span class="n">-a</span> <span class="n">-b</span> <span class="n">html</span> <span class="n">docs</span><span class="p">/</span><span class="n">source</span> <span class="n">docs</span><span class="p">/</span><span class="n">build</span><span class="p">/</span><span class="n">html</span>
+</pre></div>
+</div>
+<p>For HTML checks alone, select <code class="docutils literal notranslate"><span class="pre">tests/test_docs_build.py</span></code>. Open
+<code class="docutils literal notranslate"><span class="pre">docs/build/html/index.html</span></code> in a browser (in PowerShell, use
+<code class="docutils literal notranslate"><span class="pre">Invoke-Item</span> <span class="pre">docs\build\html\index.html</span></code>).</p>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="repository-structure-and-responsibilities">
+<h1>Repository Structure and Responsibilities<a class="headerlink" href="#repository-structure-and-responsibilities" title="Link to this heading"></a></h1>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Path</p></th>
+<th class="head"><p>Responsibility</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/__init__.py</span></code></p></td>
+<td><p>Public Python API, including data loading, model initialization, solver execution, results export, parametric studies, and resiliency evaluation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/io_manager.py</span></code></p></td>
+<td><p>Preserves historical I/O imports as a compatibility facade over <code class="docutils literal notranslate"><span class="pre">src/sdom/io/</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/io/</span></code></p></td>
+<td><p>Loads scenario CSVs, validates inputs, prepares per-area views and network data, aggregates copper-plate inputs, and exports result CSVs.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/optimization_main.py</span></code></p></td>
+<td><p>Owns the top-level model dispatcher and the copper-plate and zonal model builders.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/initializations.py</span></code></p></td>
+<td><p>Initializes Pyomo sets, parameters, and time-series structures shared by model builders.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/models/</span></code></p></td>
+<td><p>Defines technology, system, network, import/export, hydro, and resiliency Pyomo formulation blocks.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/results/</span></code></p></td>
+<td><p>Collects solved Pyomo values into <code class="docutils literal notranslate"><span class="pre">OptimizationResults</span></code> through focused collection, aggregation, validation, pricing, and summary modules; CSV writing belongs to <code class="docutils literal notranslate"><span class="pre">src/sdom/io/export.py</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/parametric/</span></code></p></td>
+<td><p>Builds Cartesian parameter sweeps and runs each case through the standard model and solver workflow.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/resiliency/</span></code></p></td>
+<td><p>Evaluates outages from a designed system using baseline dispatch and per-outage simulations.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/infrasys_integration/</span></code></p></td>
+<td><p>Provides a typed Infrasys adapter over the dictionary and Pyomo workflow, plus typed result attributes and queries.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/sdom/analytic_tools/</span></code></p></td>
+<td><p>Creates plots and post-optimization analyses from <code class="docutils literal notranslate"><span class="pre">OptimizationResults</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tests/</span></code></p></td>
+<td><p>Covers data loading, formulation construction, solving, results, APIs, documentation, and regression scenarios. <code class="docutils literal notranslate"><span class="pre">tests/infrasys_integration/</span></code> owns adapter parity and result-mapping coverage.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Data/</span></code></p></td>
+<td><p>Stores representative scenario inputs and test fixtures.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">docs/</span></code></p></td>
+<td><p>Contains the Sphinx configuration, user guide, API reference pages, and contributor documentation.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scripts/</span></code></p></td>
+<td><p>Provides repository-maintenance and fixture-generation utilities.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.github/</span></code></p></td>
+<td><p>Contains CI workflows, project instructions, agent definitions, and development skills.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code></p></td>
+<td><p>Defines package metadata, dependencies, test configuration, and development tools.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="execution-architecture">
+<h1>Execution Architecture<a class="headerlink" href="#execution-architecture" title="Link to this heading"></a></h1>
+<section id="results-package-responsibilities">
+<h2>Results Package Responsibilities<a class="headerlink" href="#results-package-responsibilities" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">sdom.results</span></code> package preserves the existing public imports while separating
+the in-memory result contract from model extraction and report construction.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Module under <code class="docutils literal notranslate"><span class="pre">src/sdom/results/</span></code></p></th>
+<th class="head"><p>Responsibility</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">__init__.py</span></code></p></td>
+<td><p>Re-exports <code class="docutils literal notranslate"><span class="pre">OptimizationResults</span></code>, <code class="docutils literal notranslate"><span class="pre">collect_results_from_model</span></code>, and <code class="docutils literal notranslate"><span class="pre">collect_marginal_prices_from_model</span></code>. Also preserves the existing private thermal-collector import used by tests.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">containers.py</span></code></p></td>
+<td><p>Defines <code class="docutils literal notranslate"><span class="pre">OptimizationResults</span></code>, its fields, unit metadata, and nonmutating accessors. Preserves the historical <code class="docutils literal notranslate"><span class="pre">sdom.results.OptimizationResults</span></code> pickle class path.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">results_collection_main.py</span></code></p></td>
+<td><p>Detects the model structure and selects copperplate or zonal collection.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">collect_copperplate_resuts.py</span></code></p></td>
+<td><p>Collects single-area model results through the existing copperplate calculation path.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">collect_zonal_resuts.py</span></code></p></td>
+<td><p>Assembles per-area results, system rollups, and interregional exchange tables.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">collect_individual_host_results.py</span></code></p></td>
+<td><p>Extracts operational tables and technology metrics from a model or individual area block, including long-format thermal dispatch.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">results_aggregation.py</span></code></p></td>
+<td><p>Aggregates collected DataFrames and nested dictionaries without reading Pyomo models.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">summary.py</span></code></p></td>
+<td><p>Builds copperplate, per-area, and zonal system summary tables, including hydro-curtailment reporting rows.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hydro.py</span></code></p></td>
+<td><p>Calculates available and unused hydro-budget energy and validates each budget period before aggregation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pricing.py</span></code></p></td>
+<td><p>Extracts marginal prices and directional congestion duals from pricing-LP results; it does not solve the pricing LP.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">_values.py</span></code></p></td>
+<td><p>Provides collector-specific numeric extraction helpers that reuse <code class="docutils literal notranslate"><span class="pre">common.utilities.safe_pyomo_value</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>All imports belong at the beginning of each module, after its docstring, grouped
+as standard-library, third-party, and local imports following PEP 8. Function-local
+imports are prohibited. Internal modules import dependencies directly from their
+defining modules rather than through the package facade to avoid circular imports.
+The results package does not write files; <code class="docutils literal notranslate"><span class="pre">sdom.io.export</span></code> serializes its prepared
+tables. Existing copperplate and zonal extraction algorithms remain separate.</p>
+<p>Summary builders batch ordered metric groups into one DataFrame rather than
+repeatedly concatenating growing tables. Both hydro-summary rows are appended in
+one operation. <code class="docutils literal notranslate"><span class="pre">_values._sum_initialized_dispatch</span></code> provides checked numeric totals
+for hourly imports, exports, and storage charging, avoiding temporary symbolic
+sums. Missing or nonfinite modeled dispatch raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>; the zonal
+collector propagates per-area summary errors rather than returning an empty
+summary. Optional unmodeled imports and exports retain zero totals.</p>
+<section id="collection-only-benchmarks">
+<h3>Collection-Only Benchmarks<a class="headerlink" href="#collection-only-benchmarks" title="Link to this heading"></a></h3>
+<p>The collection and summary benchmarks in
+<code class="docutils literal notranslate"><span class="pre">tests/benchmarks/test_bench_results_export.py</span></code> use 8,760-hour models built from
+real copperplate, exchange, and zonal input scenarios. Setup assigns deterministic
+synthetic variable values without invoking a solver. Hydro-budget dispatch
+matches its input profile to pass the collector’s budget validation; other
+constraints are not enforced. The fixture is not a feasible or optimal solution,
+and its solver metadata remains <code class="docutils literal notranslate"><span class="pre">unknown</span></code>.</p>
+<p>Model construction, variable initialization, and reference collection happen
+outside the timed region. The timed calls measure <code class="docutils literal notranslate"><span class="pre">collect_results_from_model</span></code>
+and the copperplate or zonal summary builder separately, with no optimization,
+pricing solve, or CSV writing. These benchmarks measure reporting performance,
+not optimization correctness. The separate existing 24-hour CSV-export benchmarks
+still solve their small fixtures.</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">run</span> <span class="p">-</span><span class="n">-frozen</span> <span class="n">pytest</span> <span class="n">tests</span><span class="p">\</span><span class="n">benchmarks</span><span class="p">\</span><span class="n">test_bench_results_export</span><span class="p">.</span><span class="n">py</span> <span class="n">-m</span> <span class="n">bench_deep</span> <span class="p">-</span><span class="n">-no-cov</span> <span class="p">-</span><span class="n">-benchmark-min-rounds</span><span class="p">=</span><span class="n">3</span> <span class="p">-</span><span class="n">-benchmark-max-time</span><span class="p">=</span><span class="n">1</span>
+</pre></div>
+</div>
+<p>Short-horizon regression tests in the same module reject solver construction
+during fixture setup and verify that collected synthetic results are not labeled
+optimal.</p>
+</section>
+</section>
+<section id="csv-and-dictionary-workflow">
+<h2>CSV and Dictionary Workflow<a class="headerlink" href="#csv-and-dictionary-workflow" title="Link to this heading"></a></h2>
+<p>The standard workflow accepts a scenario directory and uses a dictionary as the
+boundary between input processing and model construction. <code class="docutils literal notranslate"><span class="pre">load_data</span></code> reads CSV
+files, validates selected formulations, and returns the dictionary consumed by
+<code class="docutils literal notranslate"><span class="pre">initialize_model</span></code>. <code class="docutils literal notranslate"><span class="pre">run_solver</span></code> solves the resulting Pyomo model and returns
+<code class="docutils literal notranslate"><span class="pre">OptimizationResults</span></code>; <code class="docutils literal notranslate"><span class="pre">export_results</span></code> writes its DataFrames to CSV.</p>
+<pre  class="mermaid">
+        flowchart TD
+  Scenario[Scenario CSV files] --&gt; Load[Load and validate data]
+  Load --&gt; Data[Canonical data dictionary]
+  Data --&gt; Dispatch[Select network builder]
+  Dispatch --&gt; Model[Build Pyomo model]
+  Model --&gt; Solve[Configure and run solver]
+  Solve --&gt; Results[Collect OptimizationResults]
+  Results --&gt; Export[Export result CSV files]
+  Results --&gt; Analysis[Plot and analyze results]
+    </pre><p>For zonal data, the canonical dictionary includes normalized <code class="docutils literal notranslate"><span class="pre">per_area_*</span></code> data
+views. These let zonal model construction reuse the established technology
+formulation builders rather than maintaining duplicate implementations.</p>
+</section>
+<section id="i-o-architecture-and-extension-points">
+<span id="io-architecture"></span><h2>I/O Architecture and Extension Points<a class="headerlink" href="#i-o-architecture-and-extension-points" title="Link to this heading"></a></h2>
+<p>The public calls remain <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">sdom</span> <span class="pre">import</span> <span class="pre">load_data,</span> <span class="pre">export_results</span></code>.
+Historical imports from <code class="docutils literal notranslate"><span class="pre">sdom.io_manager</span></code> also remain supported, including
+formulation accessors and thermal validation. The facade re-exports the same
+function objects rather than introducing a second implementation. New internal
+callers import directly from the module that owns the operation.</p>
+<section id="module-ownership">
+<h3>Module Ownership<a class="headerlink" href="#module-ownership" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Module under <code class="docutils literal notranslate"><span class="pre">src/sdom/io/</span></code></p></th>
+<th class="head"><p>Responsibility</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loader.py</span></code></p></td>
+<td><p>Reads base and formulation-dependent scenario CSVs and coordinates canonical dictionary preparation. Includes conditional thermal-profile loading.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">validation.py</span></code></p></td>
+<td><p>Owns input-rejection rules for formulations, thermal profiles, area tags and references, identifiers, topology, line capacities, required network files, and storage-name collisions. Performs no filesystem access.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">formulations.py</span></code></p></td>
+<td><p>Looks up component selections and applies registered or caller-supplied missing-row defaults. Delegates strict supplied-value checks to validation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">areas.py</span></code></p></td>
+<td><p>Interprets validated area tags, splits wide and row tables, assigns capacity factors to areas, and constructs <code class="docutils literal notranslate"><span class="pre">per_area_*</span></code> views.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">network.py</span></code></p></td>
+<td><p>Reads topology and directional line-capacity CSVs and delegates content checks to validation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">aggregation.py</span></code></p></td>
+<td><p>Transforms multi-area data into a synthetic copper-plate area, including summed profiles and capacity-weighted trade prices.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">export.py</span></code></p></td>
+<td><p>Writes <code class="docutils literal notranslate"><span class="pre">OptimizationResults</span></code> DataFrames to CSV; rejects unsupported inputs before filesystem access.</p></td>
+</tr>
+</tbody>
+</table>
+<pre  class="mermaid">
+        flowchart TD
+  Public[Public API or historical I/O facade] --&gt; Loader[loader]
+  Public --&gt; Export[export]
+  Loader --&gt; Formulations[formulations]
+  Loader --&gt; Areas[areas]
+  Loader --&gt; Aggregation[aggregation]
+  Loader --&gt; Network[network]
+  Aggregation --&gt; Areas
+  Loader --&gt; Validation[validation]
+  Formulations --&gt; Validation
+  Areas --&gt; Validation
+  Network --&gt; Validation
+  Aggregation --&gt; Validation
+  Validation --&gt; Dependencies[constants and NumPy/pandas]
+  Export --&gt; Results[OptimizationResults DataFrames]
+    </pre><p>Implementation modules must not import <code class="docutils literal notranslate"><span class="pre">io_manager</span></code>, model builders, or adapters.
+In particular, validation must not import its callers: model builders and the
+Infrasys adapter reuse thermal validation on in-memory dictionaries without
+reading CSVs.</p>
+</section>
+<section id="loading-sequence-and-validation-contracts">
+<h3>Loading Sequence and Validation Contracts<a class="headerlink" href="#loading-sequence-and-validation-contracts" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p>Read formulations and base tables, preserving existing filename matching,
+identifier conversion, and rounding behavior.</p></li>
+<li><p>Read and validate the hourly thermal profile only when its formulation is
+active. Check raw CSV headers before pandas can rename duplicate headers.</p></li>
+<li><p>Validate Network and Hydro selections and load conditional hydro bounds and
+import/export capacity and price tables.</p></li>
+<li><p>Construct and validate per-area views. Legacy single-area inputs also get
+these views, through the existing fast path.</p></li>
+<li><p>If multi-area inputs select <code class="docutils literal notranslate"><span class="pre">CopperPlateNetwork</span></code>, aggregate them, rebuild
+single-area views, and warn when transmission files are ignored.</p></li>
+<li><p>Otherwise, load topology and directional capacities and enforce the files
+required by <code class="docutils literal notranslate"><span class="pre">AreaTransportationModelNetwork</span></code>. Store empty topology/capacity
+defaults for legacy inputs.</p></li>
+</ol>
+<p>Validation runs when each input becomes available, not as one final pass.
+Validators raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> with source-specific context; missing required
+files still use the common file helper’s logging and <code class="docutils literal notranslate"><span class="pre">FileNotFoundError</span></code>.
+Missing formulation rows retain the existing default or <code class="docutils literal notranslate"><span class="pre">IndexError</span></code> behavior.
+Parser conversion errors continue to propagate.</p>
+<p>Most validators return <code class="docutils literal notranslate"><span class="pre">None</span></code>. The exceptions have explicit normalization
+contracts:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Validator</p></th>
+<th class="head"><p>Required input</p></th>
+<th class="head"><p>Return and ownership</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">validate_area_tag</span></code></p></td>
+<td><p>A string column header</p></td>
+<td><p>A regex match for a validated tag, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a legacy untagged header. Area interpretation stays in <code class="docutils literal notranslate"><span class="pre">areas.py</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">validate_thermal_min_dispatch</span></code></p></td>
+<td><p>Static thermal data and an hourly fraction DataFrame; optional effective horizon</p></td>
+<td><p>A new frame sorted by <code class="docutils literal notranslate"><span class="pre">Hour</span></code>, with plant columns in static-table order and full-precision fractions. Does not mutate source tables.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">validate_interconnections</span></code></p></td>
+<td><p>A topology DataFrame and declared areas</p></td>
+<td><p>A string-normalized copy of nonempty topology, preserving row order. An empty valid frame is returned unchanged.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">validate_line_capacities</span></code></p></td>
+<td><p>An hour-indexed capacity frame, nonempty topology, filename, and required row count</p></td>
+<td><p>A frame with columns in topology order, without modifying the source frame.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For enabled zonal and System paths, <code class="docutils literal notranslate"><span class="pre">validate_thermal_ownership</span></code> separately
+checks declared areas and global/per-area plant identity and capacity agreement
+before consuming area views, including single-area inputs. System projection
+rechecks mutable retained inputs. Global-only copper-plate edits do not require
+agreement with unused area views.</p>
+<p>File-reading functions decide when absent optional files are acceptable.
+Transformation functions may mutate the canonical dictionary in place; keep
+that behavior explicit in their docstrings. Thermal profile bounds and fractions
+must retain their full precision when the hourly formulation is enabled.</p>
+</section>
+<section id="where-to-make-changes">
+<h3>Where to Make Changes<a class="headerlink" href="#where-to-make-changes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>New CSV input:</strong> add its filename constant and loading logic in <code class="docutils literal notranslate"><span class="pre">loader.py</span></code>
+or <code class="docutils literal notranslate"><span class="pre">network.py</span></code>; put its content rules in <code class="docutils literal notranslate"><span class="pre">validation.py</span></code>.</p></li>
+<li><p><strong>New formulation:</strong> update central choices/defaults, use <code class="docutils literal notranslate"><span class="pre">formulations.py</span></code>
+for lookup, and extend validation only where strict supplied-value checks
+are required. Defaults must never replace invalid supplied selections.</p></li>
+<li><p><strong>New area encoding or per-area view:</strong> update <code class="docutils literal notranslate"><span class="pre">areas.py</span></code>, its validation
+rules, and the corresponding copper-plate aggregation behavior.</p></li>
+<li><p><strong>New aggregation rule:</strong> update <code class="docutils literal notranslate"><span class="pre">aggregation.py</span></code>; preserve identifiers,
+frame schemas, weighted-price fallback warnings, and dictionary ownership.</p></li>
+<li><p><strong>New result CSV:</strong> update <code class="docutils literal notranslate"><span class="pre">export.py</span></code>; keep model-value collection in
+the appropriate <code class="docutils literal notranslate"><span class="pre">results/</span></code> collector and report-table construction in
+<code class="docutils literal notranslate"><span class="pre">results/summary.py</span></code>. Export accepts structured results only; the deprecated
+direct-model exporter has been removed.</p></li>
+<li><p><strong>New sweepable time series:</strong> also update the mapping described in
+<a class="reference internal" href="../parametric_implementation.html"><span class="std std-doc">Parametric implementation</span></a>.</p></li>
+</ul>
+<p>Keep the public facade signatures, positional defaults, dictionary keys,
+DataFrame dtypes/indexes/column order, errors, warnings, and CSV filenames and
+schemas compatible. Extend existing validators rather than duplicating their
+rules in loaders or adapters. New helper options should be keyword-only.</p>
+</section>
+<section id="refactoring-checks">
+<h3>Refactoring Checks<a class="headerlink" href="#refactoring-checks" title="Link to this heading"></a></h3>
+<p>Existing input, thermal, zonal, export, parametric, and adapter tests cover
+behavior through the public entry points. Extend the relevant existing suites
+when changing implementation ownership, compatibility, or input validation.</p>
+<p>For an I/O change, start with the affected tests:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">run</span> <span class="n">pytest</span> <span class="n">tests</span><span class="p">\</span><span class="n">test_input_data</span><span class="p">.</span><span class="n">py</span> <span class="n">tests</span><span class="p">\</span><span class="n">test_zonal_io_per_area</span><span class="p">.</span><span class="n">py</span> <span class="n">tests</span><span class="p">\</span><span class="n">test_zonal_io_lines</span><span class="p">.</span><span class="n">py</span> <span class="n">tests</span><span class="p">\</span><span class="n">test_zonal_io_validation</span><span class="p">.</span><span class="n">py</span> <span class="n">tests</span><span class="p">\</span><span class="n">test_zonal_aggregation_fallback</span><span class="p">.</span><span class="n">py</span> <span class="n">tests</span><span class="p">\</span><span class="n">test_zonal_io_export</span><span class="p">.</span><span class="n">py</span> <span class="n">tests</span><span class="p">\</span><span class="n">test_output_data</span><span class="p">.</span><span class="n">py</span> <span class="n">tests</span><span class="p">\</span><span class="n">test_thermal_min_dispatch</span><span class="p">.</span><span class="n">py</span>
+</pre></div>
+</div>
+<p>Then run relevant model, adapter, and parametric regressions. Confirm both
+copper-plate and zonal solves remain optimal, with unchanged objectives,
+capacities, and feasibility checks. For export changes, compare filenames,
+column order, row counts, values, and conditional file presence, including the
+legacy path when touched. Run <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">pytest</span> <span class="pre">tests\test_docs_build.py</span></code> after
+updating the architecture or API reference.</p>
+</section>
+</section>
+<section id="network-formulation-selection">
+<h2>Network Formulation Selection<a class="headerlink" href="#network-formulation-selection" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">Network</span></code> row in <code class="docutils literal notranslate"><span class="pre">formulations.csv</span></code> controls the model architecture. If it
+is absent, SDOM selects <code class="docutils literal notranslate"><span class="pre">CopperPlateNetwork</span></code>. A copper-plate request must have
+one area. <code class="docutils literal notranslate"><span class="pre">AreaTransportationModelNetwork</span></code> builds a top-level transport network
+and one technology block for each area.</p>
+<pre  class="mermaid">
+        flowchart TD
+  Formulations[formulations.csv] --&gt; Network{Network formulation}
+  Network --&gt;|missing or CopperPlateNetwork| Copper[Build one system model]
+  Copper --&gt; CopperBlocks[Add shared technology blocks]
+  CopperBlocks --&gt; CopperSystem[Add balance, target, and objective]
+  Network --&gt;|AreaTransportationModelNetwork| Zonal[Build topology and area blocks]
+  Zonal --&gt; AreaData[Create one data slice per area]
+  AreaData --&gt; AreaBlocks[Reuse technology builders per area]
+  AreaBlocks --&gt; ZonalSystem[Add flows, balances, target, and objective]
+  Zonal --&gt; UnsupportedIE[Reject import/export formulations]
+  Zonal --&gt; UnsupportedResilience[Reject resiliency formulations]
+    </pre></section>
+<section id="infrasys-integration-workflow">
+<h2>Infrasys Integration Workflow<a class="headerlink" href="#infrasys-integration-workflow" title="Link to this heading"></a></h2>
+<p>The Infrasys integration is a typed adapter, not a separate optimization
+engine. It preserves the standard dictionary and Pyomo workflow while exposing
+assets, areas, interfaces, time series, and results as typed System objects.</p>
+<pre  class="mermaid">
+        flowchart LR
+  Source[CSV scenario or data dictionary] --&gt; SystemLoad[Build Infrasys System]
+  SystemLoad --&gt; System[Typed System]
+  System --&gt; SystemBuilder[Initialize model from System]
+  SystemBuilder --&gt; Instance[Create bound model instance]
+  Instance --&gt; Shared[Use standard model initialization]
+  Shared --&gt; Solve[Run standard solver and collector]
+  Solve --&gt; Results[OptimizationResults]
+  Results --&gt; Attach[Attach typed result attributes]
+  Attach --&gt; Queries[Query, reconstruct, or plot results]
+    </pre><p><code class="docutils literal notranslate"><span class="pre">load_system</span></code> first uses the standard data loader, while <code class="docutils literal notranslate"><span class="pre">load_system_from_data</span></code>
+builds the typed System from an existing dictionary. The bound Infrasys model
+creates its concrete Pyomo instance through the same <code class="docutils literal notranslate"><span class="pre">initialize_model</span></code> path
+used by a dictionary-based run. <code class="docutils literal notranslate"><span class="pre">add_results_to_system</span></code> then maps model results
+back to supplemental attributes on the typed System and its components.</p>
+</section>
+<section id="infrasys-data-model">
+<h2>Infrasys Data Model<a class="headerlink" href="#infrasys-data-model" title="Link to this heading"></a></h2>
+<p>The Infrasys integration has three distinct layers: registered SDOM components,
+time series attached to those components, and supplemental result attributes.
+<code class="docutils literal notranslate"><span class="pre">infrasys.System</span></code> is an external registry and lookup container; it is not a
+base class of the SDOM component models. SDOM components inherit identity and
+the <code class="docutils literal notranslate"><span class="pre">name</span></code> field from <code class="docutils literal notranslate"><span class="pre">infrasys.Component</span></code>. <code class="docutils literal notranslate"><span class="pre">SDOMComponent</span></code> adds a <code class="docutils literal notranslate"><span class="pre">category</span></code>
+and an extensible <code class="docutils literal notranslate"><span class="pre">ext</span></code> metadata dictionary. Unit-aware assets additionally use
+the <code class="docutils literal notranslate"><span class="pre">HasUnits</span></code> mixin from <code class="docutils literal notranslate"><span class="pre">r2x_core</span></code>.</p>
+<pre  class="mermaid">
+        classDiagram
+  class System
+  class Component
+  class SDOMComponent {
+    category
+    ext
+  }
+  class SDOMArea {
+    country
+    max_active_power
+    timezone
+  }
+  class SDOMBus {
+    area
+  }
+  class SDOMLoad {
+    bus
+  }
+  class SDOMGenerator {
+    bus
+    technology
+    min_active_power
+    max_active_power
+    capex
+    fom
+    vom
+  }
+  class SDOMThermalGenerator {
+    heat_rate
+    fuel_cost
+  }
+  class SDOMSolarGenerator
+  class SDOMWindGenerator
+  class SDOMHydroGenerator {
+    budget_period
+  }
+  class SDOMNuclearGenerator
+  class SDOMOtherRenewableGenerator
+  class SDOMStorage {
+    bus
+    technology
+    min_duration
+    max_duration
+    coupled
+  }
+  class SDOMImportInterface {
+    bus
+    max_active_power
+    price
+  }
+  class SDOMExportInterface {
+    bus
+    max_active_power
+    price
+  }
+  class SDOMTransmissionInterface {
+    from_bus
+    to_bus
+    forward_capacity
+    reverse_capacity
+  }
+  class SDOMScalarParameter {
+    parameter_name
+    value
+    unit
+  }
+  class SDOMFormulationConfig {
+    component
+    formulation
+    description
+  }
+
+  Component &lt;|-- SDOMComponent
+  SDOMComponent &lt;|-- SDOMArea
+  SDOMComponent &lt;|-- SDOMBus
+  SDOMComponent &lt;|-- SDOMLoad
+  SDOMComponent &lt;|-- SDOMGenerator
+  SDOMGenerator &lt;|-- SDOMThermalGenerator
+  SDOMGenerator &lt;|-- SDOMSolarGenerator
+  SDOMGenerator &lt;|-- SDOMWindGenerator
+  SDOMGenerator &lt;|-- SDOMHydroGenerator
+  SDOMGenerator &lt;|-- SDOMNuclearGenerator
+  SDOMGenerator &lt;|-- SDOMOtherRenewableGenerator
+  SDOMComponent &lt;|-- SDOMStorage
+  SDOMComponent &lt;|-- SDOMImportInterface
+  SDOMComponent &lt;|-- SDOMExportInterface
+  SDOMComponent &lt;|-- SDOMTransmissionInterface
+  SDOMComponent &lt;|-- SDOMScalarParameter
+  SDOMComponent &lt;|-- SDOMFormulationConfig
+  System ..&gt; SDOMComponent : registers
+    </pre><p>The primary component relationships define the electrical topology. An area has
+one or more buses. Loads, generators, storage, and import/export interfaces
+each refer to one bus. A transmission interface refers to its from and to buses.</p>
+<pre  class="mermaid">
+        classDiagram
+  class SDOMArea
+  class SDOMBus
+  class SDOMLoad
+  class SDOMGenerator
+  class SDOMStorage
+  class SDOMImportInterface
+  class SDOMExportInterface
+  class SDOMTransmissionInterface
+  class SingleTimeSeries
+  class GeographicInfo
+  class GeoLocation {
+    coordinates
+  }
+
+  SDOMBus --&gt; SDOMArea : area
+  SDOMLoad --&gt; SDOMBus : bus
+  SDOMGenerator --&gt; SDOMBus : bus
+  SDOMStorage --&gt; SDOMBus : bus
+  SDOMImportInterface --&gt; SDOMBus : bus
+  SDOMExportInterface --&gt; SDOMBus : bus
+  SDOMTransmissionInterface --&gt; SDOMBus : from_bus
+  SDOMTransmissionInterface --&gt; SDOMBus : to_bus
+  GeographicInfo --&gt; GeoLocation : geo_json
+  SingleTimeSeries ..&gt; SDOMLoad : attached
+  SingleTimeSeries ..&gt; SDOMGenerator : attached
+  SingleTimeSeries ..&gt; SDOMImportInterface : attached
+  SingleTimeSeries ..&gt; SDOMExportInterface : attached
+  SingleTimeSeries ..&gt; SDOMTransmissionInterface : attached
+    </pre><p><code class="docutils literal notranslate"><span class="pre">SingleTimeSeries</span></code> is an external Infrasys model, not an SDOM component
+subclass. <code class="docutils literal notranslate"><span class="pre">load_system_from_data</span></code> attaches fixed hourly demand and generation,
+VRE capacity factors, and interface capacity and price series to their owning
+component. The attachment metadata preserves the source data key and column.
+<code class="docutils literal notranslate"><span class="pre">GeographicInfo</span></code> is a supplemental attribute containing the <code class="docutils literal notranslate"><span class="pre">GeoLocation</span></code>
+GeoJSON point when geographic data is available.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component family</p></th>
+<th class="head"><p>Typed model and role</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Geographic structure</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SDOMArea</span></code> identifies an electrical area. <code class="docutils literal notranslate"><span class="pre">SDOMBus</span></code> binds a named bus to that area.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Demand and generation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SDOMLoad</span></code> supplies a demand owner. <code class="docutils literal notranslate"><span class="pre">SDOMGenerator</span></code> holds common technology and cost fields; solar, wind, thermal, hydro, nuclear, and other renewable classes specialize it. Thermal generators require heat rate and fuel cost; hydro can declare a daily or monthly budget period.</p></td>
+</tr>
+<tr class="row-even"><td><p>Storage</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SDOMStorage</span></code> stores power and energy capacity/cost data, efficiency, duration, cycling, lifetime, and coupled/decoupled charging behavior. It validates that minimum duration does not exceed maximum duration.</p></td>
+</tr>
+<tr class="row-odd"><td><p>External exchange</p></td>
+<td><p>Import and export interfaces own a bus, maximum power, and price data. Transmission interfaces connect two buses and hold directional capacity data.</p></td>
+</tr>
+<tr class="row-even"><td><p>Configuration</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SDOMScalarParameter</span></code> represents a named scalar with unit. <code class="docutils literal notranslate"><span class="pre">SDOMFormulationConfig</span></code> represents one selected component formulation.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="infrasys-result-attributes">
+<h3>Infrasys Result Attributes<a class="headerlink" href="#infrasys-result-attributes" title="Link to this heading"></a></h3>
+<p>Every SDOM result is stored as an <code class="docutils literal notranslate"><span class="pre">infrasys.SupplementalAttribute</span></code>, independent
+of the component hierarchy. <code class="docutils literal notranslate"><span class="pre">SDOMResultAttribute</span></code> provides <code class="docutils literal notranslate"><span class="pre">run_id</span></code> plus
+optional scenario and case names, so several solved runs can coexist in one
+System. Result reconstruction selects one run and rebuilds the standard
+<code class="docutils literal notranslate"><span class="pre">OptimizationResults</span></code> object for export or plotting.</p>
+<pre  class="mermaid">
+        classDiagram
+  class SupplementalAttribute
+  class GeographicInfo
+  class SDOMResultAttribute {
+    run_id
+    scenario_name
+    case_name
+  }
+  class SDOMScenarioMetadata
+  class SDOMOptimizationResult {
+    total_cost
+    gen_mix_target
+    termination_condition
+    solver_status
+  }
+  class SDOMProblemInfoResult
+  class SDOMResultTopologyMetadata {
+    is_zonal
+    areas
+    lines
+  }
+  class SDOMCapacityResult
+  class SDOMInstalledCapacityResult {
+    plant_id
+    technology
+    installed_capacity
+    maximum_capacity
+  }
+  class SDOMGenerationResult
+  class SDOMAreaDispatchResult {
+    hours
+    series
+  }
+  class SDOMThermalGenerationResult
+  class SDOMStorageDispatchResult
+  class SDOMCostResult
+  class SDOMSummaryMetricResult
+  class SDOMCurtailmentResult
+  class SDOMInterregionalExchangeResult
+  class SDOMDualResult
+  class SDOMAreaDispatchSeries {
+    metric
+    values
+  }
+
+  SupplementalAttribute &lt;|-- GeographicInfo
+  SupplementalAttribute &lt;|-- SDOMResultAttribute
+  SDOMResultAttribute &lt;|-- SDOMScenarioMetadata
+  SDOMResultAttribute &lt;|-- SDOMOptimizationResult
+  SDOMResultAttribute &lt;|-- SDOMProblemInfoResult
+  SDOMResultAttribute &lt;|-- SDOMResultTopologyMetadata
+  SDOMResultAttribute &lt;|-- SDOMCapacityResult
+  SDOMResultAttribute &lt;|-- SDOMInstalledCapacityResult
+  SDOMResultAttribute &lt;|-- SDOMGenerationResult
+  SDOMResultAttribute &lt;|-- SDOMAreaDispatchResult
+  SDOMResultAttribute &lt;|-- SDOMThermalGenerationResult
+  SDOMResultAttribute &lt;|-- SDOMStorageDispatchResult
+  SDOMResultAttribute &lt;|-- SDOMCostResult
+  SDOMResultAttribute &lt;|-- SDOMSummaryMetricResult
+  SDOMResultAttribute &lt;|-- SDOMCurtailmentResult
+  SDOMResultAttribute &lt;|-- SDOMInterregionalExchangeResult
+  SDOMResultAttribute &lt;|-- SDOMDualResult
+  SDOMAreaDispatchResult --&gt; SDOMAreaDispatchSeries : series
+    </pre><p>Run-level metadata, optimization outcomes, topology, problem information, and
+aggregate metrics attach to the scenario owner. Area dispatch and curtailment
+attach to their <code class="docutils literal notranslate"><span class="pre">SDOMArea</span></code>; plant capacity and thermal dispatch attach to the
+matching generator; storage dispatch attaches to matching storage; and
+interregional exchange results attach to the matching transmission interface.
+When a direct owner is unavailable, result attachment uses the appropriate area
+or scenario owner fallback. <code class="docutils literal notranslate"><span class="pre">optimization_results_from_system</span></code> filters those
+attributes by run, scenario, and case before reconstructing DataFrames.</p>
+</section>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="model-algorithms">
+<h1>Model Algorithms<a class="headerlink" href="#model-algorithms" title="Link to this heading"></a></h1>
+<section id="copper-plate-network">
+<h2>Copper Plate Network<a class="headerlink" href="#copper-plate-network" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CopperPlateNetwork</span></code> represents one system-wide balancing area. The builder
+creates shared Pyomo blocks for VRE, storage, thermal generation, fixed
+generation, and enabled optional components. For every hour, a single supply
+balance enforces that generation, imports, and storage discharge meet demand,
+exports, and storage charging. The model also enforces capacity and operational
+limits, a system-wide generation-mix target, and the selected objective-cost
+terms.</p>
+<p>The solver chooses investment capacities and hourly dispatch jointly. The
+results collector returns technology capacities, hourly generation and storage
+operation, costs, and other summary metrics in system-level DataFrames.</p>
+</section>
+<section id="zonal-transportation-network">
+<h2>Zonal Transportation Network<a class="headerlink" href="#zonal-transportation-network" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">AreaTransportationModelNetwork</span></code> uses declared or inferred areas plus
+<code class="docutils literal notranslate"><span class="pre">interconnections.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">LineCap_FT.csv</span></code>, and <code class="docutils literal notranslate"><span class="pre">LineCap_TF.csv</span></code>. It builds a
+top-level network with a signed flow for each line and hour, and uses one child
+Pyomo block per area for the reusable technology formulations.</p>
+<p>See the <a class="reference internal" href="../formulation/zonal_math_formulation.html#network-constraints"><span class="std std-ref">Zonal formulation</span></a>
+for the balances, directional limits, and operating hurdle costs. See the
+<a class="reference internal" href="pyomo_model_structure.html#zonal-root"><span class="std std-ref">Zonal root block</span></a> for ownership.</p>
+<p>Zonal initialization currently rejects enabled imports/exports and resiliency
+formulations. These limitations are intentional guardrails, not input-loader
+errors.</p>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="supporting-workflows">
+<h1>Supporting Workflows<a class="headerlink" href="#supporting-workflows" title="Link to this heading"></a></h1>
+<section id="parametric-studies">
+<h2>Parametric Studies<a class="headerlink" href="#parametric-studies" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ParametricStudy</span></code> forms the Cartesian product of configured sweeps. Each worker
+deep-copies the base data dictionary, applies the case mutations, and calls the
+normal <code class="docutils literal notranslate"><span class="pre">initialize_model</span></code> and <code class="docutils literal notranslate"><span class="pre">run_solver</span></code> workflow. Results may be exported per
+case and combined for parametric plotting. <code class="docutils literal notranslate"><span class="pre">SystemParametricStudy</span></code> applies the
+same approach through an Infrasys System backed by a compatible data dictionary.</p>
+</section>
+<section id="resiliency-evaluation">
+<h2>Resiliency Evaluation<a class="headerlink" href="#resiliency-evaluation" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">evaluate_resiliency</span></code> is a separate post-design workflow. It loads the designed
+system, builds and solves a baseline dispatch, then evaluates outages across the
+selected hours, optionally in parallel. Its output measures served critical
+load, unserved energy, and related resilience metrics rather than replacing the
+capacity-expansion result collector.</p>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="testing-and-documentation">
+<h1>Testing and Documentation<a class="headerlink" href="#testing-and-documentation" title="Link to this heading"></a></h1>
+<p>Run the test file nearest to the edited behavior before the full suite. The
+zonal loader and schema contract are covered by <code class="docutils literal notranslate"><span class="pre">test_zonal_io_per_area.py</span></code> and
+<code class="docutils literal notranslate"><span class="pre">test_zonal_io_lines.py</span></code>; zonal formulation and result behavior are covered by
+<code class="docutils literal notranslate"><span class="pre">test_zonal_model_build.py</span></code>, <code class="docutils literal notranslate"><span class="pre">test_zonal_results.py</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">test_zonal_io_export.py</span></code>. Infrasys model parity and typed results are covered
+under <code class="docutils literal notranslate"><span class="pre">tests/infrasys_integration/</span></code>.</p>
+<p>Keep one runnable source under <code class="docutils literal notranslate"><span class="pre">docs/examples/</span></code>. Include its tested range with
+<code class="docutils literal notranslate"><span class="pre">literalinclude</span></code>, expose it as a download, and register it in
+<code class="docutils literal notranslate"><span class="pre">tests/test_docs_examples.py</span></code> and the HTML checks. Use a short HiGHS case with
+isolated outputs and check the result or generated artifact, not just the exit
+code. Label sample output and non-standalone fragments.</p>
+<p>Before opening a pull request, run the relevant tests and
+<a class="reference internal" href="#build-the-documentation-locally">build the site</a>. Check changed navigation,
+downloads, and compatibility anchors. Inspect diagrams in a rendered preview.
+The documentation workflow runs examples and HTML checks before publishing to
+GitHub Pages from <code class="docutils literal notranslate"><span class="pre">main</span></code>; packaging SDOM is a separate release workflow.</p>
+<section id="regenerate-published-figures">
+<h2>Regenerate published figures<a class="headerlink" href="#regenerate-published-figures" title="Link to this heading"></a></h2>
+<p>The <a class="reference external" href="https://github.com/NatLabRockies/SDOM/blob/main/scripts/generate_zonal_documentation_examples.py">asset generator</a>
+is a maintainer command, not a routine CI tutorial. It copies <code class="docutils literal notranslate"><span class="pre">Data/zonal_test</span></code>
+into temporary storage, solves all 12 seven-day cases, and checks termination
+and required figures before refreshing the assets. Run from the root:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">run</span> <span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">generate_zonal_documentation_examples</span><span class="p">.</span><span class="n">py</span>
+</pre></div>
+</div>
+<p>Review <code class="docutils literal notranslate"><span class="pre">results/zonal_documentation_168h/</span></code> and the figures and <code class="docutils literal notranslate"><span class="pre">provenance.json</span></code>
+under <code class="docutils literal notranslate"><span class="pre">docs/source/_static/parametric_example/</span></code>. The asset tests check fixture
+preparation, publication safeguards, and the committed outputs without
+rerunning the full sweep.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Developer Guide" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pyomo_model_structure.html" class="btn btn-neutral float-right" title="Pyomo Model Blocks and Input Provenance" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, NLR SDOM Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
